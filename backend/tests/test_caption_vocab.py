@@ -134,6 +134,9 @@ def test_whisper_gets_the_hints(monkeypatch, tmp_path):
         wf.writeframes(np.zeros(32000, dtype=np.int16).tobytes())
     monkeypatch.setattr(transcribe, "_load_from", lambda chain, i: (Engine(), 0))
     monkeypatch.setattr(transcribe, "_verify_gpu_once", lambda hw, plan: plan)
+    # the plan itself is the hardware's business (macOS CI only offers its own models)
+    monkeypatch.setattr(transcribe.hardware, "choose_plan", lambda *a, **k: Engine.plan)
+    monkeypatch.setattr(transcribe, "apply_perf", lambda plan, hw, model="auto": plan)
     config.update(force_cpu=True)
     try:
         t = transcribe.transcribe_project(p, lang="tr", model="small", force=True)

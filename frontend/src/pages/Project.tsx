@@ -1971,7 +1971,7 @@ export default function ProjectPage({ id }: { id: string }) {
                         ))}
                       </select>
                       {options.subtitles !== "none" && (
-                        <div className="edit-line">
+                        <div className="edit-line edit-wrap">
                           <label
                             className="edit-check"
                             title={t("render.speaker_colors_hint")}
