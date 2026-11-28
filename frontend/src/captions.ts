@@ -5,7 +5,8 @@ const NO_SPACE = new Set(["zh", "ja"]);
 const BREAK_AFTER = /[.!?。！？…؟,，]$/;
 
 export function groupWords(words: Word[], style: SubtitleStyle, lang: string | null): Word[][] {
-  const [maxChars, maxWords] = style === "bold" ? [16, 3] : [30, 7];
+  // 1.2.78: pop = one word at a time, neon groups like bold (clips.build_ass)
+  const [maxChars, maxWords] = style === "bold" || style === "neon" ? [16, 3] : style === "pop" ? [14, 1] : [30, 7];
   const joiner = lang && NO_SPACE.has(lang) ? "" : " ";
   const groups: Word[][] = [];
   let cur: Word[] = [];

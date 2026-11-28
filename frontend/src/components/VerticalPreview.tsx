@@ -168,17 +168,38 @@ export default function VerticalPreview({ video, clip, range, options, facecam, 
         const cap = options.subtitles === "none" ? null : captionAt(groups, t, end);
         if (cap) {
           const capY = layout === "split" ? SPLIT_TOP : 1390 * S;
-          const bold = options.subtitles === "bold";
-          const size = (bold ? 86 : options.subtitles === "clean" ? 62 : 56) * S;
+          const st = options.subtitles;
+          const bold = st === "bold";
+          const loud = st === "pop" || st === "neon"; // 1.2.78 styles drawn in capitals
+          const size =
+            (bold ? 86 : st === "pop" ? 104 : st === "neon" ? 84 : st === "boxed" ? 78 : st === "typewriter" ? 66 : st === "clean" ? 62 : 56) * S;
           ctx.font = `${options.subtitles === "minimal" ? 500 : 800} ${size}px ${fontFam}`;
           ctx.textBaseline = "middle";
           ctx.direction = lang === "ar" ? "rtl" : "ltr";
           ctx.textAlign = "center";
-          const texts = cap.words.map((w) => (bold ? upper(w, lang) : w));
+          const shown = st === "typewriter" ? cap.words.slice(0, cap.active + 1) : cap.words; // words appear as spoken
+          const texts = shown.map((w) => (bold || loud ? upper(w, lang) : w));
           const joiner = joinerFor(lang);
           const full = texts.join(joiner);
           const fw = ctx.measureText(full).width;
-          if (options.subtitles === "clean") {
+          if (st === "boxed") {
+            const padX = 18 * S * 1.4;
+            const padY = 18 * S;
+            ctx.fillStyle = high;
+            ctx.fillRect(W / 2 - fw / 2 - padX, capY - size / 2 - padY, fw + padX * 2, size + padY * 2);
+            ctx.fillStyle = EXPORT.hookText;
+            ctx.fillText(full, W / 2, capY);
+          } else if (st === "neon") {
+            ctx.save();
+            ctx.shadowColor = high;
+            ctx.shadowBlur = 16;
+            ctx.lineWidth = 4 * S * 2;
+            ctx.strokeStyle = high;
+            ctx.strokeText(full, W / 2, capY);
+            ctx.restore();
+            ctx.fillStyle = prim;
+            ctx.fillText(full, W / 2, capY);
+          } else if (options.subtitles === "clean") {
             ctx.fillStyle = EXPORT.cleanBox;
             const padX = 14 * S * 1.4;
             const padY = 14 * S;
@@ -202,9 +223,10 @@ export default function VerticalPreview({ video, clip, range, options, facecam, 
               x += ctx.measureText(piece).width;
             });
           } else {
+            const thick = bold || st === "pop" || st === "typewriter";
             ctx.lineJoin = "round";
-            ctx.lineWidth = (bold ? 7 : 2) * S * 2;
-            ctx.strokeStyle = bold ? outline : EXPORT.thinOutline;
+            ctx.lineWidth = (thick ? 7 : 2) * S * 2;
+            ctx.strokeStyle = thick ? outline : EXPORT.thinOutline;
             ctx.strokeText(full, W / 2, capY);
             ctx.fillStyle = prim;
             ctx.fillText(full, W / 2, capY);

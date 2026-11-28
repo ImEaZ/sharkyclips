@@ -82,7 +82,7 @@ def settings() -> dict:
             "auto_clip": bool(config.get("auto_clip_enabled")),
             "platform": config.get("easy_platform") if config.get("easy_platform") in ("youtube", "tiktok", "reels") else "youtube",
             "minigame": config.get("minigame_enabled") is not False,  # 1.2.59: the game while you wait
-            **extras_settings(), **v2_settings()}
+            **extras_settings(), **v2_settings(), **look_settings()}
 
 
 def save_settings(body: dict) -> dict:
@@ -114,6 +114,15 @@ def save_settings(body: dict) -> dict:
     for key in ("speedup", "banner"):  # 1.2.34 Easy 2.0 switches (Autopilot: autopilot.enable)
         if key in body:
             changes[f"easy_{key}"] = bool(body[key])
+    if "caption_lang" in body:
+        from . import languages
+
+        lang = str(body.get("caption_lang") or "")
+        if lang and not languages.get(lang):
+            raise SharkyClipsError(f"Unknown caption language '{lang}'.")
+        changes["easy_caption_lang"] = lang
+    if "vary_style" in body:
+        changes["easy_vary_style"] = bool(body["vary_style"])
     if body.get("swear_strict") in ("auto", "normal"):
         changes["easy_swear_strict"] = body["swear_strict"] == "auto"
     if changes:
@@ -237,6 +246,15 @@ def extras_settings() -> dict:
             "swear_strict": "auto" if strict else "normal"}
 
 
+def look_settings() -> dict:
+    """1.2.78: captions in another language (translated by the local AI, "" = as spoken) and
+    "Vary my style" (every clip its own caption style / font / colours, within the brand kit)."""
+    from . import languages
+
+    lang = str(config.get("easy_caption_lang") or "")
+    return {"caption_lang": lang if languages.get(lang) else "", "vary_style": config.get("easy_vary_style") is True}
+
+
 def v2_settings() -> dict:
     """1.2.34 switches: slow parts at 1.2x (off), the headline banner (on), Autopilot (off)."""
     return {"speedup": config.get("easy_speedup") is True, "banner": config.get("easy_banner") is not False,
@@ -269,6 +287,11 @@ def render_options(prefs: dict, style: str, music_ok: bool, fx: dict | None = No
     opts = {**DEFAULT_OPTIONS, **(fx or {}), **extras_settings()}
     if not prefs.get("subtitles", True):
         opts["subtitles"] = "none"
+    look = look_settings()
+    if look["caption_lang"]:
+        opts["subtitle_lang"] = look["caption_lang"]
+    if look["vary_style"]:
+        opts["vary"] = True
     opts["music"] = bool(prefs.get("music")) and music_ok
     hook = None
     if style == "flash":

@@ -77,11 +77,13 @@ class FasterWhisperEngine:
         self.pipeline = BatchedInferencePipeline(self.model) if plan.batch_size > 1 else None
 
     def transcribe(self, samples: np.ndarray, language: str | None,
-                   on_progress: ProgressFn) -> ChunkResult:
+                   on_progress: ProgressFn, hints: str | None = None) -> ChunkResult:
         common = dict(language=language, task="transcribe", word_timestamps=True,
                       vad_filter=True, beam_size=self.plan.beam_size,
                       condition_on_previous_text=False,
                       language_detection_segments=3)
+        if hints:  # 1.2.78 caption vocabulary: game names / slang the decoder should prefer
+            common["hotwords"] = hints
         if self.pipeline is not None:
             segments, info = self.pipeline.transcribe(samples, batch_size=self.plan.batch_size,
                                                       **common)
@@ -139,7 +141,7 @@ class MlxWhisperEngine:
         return np.concatenate(parts), concat_starts, orig_starts
 
     def transcribe(self, samples: np.ndarray, language: str | None,
-                   on_progress: ProgressFn) -> ChunkResult:
+                   on_progress: ProgressFn, hints: str | None = None) -> ChunkResult:
         import mlx_whisper
 
         speech, concat_starts, orig_starts = self._speech_only(samples)
@@ -153,7 +155,7 @@ class MlxWhisperEngine:
 
         result = mlx_whisper.transcribe(
             speech, path_or_hf_repo=self.repo, language=language, word_timestamps=True,
-            condition_on_previous_text=False, verbose=None,
+            condition_on_previous_text=False, verbose=None, **({"initial_prompt": hints} if hints else {}),
         )
         out = []
         for seg in result.get("segments", []):
@@ -523,6 +525,17 @@ def transcribe_project(project: Project, lang: str = "auto", model: str = "auto"
 
     chain = fallback_chain(plan, hw)
     chain_idx = 0
+    from . import vocab as vocab_mod
+
+    game = vocab_mod.project_game(project)  # 1.2.78: the game's names + your words as Whisper hints
+
+    def hints_for(language: str | None) -> str:
+        try:
+            return vocab_mod.build(game, language).hint_text() if (game or language) else ""
+        except Exception:  # noqa: BLE001 - hints only help, they never stop a transcription
+            return ""
+
+    hint_cache: dict = {}
     engine = None
     run_start = time.perf_counter()
     processed_audio = 0.0
@@ -558,9 +571,12 @@ def transcribe_project(project: Project, lang: str = "auto", model: str = "auto"
                         # On the GPU a chunk runs to its end (pausing mid-chunk would keep the
                         # model in VRAM); progress updates still throttle.
                         with governor.deferred() if on_gpu else contextlib.nullcontext():
+                            if locked not in hint_cache:
+                                hint_cache[locked] = hints_for(locked)
                             res = engine.transcribe(
                                 samples, locked,
-                                lambda t, s=c_start: prog.update(task, completed=min(s + t, c_end)))
+                                lambda t, s=c_start: prog.update(task, completed=min(s + t, c_end)),
+                                hints=hint_cache[locked] or None)
                         break
                     except Exception as exc:  # noqa: BLE001
                         if not _is_resource_error(exc) or chain_idx + 1 >= len(chain):
@@ -596,6 +612,8 @@ def transcribe_project(project: Project, lang: str = "auto", model: str = "auto"
     transcript = _assemble(project, cache, chunks, lang, model, locked, duration)
     transcript["timing"]["this_run_seconds"] = round(run_elapsed, 2)
     transcript["timing"]["this_run_audio_seconds"] = round(processed_audio, 2)
+    if hint_cache.get(locked):
+        transcript["request"]["vocab"] = {"game": game, "hints": len(hint_cache[locked].split(", "))}
     from .textutil import clean_transcript
 
     clean_transcript(transcript)  # no endless "Zzzz..." words

@@ -4,7 +4,7 @@ import { onCsrfRefused } from "./csrf";
 
 export type Mode = "gaming" | "study" | "music";
 export type Layout = "auto" | "split" | "fit" | "crop";
-export type SubtitleStyle = "bold" | "karaoke" | "speakers" | "clean" | "minimal" | "none";
+export type SubtitleStyle = "bold" | "karaoke" | "speakers" | "clean" | "minimal" | "pop" | "neon" | "typewriter" | "boxed" | "none";
 export type BleepSound = "classic" | "boop" | "custom";
 export type JobStatus = "queued" | "running" | "done" | "error" | "cancelled";
 
@@ -42,7 +42,7 @@ export interface Job {
   stage: string | null;
   progress: number | null;
   detail: Record<string, any>;
-  error: { message: string; hint: string | null } | null;
+  error: { message: string; hint: string | null; code?: string } | null;
   result: any;
   created: number;
   started: number | null;
@@ -335,6 +335,8 @@ export interface ClipOptions {
   memes?: MemeLevel;
   /** 1.2.58: animated graphics (kill counter, banners, spoken numbers) */
   graphics?: GraphicsStyle;
+  /** 1.2.78 "Vary my style": every clip its own caption style / font / colours (within the brand kit) */
+  vary?: boolean;
   /** 1.2.18: dub language ("" = original voice), study cards (study mode), visualizer (music mode) */
   dub?: string;
   study_cards?: "off" | "auto";
@@ -2159,6 +2161,9 @@ export interface EasySettings {
   speedup?: boolean;
   banner?: boolean;
   autopilot?: boolean;
+  /** 1.2.78: captions in another language ("" = as spoken), "Vary my style" */
+  caption_lang?: string;
+  vary_style?: boolean;
 }
 
 // ---------------------------------------------------------------- automation + live (1.2.17)
@@ -2652,6 +2657,8 @@ export const easyApi = {
   create: (body: { url?: string; path?: string; mode: Mode | "auto"; language: string }) =>
     req<Job>("POST", "/api/easy/projects", body),
   projects: () => req<EasyProjectRow[]>("GET", "/api/easy/projects"),
+  /** 1.2.78: the built-in sample project (opens it, or starts it once) */
+  sample: () => req<{ project_id: string | null; job: Job | null }>("POST", "/api/easy/sample"),
   view: (pid: string) => req<EasyView>("GET", EP(pid)),
   prepare: (pid: string) => req<EasyView & { queued: string[] }>("POST", `${EP(pid)}/prepare`),
   more: (pid: string) => req<EasyView>("POST", `${EP(pid)}/more`),
@@ -2665,7 +2672,7 @@ export const easyApi = {
   vote: (pid: string, cid: string, value: number) => req<EasyView>("POST", `${EZ(pid, cid)}/vote`, { value }),
   captions: (pid: string, cid: string) => req<{ words: CaptionWord[] }>("GET", `${EZ(pid, cid)}/captions`),
   fixCaption: (pid: string, cid: string, key: string, word: string) =>
-    req<{ words: CaptionWord[]; learned: { from: string; to: string; glossary: boolean } | null }>("POST", `${EZ(pid, cid)}/captions`, { key, word }),
+    req<{ words: CaptionWord[]; learned: { from: string; to: string; glossary: boolean; vocab?: string | null } | null }>("POST", `${EZ(pid, cid)}/captions`, { key, word }),
   health: (probe = false) => req<EasyHealth>("GET", `/api/easy/health${probe ? "?probe=true" : ""}`),
   autopilot: () => req<AutopilotView>("GET", "/api/easy/autopilot"),
   digest: () => req<WeeklyDigest>("GET", "/api/easy/digest"),
@@ -2705,3 +2712,37 @@ export function uploadEasyFile(
   }));
   return { promise, abort: () => xhr.abort() };
 }
+
+// 1.2.78 YouTube link import fixes (backend/sharkyclips/web/import_api.py)
+export interface YoutubeImport {
+  browser: string;
+  file: string;
+  browsers: string[];
+  tool_version: string | null;
+}
+
+export const importApi = {
+  youtube: () => req<YoutubeImport>("GET", "/api/import/youtube"),
+  saveYoutube: (body: { browser?: string; file?: string }) => req<YoutubeImport>("PUT", "/api/import/youtube", body),
+  updateTool: () =>
+    req<YoutubeImport & { before: string | null; after: string | null; changed: boolean }>("POST", "/api/import/youtube/update-tool"),
+};
+
+// 1.2.78 caption words per game (backend/sharkyclips/web/vocab_api.py)
+export interface VocabView {
+  games: { id: string; name: string }[];
+  lists: Record<string, string[]>;
+  corrections: Record<string, string>;
+  game: string;
+  lang: string;
+  builtin: { names: string[]; slang: string[]; fixes: number };
+  hints: string;
+}
+
+export const vocabApi = {
+  get: (game: string, lang?: string) =>
+    req<VocabView>("GET", `/api/vocab?game=${encodeURIComponent(game)}${lang ? `&lang=${encodeURIComponent(lang)}` : ""}`),
+  save: (game: string, terms: string[]) => req<VocabView>("PUT", "/api/vocab", { game, terms }),
+  saveCorrections: (corrections: Record<string, string>, game: string) =>
+    req<VocabView>("PUT", "/api/vocab/corrections", { corrections, game }),
+};

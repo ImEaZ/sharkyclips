@@ -742,6 +742,9 @@ def _youtube_start(project: Project, cand: dict, when: datetime | None, d: dict,
 def start(project: Project, cid: str, body: dict) -> dict:
     """POST /api/publish/{project}/{clip}. body: {platforms, when: "now" | ISO time, consent (TikTok),
     drafts?: {youtube: {title, description}, tiktok: {caption}, reels: {caption}}, tiktok?: {...}}."""
+    from .. import sample
+
+    sample.refuse_publish(project)
     A = _app()
     want = [p for p in (body.get("platforms") or []) if p in PLATFORMS]
     if not want:

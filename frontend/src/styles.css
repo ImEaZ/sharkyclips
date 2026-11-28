@@ -4959,3 +4959,13 @@ body { background-image: var(--page-glow); background-repeat: no-repeat; }
 .assist-store p { margin: 0; }
 .assist-code-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
 .assist-code { font-family: var(--font-mono); font-size: var(--fs-xl); letter-spacing: 0.12em; padding: 4px 10px; border-radius: var(--r-sm); background: var(--surface-2); border: 1px solid var(--border-strong); color: var(--strong); }
+
+/* 1.2.78 import errors offer the matching fix (YouTube bot check, old download tool) */
+.import-fix { display: grid; gap: 8px; margin-top: 10px; justify-items: start; }
+.import-fix-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.import-fix-row .select { max-width: 260px; }
+
+/* 1.2.78 "No video at hand? Try the sample" under the drop zone */
+.ez-sample { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; }
+.vocab-learned ul { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 2px; max-height: 180px; overflow: auto; }
+.vocab-learned li { display: flex; align-items: center; gap: 6px; }

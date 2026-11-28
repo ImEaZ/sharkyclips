@@ -42,6 +42,41 @@ jobs:
           gh release upload "v$v" install.sh install.sh.sha256 --clobber
           cat install.sh.sha256
 
+  website:
+    # 1.2.78: 1.2.77 shipped while the website still offered 1.2.76. After the installer and
+    # install.sh are attached, build the website with this release's real version, sizes and
+    # SHA-256 (and its Updates page) and attach it as website-<v>.zip; the site repo's own hourly
+    # workflow puts it live (docs/sitegen/site-repo/) and "Website matches the release" checks it daily.
+    name: Publish the website
+    needs: [macos-script, build-test-release]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write  # gh release upload
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Build the site with the release's sizes and checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          v="$(tr -d '[:space:]' < VERSION)"
+          test "v$v" = "${GITHUB_REF_NAME}" || { echo "VERSION $v != tag ${GITHUB_REF_NAME}"; exit 1; }
+          python3 docs/sitegen/build.py --stats --require-release
+          python3 docs/sitegen/check_release.py --site docs/site
+      - name: Attach website-<v>.zip to the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          v="$(tr -d '[:space:]' < VERSION)"
+          (cd docs/site && python3 -c "import pathlib,sys,zipfile; z=zipfile.ZipFile(sys.argv[1],'w',zipfile.ZIP_DEFLATED); [z.write(p, p.as_posix()) for p in sorted(pathlib.Path('.').rglob('*')) if p.is_file()]; z.close()" "../../website-$v.zip")
+          gh release upload "v$v" "website-$v.zip" --clobber
+          ls -l "website-$v.zip"
+
   build-test-release:
     name: Build, install, smoke test, uninstall
     runs-on: windows-latest

@@ -565,6 +565,8 @@ class JobManager:
             except SharkyClipsError as exc:
                 job.status = "cancelled" if job.cancel_requested else "error"
                 job.error = {"message": redact(exc.message), "hint": redact(exc.hint)}
+                if getattr(exc, "code", None):  # 1.2.78: the UI offers the matching fix (e.g. YouTube sign-in)
+                    job.error["code"] = exc.code  # type: ignore[attr-defined]
             except Exception as exc:  # noqa: BLE001 - shown in the UI, full trace in the terminal
                 if job.cancel_requested:
                     job.status = "cancelled"

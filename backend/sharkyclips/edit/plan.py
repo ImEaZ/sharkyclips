@@ -697,7 +697,7 @@ def build(project: Project, cand: dict, opts, *, vertical: bool = True, fps: flo
         from . import proof
 
         fixes = {**proof.cached_fixes(project, cand.get("id")), **dict(edit.get("captions") or {})}  # yours win
-        fixed = proof.fix_words(words, lang, fixes)
+        fixed = proof.fix_words(words, lang, fixes, vocab=proof.project_vocab(project, lang))
         for w, f in zip(words, fixed):
             if f["word"] != w["word"]:
                 w["orig"], w["word"] = w["word"], f["word"]

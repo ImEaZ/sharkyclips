@@ -4,6 +4,9 @@
     python docs/sitegen/build.py --shots <dir>   also convert fresh app screenshots (PNG) to WebP
     python docs/sitegen/build.py --og            also redraw the Open Graph image (img/og.png)
     python docs/sitegen/build.py --stats         also refresh stats.json (GitHub stars, downloads, checksums; gh CLI)
+    python docs/sitegen/build.py --stats --require-release
+                                                 the same, but fail when this VERSION's release has no installer
+                                                 checksums yet (the CI "Publish the website" job, 1.2.78)
 
 Sources: docs/sitegen/i18n/<lang>.json (texts; English is the reference, every other file must
 have the same keys), docs/sitegen/legal/*.html (the English privacy policy and terms, the text
@@ -33,7 +36,7 @@ GH = "https://github.com/utkualsir/sharkyclips"
 VERSION = (REPO / "VERSION").read_text(encoding="utf-8").strip()
 SETUP_URL = f"{GH}/releases/download/v{VERSION}/SharkyClips-Setup-{VERSION}.exe"
 RELEASES = f"{GH}/releases"
-SETUP_MB = 375
+SETUP_MB_FALLBACK = 375  # before the first release with a known size (stats.json "bytes")
 SETUP_NAME = f"SharkyClips-Setup-{VERSION}.exe"
 INSTALL_SH_URL = f"{GH}/releases/download/v{VERSION}/install.sh"
 
@@ -89,26 +92,53 @@ def fetch_stats() -> None:
     rels = [r for page in rels for r in page] if rels and isinstance(rels[0], list) else rels
     # what people download: installers, install.sh and the extension packages (not the .sha256 files)
     downloads = sum(a["download_count"] for r in rels for a in r.get("assets", [])
-                    if not a["name"].endswith((".sha256", ".txt", ".json")))
+                    if not a["name"].endswith((".sha256", ".txt", ".json"))
+                    and not a["name"].startswith("website-"))
     sums = dict(stats.get("sha256", {}))
+    sizes = dict(stats.get("bytes", {}))
     for r in rels:
         if r.get("tag_name") != f"v{VERSION}":
             continue
         for a in r.get("assets", []):
+            if a["name"] in (SETUP_NAME, "install.sh"):
+                sizes.setdefault(VERSION, {})["setup" if a["name"] == SETUP_NAME else "install_sh"] = int(a["size"])
             if a["name"] in (f"{SETUP_NAME}.sha256", "install.sh.sha256"):
                 txt = gh("api", "-H", "Accept: application/octet-stream", f"repos/utkualsir/sharkyclips/releases/assets/{a['id']}")
                 h = txt.split()[0].lower()
                 if not re.fullmatch(r"[0-9a-f]{64}", h):
                     raise SystemExit(f"bad checksum file {a['name']}")
                 sums.setdefault(VERSION, {})["setup" if a["name"].startswith("SharkyClips") else "install_sh"] = h
+    def last5(d: dict) -> dict:
+        return dict(sorted(d.items(), key=lambda kv: [int(x) for x in kv[0].split(".")])[-5:])
+
     stats.update(stars=int(repo["stargazers_count"]), downloads=int(downloads), checked=date.today().isoformat(),
-                 sha256=dict(sorted(sums.items(), key=lambda kv: [int(x) for x in kv[0].split(".")])[-5:]))
+                 sha256=last5(sums), bytes=last5(sizes))
     STATS_FILE.write_text(json.dumps(stats, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(f"stats: {stats['stars']} stars, {stats['downloads']} downloads, checksums for {sorted(stats['sha256'])}")
 
 
 def sha_for(kind: str) -> str | None:
     return load_json(STATS_FILE).get("sha256", {}).get(VERSION, {}).get(kind)
+
+
+def setup_mb() -> int:
+    """The installer's real size in MB: this version's asset, else the newest known one (sizes barely change)."""
+    sizes = load_json(STATS_FILE).get("bytes", {})
+    own = sizes.get(VERSION, {}).get("setup")
+    if not own:
+        known = sorted((v for v in sizes if sizes[v].get("setup")), key=lambda v: [int(x) for x in v.split(".")])
+        own = sizes[known[-1]]["setup"] if known else None
+    return round(own / 1_000_000) if own else SETUP_MB_FALLBACK
+
+
+def release_json() -> str:
+    """docs/site/release.json: what the site offers, read by check_release.py (and anyone scripting a download)."""
+    stats = load_json(STATS_FILE)
+    files = {}
+    for kind, name, link in (("setup", SETUP_NAME, SETUP_URL), ("install_sh", "install.sh", INSTALL_SH_URL)):
+        files[kind] = {"name": name, "url": link, "sha256": sha_for(kind),
+                       "bytes": stats.get("bytes", {}).get(VERSION, {}).get(kind)}
+    return json.dumps({"version": VERSION, "files": files}, indent=1) + "\n"
 
 
 def compact_number(n: int, code: str) -> str:
@@ -427,7 +457,7 @@ def document(code: str, page: str, texts: dict, title: str, desc: str, body: str
 
 
 def ctx_for(code: str) -> dict:
-    return {"version": VERSION, "size": SETUP_MB, "releases": RELEASES, "gh": GH, "setup": SETUP_URL,
+    return {"version": VERSION, "size": setup_mb(), "releases": RELEASES, "gh": GH, "setup": SETUP_URL,
             "issues": f"{GH}/issues", "bug": bug_url("website"), "idea": idea_url(),
             "security": f"{GH}/security/advisories/new", "site_issues": "https://github.com/utkualsir/sharkyclips-site/issues",
             "privacy": rel(code, code, "privacy"), "terms": rel(code, code, "terms"), "faq": rel(code, code, "faq"),
@@ -468,7 +498,7 @@ def ld_app(code: str, t: dict) -> dict:
             "description": strip_tags(t["home"]["desc"]), "url": url(code, "index"),
             "applicationCategory": "MultimediaApplication", "applicationSubCategory": "Video editing",
             "operatingSystem": "Windows 10, Windows 11", "softwareVersion": VERSION, "downloadUrl": SETUP_URL,
-            "fileSize": f"{SETUP_MB} MB", "image": BASE + "img/og.png", "screenshot": BASE + "img/shots/easy-project-1280.webp",
+            "fileSize": f"{setup_mb()} MB", "image": BASE + "img/og.png", "screenshot": BASE + "img/shots/easy-project-1280.webp",
             "license": "https://opensource.org/license/mit", "isAccessibleForFree": True,
             "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
             "inLanguage": [x[2] for x in LANGS], "author": {"@type": "Person", "name": "utkualsir", "url": "https://github.com/utkualsir"}}
@@ -939,6 +969,9 @@ def main(argv: list[str]) -> int:
         make_og()
     if "--stats" in argv:
         fetch_stats()
+        if "--require-release" in argv and not (sha_for("setup") and sha_for("install_sh")):
+            print(f"release v{VERSION} has no installer checksums yet")
+            return 2
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "site.css").write_text(build_css(), encoding="utf-8", newline="\n")
     n = 0
@@ -957,6 +990,7 @@ def main(argv: list[str]) -> int:
     for code in CODES:
         (OUT / "img" / f"demo-{code}.vtt").write_text(vtt(code, texts), encoding="utf-8", newline="\n")
     (OUT / "404.html").write_text(page_404(texts), encoding="utf-8", newline="\n")
+    (OUT / "release.json").write_text(release_json(), encoding="utf-8", newline="\n")
     (OUT / "sitemap.xml").write_text(sitemap(), encoding="utf-8", newline="\n")
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {BASE}sitemap.xml\n", encoding="utf-8", newline="\n")
     print(f"{n} pages written to {OUT}")

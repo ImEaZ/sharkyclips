@@ -134,21 +134,26 @@ class _YdlLogger:
         pass
 
 
-def _download_error(exc: Exception, url: str) -> SharkyClipsError:
+def _download_error(exc: Exception, url: str, used_cookies: bool = False) -> SharkyClipsError:
+    from . import ytdlp_tool
+
     text = str(exc).replace("ERROR:", "").strip()
     first = text.split(". Use --cookies")[0][:300]
+    yt = ytdlp_tool.classify(text, url, used_cookies)  # 1.2.78: bot check / old tool / sign-in, each with a fix
+    if yt is not None:
+        return yt
     if any(m in text.lower() for m in _LOGIN_MARKERS):
         return SharkyClipsError(
             f"This video needs a signed-in account (age-restricted, private or members-only): {first}",
             "SharkyClips doesn't log in to sites. Download the video yourself, then run: "
-            'python cli.py ingest "path/to/video.mp4"')
+            'python cli.py ingest "path/to/video.mp4"', code="login_required")
     hint = "Update yt-dlp (sites change often): " + pip_hint("yt-dlp[default]")
     if kick.is_kick(url):
         hint = ("Kick may have changed its site: " + hint[0].lower() + hint[1:]
                 + "\nSubscriber-only VODs can't be downloaded (SharkyClips doesn't log in).")
     if "youtu" in url and not js_runtimes():
         hint += "\nYouTube also needs a JavaScript runtime: install Deno or Node.js."
-    return SharkyClipsError(f"Download failed: {text[:500]}", hint)
+    return SharkyClipsError(f"Download failed: {text[:500]}", hint, code="download_failed")
 
 
 def _ingest_url(url: str) -> tuple[Project, dict]:
@@ -158,16 +163,21 @@ def _ingest_url(url: str) -> tuple[Project, dict]:
     console.print(f"Looking up [cyan]{url}[/] ...")
     lookup = kick.canonical(url) if kick.is_kick(url) else url  # channel links get a clear message
     yt_dlp = require_module("yt_dlp", "yt-dlp[default]")
+    from . import ytdlp_tool
+
     max_height = int(config.get("download_max_height") or 1080)
+    cookies = ytdlp_tool.cookie_opts(url)  # 1.2.78: the user's own browser sign-in, YouTube only, if chosen
+    if cookies:
+        console.print("[dim]Using your browser's YouTube sign-in for this link.[/]")
     try:
         with yt_dlp.YoutubeDL({"quiet": True, "noplaylist": True, "skip_download": True,
                                "socket_timeout": 30, "retries": 5, "logger": _YdlLogger(),
                                **({"source_address": "0.0.0.0"} if _ipv4_only() else {}),
-                               **({"js_runtimes": js_runtimes()} if js_runtimes() else {})}) as ydl:
+                               **({"js_runtimes": js_runtimes()} if js_runtimes() else {}), **cookies}) as ydl:
             info = ydl.extract_info(lookup, download=False)
     except Exception as exc:
         if not kick.parse(lookup):
-            raise _download_error(exc, url) from exc
+            raise _download_error(exc, url, bool(cookies)) from exc
         # yt-dlp's Kick extractor breaks now and then when the site changes: Kick's public
         # endpoints give the same VOD / clip (raises its own clear message, e.g. subscriber-only)
         console.print("[dim]yt-dlp couldn't read this Kick link; asking Kick directly.[/]")
@@ -198,12 +208,12 @@ def _ingest_url(url: str) -> tuple[Project, dict]:
                 elif d.get("status") == "finished":
                     prog.update(task, description="Merging")
 
-            opts = _ydl_opts(project.dir, max_height) | {"progress_hooks": [hook]}
+            opts = _ydl_opts(project.dir, max_height) | {"progress_hooks": [hook]} | cookies
             try:
                 with yt_dlp.YoutubeDL(opts) as ydl:
                     ydl.download([media])
             except Exception as exc:
-                raise _download_error(exc, url) from exc
+                raise _download_error(exc, url, bool(cookies)) from exc
         if project.source_path is None:
             raise SharkyClipsError("Download finished but no video file was found.",
                                    f"Look inside {project.dir}")

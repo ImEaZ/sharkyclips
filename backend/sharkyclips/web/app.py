@@ -156,6 +156,10 @@ def submit_highlights(project_id: str, mode: str | None = None, force: bool = Fa
         review = state.load_review(get_project(project_id))
         if not review["facecam_checked"]:
             submit_facecam(project_id)
+        from .. import sample
+
+        if sample.is_sample(get_project(project_id)):
+            return  # 1.2.78 the sample: a result in under a minute (template titles, no AI pass)
         if llm_available() and config.get("auto_analyze") is not False:
             submit_analyze(project_id)  # titles, viral score, ... (cached per clip)
 
@@ -986,6 +990,13 @@ UI_LICENSES = [
      "license_url": "https://openfontlicense.org", "source_url": "https://github.com/Omnibus-Type/Archivo"},
     {"name": "IBM Plex Mono", "by": "IBM", "license": "OFL-1.1",
      "license_url": "https://openfontlicense.org", "source_url": "https://github.com/IBM/plex"},
+    # 1.2.78 caption fonts ("Vary my style", assets/fonts, licence texts next to them)
+    {"name": "Anton", "by": "The Anton Project Authors", "license": "OFL-1.1",
+     "license_url": "https://openfontlicense.org", "source_url": "https://github.com/google/fonts/tree/main/ofl/anton"},
+    {"name": "Bebas Neue", "by": "Dharma Type", "license": "OFL-1.1",
+     "license_url": "https://openfontlicense.org", "source_url": "https://github.com/google/fonts/tree/main/ofl/bebasneue"},
+    {"name": "Bangers", "by": "The Bangers Project Authors", "license": "OFL-1.1",
+     "license_url": "https://openfontlicense.org", "source_url": "https://github.com/google/fonts/tree/main/ofl/bangers"},
     {"name": "Phosphor Icons", "by": "Phosphor Icons", "license": "MIT",
      "license_url": "https://github.com/phosphor-icons/core/blob/main/LICENSE",
      "source_url": "https://phosphoricons.com"},
@@ -2699,6 +2710,8 @@ from .manual import router as _manual_router  # noqa: E402 - Upload manually (1.
 from .space import router as _space_router  # noqa: E402 - Free up space (1.2.68)
 from .history_api import router as _history_router  # noqa: E402 - Upload history (1.2.68)
 from .uploads_api import router as _uploads_router  # noqa: E402
+from .import_api import router as _import_router  # noqa: E402 - YouTube link import fixes (1.2.78)
+from .vocab_api import router as _vocab_router  # noqa: E402 - caption words per game (1.2.78)
 
 app.include_router(_auth_router)
 app.include_router(_studio_router)
@@ -2725,6 +2738,8 @@ app.include_router(_manual_router)
 app.include_router(_space_router)
 app.include_router(_history_router)
 app.include_router(_uploads_router)
+app.include_router(_import_router)
+app.include_router(_vocab_router)
 
 
 @app.get("/api/{rest:path}")

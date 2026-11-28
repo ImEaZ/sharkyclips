@@ -467,7 +467,7 @@ def test_caption_fix_is_kept_rerendered_and_learned():
             k = words[1]["key"]
             r = c.post(f"/api/easy/clips/{project.id}/c01/captions", json={"key": k, "word": "Zorbeldan"}).json()
             assert next(w for w in r["words"] if w["key"] == k) == {**words[1], "word": "Zorbeldan", "mine": True}
-            assert r["learned"] == {"from": "word2", "to": "Zorbeldan", "glossary": True}
+            assert r["learned"] == {"from": "word2", "to": "Zorbeldan", "glossary": True, "vocab": None}  # no game: glossary
             edit = state.load_review(project)["edits"]["c01"]
             assert edit["captions"] == {k: "Zorbeldan"}
             assert "Zorbeldan" in (config.get("glossary") or []) or "Zorbeldan" in (config.get("glossary") or {}).get("all", [])

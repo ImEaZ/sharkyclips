@@ -328,8 +328,10 @@ def _upload_state(project: Project, cid: str, item: dict | None, plan_jobs: dict
 
 def upload(project: Project, cid: str, when: str) -> dict:
     """One click: upload now (today's limit allowing) or put it on the automatic plan."""
-    from .. import youtube
+    from .. import sample, youtube
     from . import publishing as pub
+
+    sample.refuse_publish(project)
 
     A = _app()
     cand = A._cand(project, cid)
@@ -434,6 +436,10 @@ def _mark_import(job: Job) -> None:
             meta["mode"] = mode
             project.save_meta(meta)
     E.save(project, easy=True, mode_auto=auto, created_at=state.now_iso(), fx=True, v2=True, gfx=True)
+    if job.params.get("sample"):
+        from .. import sample
+
+        sample.mark(project)
     from .live import on_imported
 
     on_imported(job, project)
@@ -469,13 +475,16 @@ def on_job_finished(job: Job) -> None:
     data = E.load(project)
     if not data["easy"]:
         return
-    if job.kind == "highlights" and job.status == "done" and _voices_ok():
+    from .. import sample
+
+    quick = sample.is_sample(project)  # 1.2.78: the sample skips the voice pass and the strict swear check
+    if job.kind == "highlights" and job.status == "done" and _voices_ok() and not quick:
         from .voices_api import submit_voices
 
         submit_voices(pid)  # every speaker in the captions (only the clip ranges)
     # 1.2.21 "Check swears strictly": the deep check on the clips Easy renders, before the renders
     deep = (job.kind == "voices" or (job.kind == "highlights" and not _voices_ok())) and job.status in ("done", "failed")
-    if deep and E.extras_settings()["swear_strict"] == "auto":
+    if deep and E.extras_settings()["swear_strict"] == "auto" and not quick:
         from .voices_api import submit_swearscan
 
         top = _top(project, data, _hl(project))
@@ -501,6 +510,9 @@ def on_job_finished(job: Job) -> None:
         from .live import on_clips_ready
         from .phone_api import on_clips_ready as phone_cards
 
+        if quick:  # the sample: a notice, never an upload / phone card / channel rule
+            E.ready_notice(project.load_meta().get("title") or pid, n, f"/#/p/{pid}")
+            return
         # 1.2.57: a channel's VOD has its own notice ("Your stream is over, 6 clips are ready")
         # and its channel's auto-publish rule
         if not channel_ready(project, top):
@@ -793,6 +805,24 @@ def api_create(body: dict, request: Request) -> dict:
     return job.to_dict()
 
 
+@router.post("/api/easy/sample")
+def api_sample() -> dict:
+    """1.2.78 "Try the sample": the built-in sample project (made once; afterwards it just opens)."""
+    from .. import sample
+
+    A = _app()
+    project = sample.prepare()
+    if (project.dir / "highlights.json").is_file() and project.source_path is not None:
+        return {"project_id": project.id, "job": None}
+    running = next((j for j in A.jobs.list() if j.get("kind") == "import" and j.get("status") in ("queued", "running")
+                    and (j.get("params") or {}).get("sample")), None)
+    if running:
+        return {"project_id": None, "job": running}
+    job = A.submit_import(str(sample.VIDEO.resolve()), "gaming", "auto", sample.TITLE,
+                          extra={"easy": True, "mode_auto": False, "sample": True, "full_upload": False})
+    return {"project_id": None, "job": job.to_dict()}
+
+
 @router.get("/api/easy/projects")
 def api_projects() -> list[dict]:
     A = _app()
@@ -957,7 +987,8 @@ def caption_words(project: Project, cand: dict, review: dict) -> list[dict]:
     eff = state.effective_cand(cand, review)
     words, lang = transcript_words(project, eff["start"], eff["end"])
     mine = dict(eff["edit"].get("captions") or {})
-    fixed = proof.fix_words(words, lang, {**proof.cached_fixes(project, cand["id"]), **mine})
+    fixed = proof.fix_words(words, lang, {**proof.cached_fixes(project, cand["id"]), **mine},
+                            vocab=proof.project_vocab(project, lang))
     swear = set(profanity.find_words(words, lang))
     out = []
     for i, (w, f) in enumerate(zip(words, fixed)):
@@ -1005,7 +1036,9 @@ def api_caption_fix(project_id: str, cid: str, body: dict) -> dict:
         learned = None
     else:
         caps[key] = new
-        learned = proof.learn(orig["word"], new, lang)
+        from .. import vocab as vocab_mod
+
+        learned = proof.learn(orig["word"], new, lang, vocab_mod.project_game(project))
     cur["captions"] = caps
     state.save_review(project, {"edits": {**review["edits"], cid: cur}})
     ensure_renders(project, auto=False, only=cid, explicit=True)

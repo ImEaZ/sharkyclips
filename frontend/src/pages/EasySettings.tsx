@@ -16,6 +16,7 @@ import { Personalization } from "../components/Personalization";
 import { useUiMode } from "../uimode";
 import { TrashCard } from "../components/Trash";
 import { LanguageSpeedCard } from "../components/SpeedSettings";
+import { CaptionWordsCard } from "../components/CaptionWords";
 
 /** Easy mode settings: only what a beginner needs. Everything else lives in Pro mode. */
 export default function EasySettings() {
@@ -189,6 +190,35 @@ export default function EasySettings() {
           />
         </div>
       </section>
+
+      <section className="card ez-set-card" aria-labelledby="ez-set-caps">
+        <h2 id="ez-set-caps">{t("caps.title")}</h2>
+        <label className="field">
+          <span className="field-label">{t("caps.lang")}</span>
+          <select
+            className="select"
+            value={settings?.caption_lang ?? ""}
+            onChange={(e) => update({ caption_lang: e.target.value })}
+          >
+            <option value="">{t("caps.lang_original")}</option>
+            {UI_LANGUAGES.map((l) => (
+              <option key={l.code} value={l.code}>
+                {l.name}
+              </option>
+            ))}
+          </select>
+          <span className="muted ez-hint">{t("caps.lang_hint")}</span>
+        </label>
+        <div className="toggle-line">
+          <span>
+            <b>{t("caps.vary")}</b>
+            <span className="muted ez-hint">{t("caps.vary_hint")}</span>
+          </span>
+          <Toggle checked={!!settings?.vary_style} onChange={(v) => update({ vary_style: v })} label={t("caps.vary")} />
+        </div>
+      </section>
+
+      <CaptionWordsCard easy />
 
       <TrashCard easy />
 

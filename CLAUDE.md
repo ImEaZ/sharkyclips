@@ -26,6 +26,11 @@ SharkyClips (called ClipForge before 1.2.1) is a free, local stream-highlight cl
 - Build the UI (`npm run build`) AFTER the VERSION bump: the bundle carries the version it was
   built from (`test_committed_ui_build_matches_version` fails otherwise; a build made before the
   bump caused the 1.2.47 / 1.2.49 "updated to an older version" bar).
+- Also rebuild the website after the bump (`python docs/sitegen/build.py`): the committed `docs/site` must
+  offer VERSION (`test_website.py`). The live site updates itself (1.2.78): installer.yml's "Publish the
+  website" job attaches `website-<v>.zip` (real sizes + SHA-256), the site repo's hourly workflow puts it live,
+  `site-check.yml` goes red daily when the live site != the newest release. Check by hand:
+  `python docs/sitegen/check_release.py --site https://utkualsir.github.io/sharkyclips-site/`.
 - Then: commit, `git tag vX.Y.Z` on that release commit, `git push`, `git push origin vX.Y.Z`
   and `gh release create vX.Y.Z --verify-tag` (from the tag, notes = the CHANGELOG entry).
   The updater offers only a strictly higher VERSION (semver) and never goes back.
@@ -155,6 +160,12 @@ SharkyClips (called ClipForge before 1.2.1) is a free, local stream-highlight cl
   `trim_dead_tail`, `candidates.headline` (the card's one reason, `frontend/src/headline.ts`) and spoken
   markers (`markers.find_spoken`, config `marker_phrases`: found in the transcript afterwards, no live mic).
   Measure engine changes with `docs/phase-d8/compare_picks.py` on shadow copies (never on the real projects).
+- Phase D9 (1.2.78): caption words = `vocab.py` (per game, Whisper `hotwords` = your words + game names only,
+  never slang: it made Whisper hear "EZ" in "okay"; correction inside `proof.fix_words`, Turkish endings
+  "Reyna'yı"); translated burned captions = `clips.prepare_translation` (local LLM, original captions on failure);
+  4 new caption styles + "Vary my style" = `edit/captionlook.py` (bundled OFL fonts via `fontsdir`); sample
+  project = `sample.py` + `assets/sample/` (never publishable); YouTube errors with codes + browser cookies +
+  one-click yt-dlp update = `ytdlp_tool.py`, `web/import_api.py`. Decisions: `docs/phase-d9.md`.
 - Icons/logo come from `installer/make_icons.py` (one geometry; `frontend/src/components/Brand.tsx`
   and `backend/sharkyclips/web/splash.html` copy the same paths).
 - Settings folder: `~/.sharkyclips` (`config.config_dir()`); `migrate.py` moves an old `~/.clipforge`

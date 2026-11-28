@@ -30,6 +30,9 @@ DEFAULTS: dict[str, Any] = {
     "transcribe_language": "auto",
     "transcribe_model": "auto",
     "download_max_height": 1080,
+    # 1.2.78 YouTube links: the sign-in of your own browser for YouTube's bot check (ytdlp_tool.py)
+    "ytdlp_cookies_browser": "",  # "" | firefox | chrome | edge | brave | opera | vivaldi | chromium
+    "ytdlp_cookies_file": "",  # or a cookies.txt (Netscape format)
     # Extra highlight trigger words per language, merged with the built-in lists.
     # {"tr": ["kral"]} or {"tr": {"reaction": ["kral"], "study": ["ezber"]}}
     "custom_triggers": {},
@@ -51,6 +54,8 @@ DEFAULTS: dict[str, Any] = {
     # Names and words AI titles must spell exactly like this (game maps, operators, nicknames,
     # your own words). A list, or per output language: {"all": [...], "tr": [...]}.
     "glossary": [],
+    # 1.2.78 caption words (vocab.py): {"all": [...], "<game id>": [...]} = Whisper hints + spelling fixes
+    "caption_vocab": {},
     "channel_text": None,  # Brand kit > Channel text: channel hashtags, tag names, socials block
     "ollama_url": "http://127.0.0.1:11434",
     # Chat reacts a few seconds after the moment; the chat curve is shifted back by this much.

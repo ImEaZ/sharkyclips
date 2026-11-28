@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { YoutubeLinksCard } from "../components/ImportFix";
+import { CaptionWordsCard } from "../components/CaptionWords";
 import { MiniGameSetting } from "../components/MiniGameSetting";
 import { MyTemplateCard } from "../components/MyTemplate";
 import { useAppState } from "../appstate";
@@ -1002,6 +1004,10 @@ export default function Settings() {
                 />
               </div>
             </section>
+
+            <YoutubeLinksCard />
+
+            <CaptionWordsCard />
 
             <ChannelsCard />
 

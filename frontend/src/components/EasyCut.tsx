@@ -228,7 +228,9 @@ export function CaptionFixer({ pid, cid, onChanged }: { pid: string; cid: string
       toast({
         kind: "ok",
         text: t("easy2.cap_fixed"),
-        hint: r.learned ? t(r.learned.glossary ? "easy2.cap_learned_glossary" : "easy2.cap_learned", { a: r.learned.from, b: r.learned.to }) : null,
+        hint: r.learned
+          ? t(r.learned.vocab ? "easy2.cap_learned_vocab" : r.learned.glossary ? "easy2.cap_learned_glossary" : "easy2.cap_learned", { a: r.learned.from, b: r.learned.to })
+          : null,
       });
     } catch (e) {
       if (e instanceof ApiError) toast({ kind: "err", text: e.message, hint: e.hint });

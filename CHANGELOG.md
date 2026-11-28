@@ -9,6 +9,275 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## [1.2.78] - 2026-11-28
+Captions now get game names, player names and slang right, also in Turkish, and they can be in English on a Turkish clip. Clips in a batch can each look different, new users can try a sample first, and YouTube links that stop working now show a clear fix.
+
+### New
+- **Caption words for each game:** in Settings > Caption words you can add the names your captions must get right, for example champions, agents, weapons, maps, your name and your friends' names. Many games already know their names. The app listens for these words while it writes the captions and fixes close mistakes, for example "reina" becomes "Reyna" and "reynayı" becomes "Reyna'yı".
+- **Fix a word once, it is learned:** when you tap a wrong caption word and type it right, the app now also remembers the word for that game, so the next videos get it right from the start.
+- **English captions on a Turkish clip:** in Settings > Captions you can choose another caption language, for example English, to reach more people. The AI on your PC translates the captions. "As spoken" stays the default, and without the AI the clips keep their original captions.
+- **Four new caption styles:** Pop (one big word at a time), Neon glow, Typewriter (words appear as they are spoken) and Label (text on a coloured box).
+- **Vary my style:** switch it on and every clip of a batch gets its own caption style, font and colours, so your clips don't look like one template. The colours and font of your brand kit stay.
+- **Try the sample:** no video at hand? "Try the sample" on the start screen makes clips from a short demo stream in about a minute. The sample is never posted anywhere.
+- **A 4-step welcome tour** now also points to the sample. You can skip it.
+
+### Improved
+- **YouTube links never just fail:** when YouTube asks to confirm you're not a bot, the app says so and offers two fixes: use the YouTube sign-in of your own browser (it stays on your PC and is only sent to YouTube), or drop the video file in. When YouTube changed something, one click updates the download tool.
+- **Website:** the download page now updates by itself after every new version (version, file size and the checksums to check your download).
+
+### Fixed
+- **YouTube downloads failed** with "Requested format is not available" after a YouTube change. The newest download tool comes with this update.
+- **The bot check was called "age-restricted, private or members-only"**, which was wrong. It now has its own clear message.
+- **The website still offered the previous version** with its checksums. It now offers the newest one.
+
+<!-- lang:tr -->
+**Türkçe**
+
+Altyazılar artık oyun adlarını, oyuncu adlarını ve argoyu Türkçede de doğru yazıyor ve Türkçe bir klipte İngilizce olabiliyor. Bir serideki klipler birbirinden farklı görünebiliyor, yeni kullanıcılar önce bir örneği deneyebiliyor ve çalışmayan YouTube bağlantıları artık net bir çözüm gösteriyor.
+
+### Yeni
+- **Her oyun için altyazı kelimeleri:** Ayarlar > Altyazı kelimeleri bölümünde altyazının doğru yazması gereken adları ekleyebilirsin; örneğin şampiyonlar, ajanlar, silahlar, haritalar, senin ve arkadaşlarının adları. Birçok oyun kendi adlarını zaten biliyor. Uygulama altyazıyı yazarken bu kelimelere kulak veriyor ve yakın hataları düzeltiyor; örneğin "reina" "Reyna", "reynayı" da "Reyna'yı" oluyor.
+- **Bir kelimeyi bir kez düzelt, öğrenilsin:** yanlış bir altyazı kelimesine dokunup doğrusunu yazdığında uygulama artık o kelimeyi o oyun için de hatırlıyor; sonraki videolar baştan doğru oluyor.
+- **Türkçe klipte İngilizce altyazı:** Ayarlar > Altyazılar bölümünde daha çok kişiye ulaşmak için başka bir altyazı dili seçebilirsin, örneğin İngilizce. Altyazıları bilgisayarındaki yapay zekâ çeviriyor. Varsayılan "Konuşulduğu gibi" olarak kalıyor; yapay zekâ yoksa klipler orijinal altyazıyla kalıyor.
+- **Dört yeni altyazı stili:** Pop (her seferinde tek büyük kelime), Neon ışıltı, Daktilo (kelimeler söylendikçe beliriyor) ve Etiket (renkli bir kutu üzerinde yazı).
+- **Stilimi çeşitlendir:** açtığında bir serideki her klip kendi altyazı stilini, yazı tipini ve renklerini alıyor; klipler tek bir şablon gibi görünmüyor. Marka kitinin renkleri ve yazı tipi korunuyor.
+- **Örneği dene:** elinde video yok mu? Başlangıç ekranındaki "Örneği dene" kısa bir demo yayından yaklaşık bir dakikada klip yapıyor. Örnek hiçbir yerde paylaşılmıyor.
+- **4 adımlık tanıtım turu** artık örneği de gösteriyor. İstersen geçebilirsin.
+
+### İyileştirmeler
+- **YouTube bağlantıları artık sessizce başarısız olmuyor:** YouTube robot olmadığını doğrulamanı istediğinde uygulama bunu söylüyor ve iki çözüm sunuyor: kendi tarayıcındaki YouTube oturumunu kullanmak (bilgisayarında kalır ve yalnızca YouTube'a gönderilir) ya da video dosyasını bırakmak. YouTube bir şeyi değiştirdiyse tek tıkla indirme aracı güncelleniyor.
+- **Web sitesi:** indirme sayfası artık her yeni sürümden sonra kendiliğinden güncelleniyor (sürüm, dosya boyutu ve indirdiğin dosyayı kontrol etmek için sağlama değerleri).
+
+### Düzeltmeler
+- **YouTube indirmeleri** bir YouTube değişikliğinden sonra "Requested format is not available" hatasıyla başarısız oluyordu. En yeni indirme aracı bu güncellemeyle geliyor.
+- **Robot kontrolüne "yaş sınırlı, özel veya yalnızca üyelere" deniyordu**, bu yanlıştı. Artık kendi net mesajı var.
+- **Web sitesi hâlâ önceki sürümü** ve onun sağlama değerlerini gösteriyordu. Artık en yeni sürümü gösteriyor.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+Los subtítulos ahora escriben bien los nombres de juegos, de jugadores y la jerga, también en turco, y pueden estar en inglés en un clip en otro idioma. Los clips de una tanda pueden verse distintos, los nuevos usuarios pueden probar primero un ejemplo y los enlaces de YouTube que dejan de funcionar ahora muestran una solución clara.
+
+### Nuevo
+- **Palabras de subtítulos para cada juego:** en Configuración > Palabras de los subtítulos puedes añadir los nombres que tus subtítulos deben escribir bien, por ejemplo campeones, agentes, armas, mapas, tu nombre y el de tus amigos. Muchos juegos ya conocen sus nombres. La app presta atención a estas palabras al escribir los subtítulos y corrige errores parecidos, por ejemplo "reina" pasa a ser "Reyna".
+- **Corrige una palabra una vez y se aprende:** cuando tocas una palabra mal escrita y la escribes bien, la app ahora también la recuerda para ese juego, así los siguientes videos la escriben bien desde el principio.
+- **Subtítulos en inglés en un clip en turco:** en Configuración > Subtítulos puedes elegir otro idioma para los subtítulos, por ejemplo inglés, y llegar a más gente. La IA de tu PC traduce los subtítulos. "Como se habla" sigue siendo lo normal, y sin la IA los clips mantienen sus subtítulos originales.
+- **Cuatro estilos nuevos de subtítulos:** Pop (una palabra grande cada vez), Brillo neón, Máquina de escribir (las palabras aparecen cuando se dicen) y Etiqueta (texto sobre una caja de color).
+- **Variar mi estilo:** actívalo y cada clip de una tanda tendrá su propio estilo de subtítulos, fuente y colores, para que tus clips no parezcan una plantilla. Se mantienen los colores y la fuente de tu kit de marca.
+- **Prueba el ejemplo:** ¿no tienes un video a mano? "Prueba el ejemplo" en la pantalla de inicio hace clips de un stream de demostración corto en un minuto aproximadamente. El ejemplo nunca se publica.
+- **Un tour de bienvenida de 4 pasos** ahora también muestra el ejemplo. Puedes saltarlo.
+
+### Mejoras
+- **Los enlaces de YouTube ya no fallan sin explicación:** cuando YouTube te pide confirmar que no eres un bot, la app lo dice y ofrece dos soluciones: usar la sesión de YouTube de tu propio navegador (se queda en tu PC y solo se envía a YouTube) o soltar el archivo de video. Si YouTube cambió algo, un clic actualiza la herramienta de descarga.
+- **Sitio web:** la página de descarga ahora se actualiza sola después de cada versión nueva (versión, tamaño del archivo y los códigos para comprobar tu descarga).
+
+### Correcciones
+- **Las descargas de YouTube fallaban** con "Requested format is not available" después de un cambio de YouTube. La herramienta de descarga más nueva llega con esta actualización.
+- **La comprobación de bots se llamaba "con restricción de edad, privado o solo para miembros"**, y eso era incorrecto. Ahora tiene su propio mensaje claro.
+- **El sitio web seguía ofreciendo la versión anterior** con sus códigos de comprobación. Ahora ofrece la más nueva.
+
+</details>
+
+<details><summary>Português (Brasil)</summary>
+
+<!-- lang:pt -->
+As legendas agora acertam nomes de jogos, de jogadores e gírias, também em turco, e podem ficar em inglês num clipe em outro idioma. Os clipes de um lote podem ter visuais diferentes, quem é novo pode experimentar um exemplo primeiro e links do YouTube que param de funcionar agora mostram uma solução clara.
+
+### Novo
+- **Palavras de legenda para cada jogo:** em Configurações > Palavras das legendas você pode adicionar os nomes que suas legendas precisam acertar, por exemplo campeões, agentes, armas, mapas, seu nome e o dos seus amigos. Muitos jogos já conhecem seus nomes. O app presta atenção nessas palavras ao escrever as legendas e corrige erros parecidos, por exemplo "reina" vira "Reyna".
+- **Corrija uma palavra uma vez e ela é aprendida:** quando você toca numa palavra errada da legenda e digita a certa, o app agora também lembra a palavra para aquele jogo, e os próximos vídeos já acertam desde o início.
+- **Legendas em inglês num clipe em turco:** em Configurações > Legendas você pode escolher outro idioma de legenda, por exemplo inglês, para alcançar mais pessoas. A IA do seu PC traduz as legendas. "Como foi falado" continua sendo o padrão, e sem a IA os clipes mantêm as legendas originais.
+- **Quatro novos estilos de legenda:** Pop (uma palavra grande por vez), Brilho neon, Máquina de escrever (as palavras aparecem conforme são faladas) e Etiqueta (texto sobre uma caixa colorida).
+- **Variar meu estilo:** ative e cada clipe de um lote ganha seu próprio estilo de legenda, fonte e cores, para que seus clipes não pareçam um modelo. As cores e a fonte do seu kit de marca continuam.
+- **Experimente o exemplo:** sem vídeo à mão? "Experimente o exemplo" na tela inicial faz clipes de uma live de demonstração curta em cerca de um minuto. O exemplo nunca é publicado.
+- **Um tour de boas-vindas de 4 passos** agora também mostra o exemplo. Você pode pular.
+
+### Melhorias
+- **Links do YouTube não falham mais sem explicação:** quando o YouTube pede para confirmar que você não é um robô, o app avisa e oferece duas soluções: usar o login do YouTube do seu próprio navegador (fica no seu PC e só é enviado ao YouTube) ou soltar o arquivo de vídeo. Se o YouTube mudou algo, um clique atualiza a ferramenta de download.
+- **Site:** a página de download agora se atualiza sozinha depois de cada nova versão (versão, tamanho do arquivo e os códigos para verificar seu download).
+
+### Correções
+- **Downloads do YouTube falhavam** com "Requested format is not available" depois de uma mudança do YouTube. A ferramenta de download mais nova vem com esta atualização.
+- **A verificação de robô era chamada de "restrito por idade, privado ou só para membros"**, o que estava errado. Agora ela tem sua própria mensagem clara.
+- **O site ainda oferecia a versão anterior** com seus códigos de verificação. Agora oferece a mais nova.
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+Untertitel schreiben jetzt Spielnamen, Spielernamen und Slang richtig, auch auf Türkisch, und können auf einem Clip in einer anderen Sprache Englisch sein. Clips einer Serie können verschieden aussehen, neue Nutzer können zuerst ein Beispiel ausprobieren, und YouTube-Links, die nicht mehr gehen, zeigen jetzt eine klare Lösung.
+
+### Neu
+- **Untertitel-Wörter für jedes Spiel:** unter Einstellungen > Untertitel-Wörter kannst du die Namen eintragen, die deine Untertitel richtig schreiben müssen, zum Beispiel Champions, Agenten, Waffen, Karten, deinen Namen und die deiner Freunde. Viele Spiele kennen ihre Namen schon. Die App achtet beim Schreiben der Untertitel auf diese Wörter und korrigiert ähnliche Fehler, zum Beispiel wird "reina" zu "Reyna".
+- **Ein Wort einmal korrigieren, und es ist gelernt:** wenn du ein falsches Untertitel-Wort antippst und richtig schreibst, merkt sich die App das Wort jetzt auch für dieses Spiel, damit die nächsten Videos es gleich richtig haben.
+- **Englische Untertitel auf einem türkischen Clip:** unter Einstellungen > Untertitel kannst du eine andere Untertitel-Sprache wählen, zum Beispiel Englisch, um mehr Leute zu erreichen. Die KI auf deinem PC übersetzt die Untertitel. "Wie gesprochen" bleibt der Standard, und ohne KI behalten die Clips ihre Original-Untertitel.
+- **Vier neue Untertitel-Stile:** Pop (immer ein großes Wort), Neon-Leuchten, Schreibmaschine (die Wörter erscheinen, wenn sie gesprochen werden) und Etikett (Text auf einer farbigen Box).
+- **Meinen Stil variieren:** schalte es ein, und jeder Clip einer Serie bekommt seinen eigenen Untertitel-Stil, seine Schrift und Farben, damit deine Clips nicht nach einer Vorlage aussehen. Farben und Schrift deines Brand-Kits bleiben.
+- **Beispiel ausprobieren:** gerade kein Video zur Hand? "Beispiel ausprobieren" auf dem Startbildschirm macht in etwa einer Minute Clips aus einem kurzen Demo-Stream. Das Beispiel wird nirgends gepostet.
+- **Eine Willkommenstour mit 4 Schritten** zeigt jetzt auch das Beispiel. Du kannst sie überspringen.
+
+### Verbessert
+- **YouTube-Links scheitern nicht mehr ohne Erklärung:** wenn YouTube fragt, ob du kein Bot bist, sagt die App das und bietet zwei Lösungen: die YouTube-Anmeldung deines eigenen Browsers nutzen (sie bleibt auf deinem PC und geht nur an YouTube) oder die Videodatei ablegen. Wenn YouTube etwas geändert hat, aktualisiert ein Klick das Download-Werkzeug.
+- **Website:** die Download-Seite aktualisiert sich jetzt nach jeder neuen Version von selbst (Version, Dateigröße und die Prüfsummen, mit denen du deinen Download prüfen kannst).
+
+### Behoben
+- **YouTube-Downloads schlugen fehl** mit "Requested format is not available" nach einer Änderung bei YouTube. Das neueste Download-Werkzeug kommt mit diesem Update.
+- **Die Bot-Prüfung hieß "altersbeschränkt, privat oder nur für Mitglieder"**, das war falsch. Sie hat jetzt eine eigene, klare Meldung.
+- **Die Website bot noch die vorige Version** mit ihren Prüfsummen an. Jetzt bietet sie die neueste an.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+Les sous-titres écrivent maintenant correctement les noms de jeux, de joueurs et l'argot, aussi en turc, et peuvent être en anglais sur un clip dans une autre langue. Les clips d'une série peuvent avoir chacun leur look, les nouveaux utilisateurs peuvent d'abord essayer un exemple, et les liens YouTube qui ne marchent plus affichent maintenant une solution claire.
+
+### Nouveau
+- **Mots des sous-titres pour chaque jeu :** dans Paramètres > Mots des sous-titres, vous pouvez ajouter les noms que vos sous-titres doivent bien écrire, par exemple champions, agents, armes, cartes, votre nom et ceux de vos amis. Beaucoup de jeux connaissent déjà leurs noms. L'application fait attention à ces mots en écrivant les sous-titres et corrige les fautes proches, par exemple "reina" devient "Reyna".
+- **Corrigez un mot une fois, il est appris :** quand vous touchez un mot faux et le réécrivez, l'application retient maintenant aussi ce mot pour ce jeu, et les vidéos suivantes l'écrivent bien dès le début.
+- **Sous-titres en anglais sur un clip en turc :** dans Paramètres > Sous-titres, vous pouvez choisir une autre langue de sous-titres, par exemple l'anglais, pour toucher plus de monde. L'IA de votre PC traduit les sous-titres. "Comme parlé" reste le choix par défaut, et sans l'IA les clips gardent leurs sous-titres d'origine.
+- **Quatre nouveaux styles de sous-titres :** Pop (un grand mot à la fois), Néon lumineux, Machine à écrire (les mots apparaissent quand ils sont dits) et Étiquette (texte sur une boîte de couleur).
+- **Varier mon style :** activez-le et chaque clip d'une série reçoit son propre style de sous-titres, sa police et ses couleurs, pour que vos clips ne ressemblent pas à un modèle. Les couleurs et la police de votre kit de marque restent.
+- **Essayer l'exemple :** pas de vidéo sous la main ? "Essayer l'exemple" sur l'écran d'accueil crée des clips d'un court stream de démo en une minute environ. L'exemple n'est jamais publié.
+- **Une visite de bienvenue en 4 étapes** montre maintenant aussi l'exemple. Vous pouvez la passer.
+
+### Améliorations
+- **Les liens YouTube n'échouent plus sans explication :** quand YouTube demande de confirmer que vous n'êtes pas un robot, l'application le dit et propose deux solutions : utiliser la connexion YouTube de votre propre navigateur (elle reste sur votre PC et n'est envoyée qu'à YouTube) ou déposer le fichier vidéo. Si YouTube a changé quelque chose, un clic met à jour l'outil de téléchargement.
+- **Site web :** la page de téléchargement se met maintenant à jour toute seule après chaque nouvelle version (version, taille du fichier et les sommes de contrôle pour vérifier votre téléchargement).
+
+### Corrections
+- **Les téléchargements YouTube échouaient** avec "Requested format is not available" après un changement chez YouTube. L'outil de téléchargement le plus récent arrive avec cette mise à jour.
+- **La vérification anti-robot était appelée "limitée par l'âge, privée ou réservée aux membres"**, ce qui était faux. Elle a maintenant son propre message clair.
+- **Le site proposait encore la version précédente** avec ses sommes de contrôle. Il propose maintenant la plus récente.
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+A feliratok mostantól jól írják a játékok és a játékosok nevét, valamint a szlenget, törökül is, és egy más nyelvű klipen angolul is megjelenhetnek. Egy sorozat klipjei különbözőek lehetnek, az új felhasználók előbb kipróbálhatnak egy mintát, a nem működő YouTube-linkek pedig világos megoldást mutatnak.
+
+### Új
+- **Feliratszavak minden játékhoz:** a Beállítások > Feliratszavak részben megadhatod azokat a neveket, amelyeket a feliratnak jól kell írnia, például hősöket, ügynököket, fegyvereket, pályákat, a saját és a barátaid nevét. Sok játék már ismeri a saját neveit. Az alkalmazás figyel ezekre a szavakra a felirat írásakor, és javítja a hasonló hibákat, például a "reina" szóból "Reyna" lesz.
+- **Javíts ki egy szót egyszer, és megtanulja:** ha egy hibás feliratszóra koppintasz és jól beírod, az alkalmazás mostantól azt is megjegyzi, hogy ehhez a játékhoz tartozik, így a következő videókban már elejétől jó lesz.
+- **Angol felirat egy török klipen:** a Beállítások > Feliratok részben más feliratnyelvet is választhatsz, például angolt, hogy több emberhez juss el. A feliratokat a géped MI-je fordítja. Az alapértelmezés továbbra is "Ahogy elhangzik", MI nélkül pedig a klipek megtartják az eredeti feliratot.
+- **Négy új feliratstílus:** Pop (egyszerre egy nagy szó), Neonfény, Írógép (a szavak akkor jelennek meg, amikor elhangzanak) és Címke (szöveg egy színes dobozon).
+- **Változatos stílus:** kapcsold be, és egy sorozat minden klipje saját feliratstílust, betűtípust és színeket kap, így a klipjeid nem tűnnek egy sablonnak. A márkakészleted színei és betűtípusa megmaradnak.
+- **Próbáld ki a mintát:** nincs kéznél videó? A kezdőképernyő "Próbáld ki a mintát" gombja körülbelül egy perc alatt klipeket készít egy rövid demóstreamből. A mintát sehova nem posztolja.
+- **Egy 4 lépéses üdvözlő túra** mostantól a mintát is megmutatja. Átugorhatod.
+
+### Fejlesztések
+- **A YouTube-linkek nem hibáznak többé magyarázat nélkül:** ha a YouTube azt kéri, igazold, hogy nem vagy robot, az alkalmazás ezt megmondja, és két megoldást kínál: a saját böngésződ YouTube-bejelentkezésének használatát (a gépeden marad, és csak a YouTube kapja meg), vagy a videófájl bedobását. Ha a YouTube változtatott valamit, egy kattintással frissül a letöltőeszköz.
+- **Weboldal:** a letöltési oldal mostantól minden új verzió után magától frissül (verzió, fájlméret és az ellenőrzőkódok, amelyekkel ellenőrizheted a letöltést).
+
+### Javítások
+- **A YouTube-letöltések hibával álltak le** ("Requested format is not available") egy YouTube-változás után. A legújabb letöltőeszköz ezzel a frissítéssel érkezik.
+- **A robotellenőrzést "korhatáros, privát vagy csak tagoknak szóló" videónak nevezte**, ami hibás volt. Mostantól saját, világos üzenete van.
+- **A weboldal még az előző verziót kínálta** az ellenőrzőkódjaival. Mostantól a legújabbat kínálja.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+Субтитры теперь правильно пишут названия игр, имена игроков и сленг, в том числе на турецком, и на клипе на другом языке могут быть на английском. Клипы одной серии могут выглядеть по-разному, новые пользователи могут сначала попробовать пример, а ссылки YouTube, которые перестали работать, теперь показывают понятное решение.
+
+### Новое
+- **Слова для субтитров для каждой игры:** в Настройки > Слова для субтитров можно добавить имена, которые субтитры должны писать правильно, например чемпионов, агентов, оружие, карты, ваше имя и имена друзей. Многие игры уже знают свои имена. Приложение прислушивается к этим словам, когда пишет субтитры, и исправляет похожие ошибки, например "reina" становится "Reyna".
+- **Исправьте слово один раз, и оно запомнится:** когда вы нажимаете на неверное слово в субтитрах и пишете его правильно, приложение теперь запоминает это слово и для этой игры, и следующие видео сразу пишут его верно.
+- **Английские субтитры на турецком клипе:** в Настройки > Субтитры можно выбрать другой язык субтитров, например английский, чтобы охватить больше людей. Субтитры переводит ИИ на вашем ПК. По умолчанию остаётся "Как сказано", а без ИИ клипы сохраняют исходные субтитры.
+- **Четыре новых стиля субтитров:** Поп (по одному большому слову), Неоновое свечение, Пишущая машинка (слова появляются, когда их произносят) и Плашка (текст на цветном фоне).
+- **Разнообразить стиль:** включите, и каждый клип серии получит свой стиль субтитров, шрифт и цвета, чтобы клипы не выглядели одним шаблоном. Цвета и шрифт вашего бренд-кита сохраняются.
+- **Попробовать пример:** нет видео под рукой? Кнопка "Попробовать пример" на стартовом экране примерно за минуту сделает клипы из короткого демо-стрима. Пример никуда не публикуется.
+- **Приветственный тур из 4 шагов** теперь показывает и пример. Его можно пропустить.
+
+### Улучшения
+- **Ссылки YouTube больше не ломаются без объяснения:** когда YouTube просит подтвердить, что вы не робот, приложение говорит об этом и предлагает два решения: использовать вход в YouTube из вашего браузера (он остаётся на вашем ПК и отправляется только в YouTube) или перетащить файл видео. Если YouTube что-то изменил, один клик обновляет загрузчик.
+- **Сайт:** страница загрузки теперь сама обновляется после каждой новой версии (версия, размер файла и контрольные суммы для проверки загрузки).
+
+### Исправления
+- **Загрузка с YouTube не работала** с ошибкой "Requested format is not available" после изменения на YouTube. Новейший загрузчик приходит с этим обновлением.
+- **Проверку на робота называли "ограничение по возрасту, личное видео или только для спонсоров"**, это было неверно. Теперь у неё своё понятное сообщение.
+- **Сайт всё ещё предлагал предыдущую версию** с её контрольными суммами. Теперь он предлагает самую новую.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+أصبحت الترجمة تكتب أسماء الألعاب واللاعبين والعامية بشكل صحيح، بما في ذلك التركية، ويمكن أن تكون بالإنجليزية على مقطع بلغة أخرى. يمكن لمقاطع المجموعة الواحدة أن تبدو مختلفة، ويمكن للمستخدمين الجدد تجربة مثال أولًا، وروابط يوتيوب التي تتوقف عن العمل تعرض الآن حلًا واضحًا.
+
+### جديد
+- **كلمات الترجمة لكل لعبة:** في الإعدادات > كلمات الترجمة يمكنك إضافة الأسماء التي يجب أن تكتبها الترجمة بشكل صحيح، مثل الأبطال والعملاء والأسلحة والخرائط واسمك وأسماء أصدقائك. كثير من الألعاب تعرف أسماءها مسبقًا. ينتبه التطبيق لهذه الكلمات أثناء كتابة الترجمة ويصحح الأخطاء القريبة، فمثلًا تصبح "reina" هي "Reyna".
+- **صحّح الكلمة مرة واحدة فيتعلّمها:** عندما تلمس كلمة خاطئة في الترجمة وتكتبها بشكل صحيح، يتذكر التطبيق الآن الكلمة لتلك اللعبة أيضًا، فتصبح صحيحة في الفيديوهات التالية من البداية.
+- **ترجمة إنجليزية على مقطع تركي:** في الإعدادات > الترجمة يمكنك اختيار لغة أخرى للترجمة، مثل الإنجليزية، للوصول إلى جمهور أكبر. يترجمها الذكاء الاصطناعي على جهازك. يبقى الخيار الافتراضي "كما قيلت"، وبدون الذكاء الاصطناعي تحتفظ المقاطع بترجمتها الأصلية.
+- **أربعة أنماط جديدة للترجمة:** بوب (كلمة كبيرة واحدة في كل مرة)، وتوهج نيون، وآلة كاتبة (تظهر الكلمات عند نطقها)، وملصق (نص على صندوق ملوّن).
+- **نوّع أسلوبي:** فعّله ليحصل كل مقطع في المجموعة على نمط ترجمة وخط وألوان خاصة به، حتى لا تبدو مقاطعك كقالب واحد. تبقى ألوان وخط عُدّة علامتك.
+- **جرّب المثال:** لا يوجد فيديو لديك؟ زر «جرّب المثال» في شاشة البداية يصنع مقاطع من بث تجريبي قصير في دقيقة تقريبًا. لا يُنشر المثال في أي مكان.
+- **جولة ترحيبية من 4 خطوات** تعرض الآن المثال أيضًا. يمكنك تخطيها.
+
+### تحسينات
+- **لم تعد روابط يوتيوب تفشل دون توضيح:** عندما يطلب يوتيوب تأكيد أنك لست روبوتًا، يخبرك التطبيق بذلك ويقدّم حلّين: استخدام تسجيل دخولك إلى يوتيوب من متصفحك (يبقى على جهازك ولا يُرسل إلا إلى يوتيوب)، أو إفلات ملف الفيديو. وإذا غيّر يوتيوب شيئًا، تُحدَّث أداة التنزيل بنقرة واحدة.
+- **الموقع:** صفحة التنزيل تتحدّث الآن تلقائيًا بعد كل إصدار جديد (الإصدار وحجم الملف وقيم التحقق لفحص ملفك).
+
+### إصلاحات
+- **كانت تنزيلات يوتيوب تفشل** برسالة "Requested format is not available" بعد تغيير في يوتيوب. تأتي أحدث أداة تنزيل مع هذا التحديث.
+- **كان فحص الروبوت يُسمّى "مقيّد بالعمر أو خاص أو للأعضاء فقط"**، وكان ذلك خطأ. أصبحت له الآن رسالته الواضحة.
+- **كان الموقع لا يزال يعرض الإصدار السابق** وقيم التحقق الخاصة به. أصبح يعرض الأحدث الآن.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+字幕现在能写对游戏名、玩家名和俚语（土耳其语也可以），而且其他语言的片段也能配英文字幕。同一批片段可以各有不同的样子，新用户可以先试试示例，失效的 YouTube 链接现在会给出清楚的解决办法。
+
+### 新功能
+- **每个游戏的字幕词汇：** 在 设置 > 字幕词汇 中，你可以添加字幕必须写对的名字，例如英雄、特工、武器、地图、你和朋友的名字。很多游戏已经内置了自己的名字。应用写字幕时会留意这些词，并修正相近的错误，例如 "reina" 会变成 "Reyna"。
+- **改一次，就记住：** 当你点一个写错的字幕词并改正时，应用现在也会为这个游戏记住它，之后的视频一开始就能写对。
+- **土耳其语片段配英文字幕：** 在 设置 > 字幕 中可以选择其他字幕语言，例如英语，让更多人看懂。字幕由你电脑上的 AI 翻译。默认仍是"按原话"，没有 AI 时片段保留原字幕。
+- **四种新字幕样式：** 弹出（一次一个大字词）、霓虹光、打字机（说到哪个词就出现哪个词）和标签（彩色方框上的文字）。
+- **让风格有变化：** 打开后，同一批里的每个片段都有自己的字幕样式、字体和颜色，看起来不像一个模板。你的品牌套件的颜色和字体保持不变。
+- **试试示例：** 手头没有视频？开始界面上的"试试示例"会在约一分钟内从一段简短的演示直播中做出片段。示例永远不会被发布。
+- **4 步欢迎导览** 现在也会介绍示例。可以跳过。
+
+### 改进
+- **YouTube 链接不会再无声地失败：** 当 YouTube 要求确认你不是机器人时，应用会说明情况并给出两个办法：使用你自己浏览器里的 YouTube 登录（只留在你的电脑上，只发送给 YouTube），或者直接拖入视频文件。如果 YouTube 有改动，点一下即可更新下载工具。
+- **网站：** 下载页面现在会在每个新版本发布后自动更新（版本、文件大小和用于检查下载文件的校验值）。
+
+### 修复
+- **YouTube 下载失败**，提示 "Requested format is not available"（YouTube 有改动之后）。这次更新带来了最新的下载工具。
+- **机器人验证曾被说成"年龄限制、私享或仅限会员"**，这是错的。现在它有自己清楚的提示。
+- **网站仍在提供上一个版本** 及其校验值。现在提供最新版本。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+字幕がゲーム名、プレイヤー名、スラングを（トルコ語でも）正しく書けるようになり、他の言語のクリップに英語字幕を付けることもできます。まとめて作ったクリップをそれぞれ違う見た目にでき、新しいユーザーはまずサンプルを試せます。動かなくなった YouTube のリンクには、はっきりした解決方法が表示されます。
+
+### 新機能
+- **ゲームごとの字幕の単語：** 設定 > 字幕の単語 で、字幕が正しく書くべき名前を追加できます。たとえばチャンピオン、エージェント、武器、マップ、あなたや友だちの名前です。多くのゲームは自分の名前をすでに知っています。アプリは字幕を書くときにこれらの単語に注意し、近い間違いを直します。たとえば "reina" は "Reyna" になります。
+- **一度直せば覚えます：** 間違った字幕の単語をタップして正しく入力すると、アプリはそのゲーム用にもその単語を覚えるようになり、次の動画では最初から正しくなります。
+- **トルコ語のクリップに英語字幕：** 設定 > 字幕 で、より多くの人に届けるために別の字幕言語（たとえば英語）を選べます。字幕はあなたの PC の AI が翻訳します。初期設定は「話したまま」のままで、AI がないときはクリップは元の字幕のままです。
+- **4 つの新しい字幕スタイル：** ポップ（大きな単語を 1 つずつ）、ネオン、タイプライター（話した単語から順に表示）、ラベル（色付きの箱の上の文字）。
+- **スタイルを変化させる：** オンにすると、まとめて作ったクリップのそれぞれに字幕のスタイル、フォント、色が付き、ひとつのテンプレートのように見えません。ブランドキットの色とフォントはそのままです。
+- **サンプルを試す：** 手元に動画がない？スタート画面の「サンプルを試す」で、短いデモ配信から約 1 分でクリップを作れます。サンプルがどこかに投稿されることはありません。
+- **4 ステップの歓迎ツアー** でサンプルも紹介するようになりました。スキップできます。
+
+### 改善
+- **YouTube のリンクが黙って失敗しなくなりました：** YouTube にボットではないことの確認を求められたとき、アプリはそれを伝え、2 つの解決方法を示します。あなたのブラウザーの YouTube ログインを使う（PC に残り、YouTube にだけ送られます）か、動画ファイルをドロップするかです。YouTube に変更があった場合は、1 クリックでダウンロードツールを更新できます。
+- **ウェブサイト：** ダウンロードページは新しいバージョンのたびに自動で更新されるようになりました（バージョン、ファイルサイズ、ダウンロードを確認するためのチェックサム）。
+
+### 修正
+- **YouTube のダウンロードが失敗していました**（YouTube の変更後に "Requested format is not available"）。最新のダウンロードツールがこのアップデートに含まれています。
+- **ボット確認が「年齢制限、非公開、メンバー限定」と表示されていました**。これは誤りでした。今は専用のわかりやすいメッセージがあります。
+- **ウェブサイトがまだ前のバージョン** とそのチェックサムを表示していました。今は最新版を表示します。
+
+</details>
+
 ## [1.2.77] - 2026-11-28
 SharkyClips now finds more than kills: big laughs, screams, sudden excitement, fails and moments when chat goes wild, in every game and in Just Chatting, IRL and study streams. Clips also start earlier, with the build-up, and end at a clean point.
 

@@ -70,9 +70,10 @@ def _lower(text: str, lang: str | None) -> str:
     return text.lower()
 
 
-def learn(old: str, new: str, lang: str | None) -> dict | None:
+def learn(old: str, new: str, lang: str | None, game: str | None = None) -> dict | None:
     """Remember a retyped caption word: the same mistake is fixed in every later clip; a word
-    the dictionary doesn't know (a name, a game term) also goes into the glossary."""
+    the dictionary doesn't know (a name, a game term) also goes into the caption vocabulary of the
+    project's game (1.2.78: Whisper hears it better next time too), or the glossary when no game is known."""
     from .. import config
 
     core_old = re.sub(r"^[\W_]+|[\W_]+$", "", old or "")
@@ -92,6 +93,15 @@ def learn(old: str, new: str, lang: str | None) -> dict | None:
         unknown = " " not in core_new and lexicon.zipf(_lower(core_new, lang), lang or "en") == 0
     except Exception:  # noqa: BLE001
         unknown = False
+    vocab_added = None
+    if unknown and game:
+        from .. import vocab as vocab_mod
+
+        config.update(**changes)
+        changes = {}
+        if vocab_mod.learn(core_new, game):
+            vocab_added = game
+        unknown = False
     if unknown:
         g = config.get("glossary") or []
         if isinstance(g, dict):
@@ -102,26 +112,42 @@ def learn(old: str, new: str, lang: str | None) -> dict | None:
         elif core_new not in g:
             changes["glossary"] = list(g) + [core_new]
             glossary_added = True
-    config.update(**changes)
-    return {"from": _lower(core_old, lang), "to": core_new, "glossary": glossary_added}
+    if changes:
+        config.update(**changes)
+    return {"from": _lower(core_old, lang), "to": core_new, "glossary": glossary_added, "vocab": vocab_added}
+
+
+def project_vocab(project, lang: str | None):
+    """The project's caption vocabulary (None when it can't be built: captions still work)."""
+    try:
+        from .. import vocab as vocab_mod
+
+        return vocab_mod.for_project(project, lang)
+    except Exception:  # noqa: BLE001
+        return None
 
 
 def fix_words(words: list[dict], lang: str | None, fixes: dict[str, str] | None = None,
-              terms: list[str] | None = None, corr: dict[str, str] | None = None) -> list[dict]:
-    """Corrected copies of the words (times untouched; "orig" keeps the old text)."""
+              terms: list[str] | None = None, corr: dict[str, str] | None = None, vocab=None) -> list[dict]:
+    """Corrected copies of the words (times untouched; "orig" keeps the old text).
+    vocab: the project's caption vocabulary (vocab.Vocab, 1.2.78): game names, slang, Turkish endings."""
     out = [dict(w) for w in words]
     fixes = fixes or {}
     corr = corr if corr is not None else corrections()
+    if vocab is not None:  # names first; a word you retyped yourself (fixes) still wins below
+        for w, v in zip(out, vocab.correct(words)):
+            if v["word"] != w["word"] and key(w) not in fixes:
+                w["orig"], w["word"] = w["word"], v["word"]
     for w in out:
         new = fixes.get(key(w))
         if new and new != w["word"]:
-            w["orig"] = w["word"]
+            w["orig"] = w.get("orig", w["word"])
             w["word"] = new
         elif corr:  # a mistake the user fixed before, in another clip
             core = re.sub(r"^[\W_]+|[\W_]+$", "", w["word"])
             right = corr.get(_lower(core, lang))
             if core and right and right != core:
-                w["orig"] = w["word"]
+                w.setdefault("orig", w["word"])
                 w["word"] = w["word"].replace(core, right)
     terms = terms if terms is not None else _user_terms(lang)
     single = {fold(t, lang): t for t in terms if " " not in t.strip() and len(t) >= 2}

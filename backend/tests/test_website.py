@@ -202,3 +202,146 @@ def test_durations_read_like_people_say_them():
     assert mod.fmt_duration(119 * 60, t) == "about 2 h"
     assert mod.compact_number(2827, "en") == "2.8k" and mod.compact_number(2827, "de") == "2,8k"
     assert mod.compact_number(37, "tr") == "37"
+
+
+# ---- 1.2.78: the website always offers the latest release (version, size, checksums) ----
+
+def _load(name: str, path: Path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_committed_site_offers_this_version():
+    """docs/site is rebuilt on every version bump: an old version or another version's checksum fails."""
+    import json
+
+    build = _load("sitegen_build4", SITEGEN / "build.py")
+    site = ROOT / "docs" / "site"
+    offered = json.loads((site / "release.json").read_text(encoding="utf-8"))
+    assert offered["version"] == build.VERSION, "run python docs/sitegen/build.py after the VERSION bump"
+    dl = (site / "download.html").read_text(encoding="utf-8")
+    assert build.SETUP_NAME in dl and f"version {build.VERSION}" in dl
+    assert f'id="v{build.VERSION}"' in (site / "updates.html").read_text(encoding="utf-8")
+    stats = build.load_json(build.STATS_FILE)
+    want = stats.get("sha256", {}).get(build.VERSION, {})
+    for kind in ("setup", "install_sh"):
+        assert offered["files"][kind]["sha256"] == want.get(kind)
+        if want.get(kind):
+            assert want[kind] in dl
+    for v, sums in stats.get("sha256", {}).items():
+        if v != build.VERSION and sums.get("setup") != want.get("setup"):
+            assert sums["setup"] not in dl, f"download page shows the checksum of {v}"
+
+
+def test_size_comes_from_the_release_asset(site):
+    mod, out = site
+    stats = mod.load_json(mod.STATS_FILE)
+    known = stats.get("bytes", {})
+    if known:
+        newest = max(known, key=lambda v: [int(x) for x in v.split(".")])
+        expect = round(known.get(mod.VERSION, known[newest])["setup"] / 1_000_000)
+        assert mod.setup_mb() == expect
+        assert f"{expect} MB" in (out / "download.html").read_text(encoding="utf-8")
+
+
+def test_check_release_catches_a_stale_site(site):
+    mod, out = site
+    chk = _load("check_release", SITEGEN / "check_release.py")
+    pages = chk.read_site(str(out))
+    v = mod.VERSION
+    rel = {"version": v, "files": {
+        "setup": {"name": f"SharkyClips-Setup-{v}.exe", "sha256": "a" * 64, "bytes": 5},
+        "install_sh": {"name": "install.sh", "sha256": "b" * 64, "bytes": 6}}}
+    problems = chk.compare(pages, rel)
+    assert any("checksum" in p for p in problems)  # the built site doesn't carry these made-up sums
+    fake = dict(pages, **{"release.json": __import__("json").dumps({"version": v, "files": {
+        "setup": {"sha256": "a" * 64, "bytes": 5}, "install_sh": {"sha256": "b" * 64, "bytes": 6}}}),
+        "download.html": pages["download.html"] + "a" * 64 + "b" * 64})
+    assert chk.compare(fake, rel) == []
+    newer = dict(rel, version="99.0.0")
+    stale = chk.compare(fake, newer)
+    assert any("latest release is 99.0.0" in p for p in stale) and any("Updates page" in p for p in stale)
+    missing = {"version": v, "files": {k: dict(f, sha256=None) for k, f in rel["files"].items()}}
+    assert any("no install.sh.sha256" in p for p in chk.compare(fake, missing))
+
+
+def test_every_release_publishes_the_website():
+    wf = (ROOT / ".github" / "workflows" / "installer.yml").read_text(encoding="utf-8")
+    job = wf[wf.index("  website:"):wf.index("  build-test-release:")]
+    assert "needs: [macos-script, build-test-release]" in job
+    assert "build.py --stats --require-release" in job and "check_release.py" in job
+    assert 'gh release upload "v$v" "website-$v.zip"' in job
+    daily = (ROOT / ".github" / "workflows" / "site-check.yml").read_text(encoding="utf-8")
+    assert "schedule:" in daily and "check_release.py --site \"https://utkualsir.github.io/sharkyclips-site/\"" in daily
+    site_wf = (SITEGEN / "site-repo" / "update.yml").read_text(encoding="utf-8")
+    assert "update_from_release.py" in site_wf and "check_release.py" in site_wf
+    publish = (ROOT / "docs" / "publish-site.sh").read_text(encoding="utf-8")
+    assert "site-repo/update.yml" in publish and "check_release.py" in publish
+
+
+def test_site_repo_update_refuses_odd_files():
+    upd = (SITEGEN / "site-repo" / "update_from_release.py").read_text(encoding="utf-8")
+    m = re.search(r'ALLOWED = re.compile\(r"(.+)"\)', upd)
+    allowed = re.compile(m.group(1))
+    for ok in ("index.html", "tr/download.html", "img/shots/a-1280.webp", "fonts/x.woff2", "release.json"):
+        assert allowed.match(ok)
+    for bad in ("run.sh", "x.exe", ".github/workflows/evil.yml", "a b.html", "x.js"):
+        assert not allowed.match(bad)
+    assert '".." in n.split("/")' in upd and 'n.startswith("/")' in upd
+
+
+def test_site_repo_update_unpacks_the_release_zip(site, tmp_path, monkeypatch):
+    """The site repo's script with a fake release: old site + website-<v>.zip -> the new site, own files kept."""
+    import io
+    import json
+    import shutil
+    import sys
+    import zipfile
+
+    mod, out = site
+    v = mod.VERSION
+    repo = tmp_path / "site-repo"
+    (repo / ".github").mkdir(parents=True)
+    shutil.copy(SITEGEN / "site-repo" / "update_from_release.py", repo / ".github")
+    shutil.copy(SITEGEN / "check_release.py", repo / ".github")
+    (repo / "README.md").write_text("keep", encoding="utf-8")
+    (repo / "old.html").write_text("stale", encoding="utf-8")
+    (repo / "release.json").write_text(json.dumps({"version": "0.0.1"}), encoding="utf-8")
+    built = {p.relative_to(out).as_posix(): p.read_bytes() for p in out.rglob("*") if p.is_file()}
+    sums = {"setup": "c" * 64, "install_sh": "d" * 64}
+    rj = json.loads(built["release.json"])
+    for k in sums:
+        rj["files"][k].update(sha256=sums[k], bytes=7)
+    built["release.json"] = json.dumps(rj).encode()
+    built["download.html"] += ("c" * 64 + "d" * 64).encode()
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        for n, b in built.items():
+            z.writestr(n, b)
+    monkeypatch.syspath_prepend(str(repo / ".github"))
+    sys.modules.pop("check_release", None)
+    upd = _load("update_from_release", repo / ".github" / "update_from_release.py")
+    chk = sys.modules["check_release"]
+    rel_api = {"tag_name": f"v{v}", "assets": [{"name": f"website-{v}.zip", "browser_download_url": "https://x/z"}]}
+    rel = {"version": v, "files": {"setup": {"name": mod.SETUP_NAME, "sha256": sums["setup"], "bytes": 7},
+                                   "install_sh": {"name": "install.sh", "sha256": sums["install_sh"], "bytes": 7}}}
+    monkeypatch.setattr(chk, "_get", lambda url, api=False: json.dumps(rel_api).encode())
+    monkeypatch.setattr(chk, "latest_release", lambda repo_name=None: rel)
+    monkeypatch.setattr(upd, "_get", lambda url: buf.getvalue())
+    monkeypatch.delenv("GITHUB_OUTPUT", raising=False)
+    assert upd.main() == 0
+    assert json.loads((repo / "release.json").read_text(encoding="utf-8"))["version"] == v
+    assert (repo / "README.md").read_text(encoding="utf-8") == "keep" and not (repo / "old.html").exists()
+    assert (repo / ".github" / "check_release.py").is_file() and (repo / "tr" / "download.html").is_file()
+    assert upd.main() == 0  # second run: already current, nothing to do
+    # a zip with a script in it is refused and the site stays as it is
+    bad = io.BytesIO()
+    with zipfile.ZipFile(bad, "w") as z:
+        z.writestr("index.html", "x")
+        z.writestr("release.json", "{}")
+        z.writestr("evil.sh", "x")
+    (repo / "release.json").write_text(json.dumps({"version": "0.0.1"}), encoding="utf-8")
+    monkeypatch.setattr(upd, "_get", lambda url: bad.getvalue())
+    assert upd.main() == 1 and (repo / "tr" / "download.html").is_file()

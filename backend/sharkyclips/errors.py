@@ -11,10 +11,12 @@ import shutil
 class SharkyClipsError(Exception):
     """An error meant to be shown to the user as-is, with an optional fix hint."""
 
-    def __init__(self, message: str, hint: str | None = None):
+    def __init__(self, message: str, hint: str | None = None, code: str | None = None):
         super().__init__(message)
         self.message = message
         self.hint = hint
+        if code:  # a machine-readable kind the UI can act on (1.2.78); left unset otherwise
+            self.code = code
 
 
 def os_key() -> str:

@@ -8,6 +8,7 @@ import { ChannelSource, ConnectChannelCard } from "../components/Channels";
 import { DeleteDialog, useUndoToast } from "../components/Trash";
 import { SlideshowButton } from "../components/SlideshowButton";
 import { ProgressBar } from "../components/ui";
+import { ImportFix } from "../components/ImportFix";
 import { AlreadyShared, useSharedBefore } from "../components/SharedBefore";
 import type { HistorySummary } from "../share";
 import { fmtTime } from "../format";
@@ -96,7 +97,7 @@ export default function EasyHome() {
     } else if (job.status === "error" || job.status === "cancelled") {
       writePending(null);
       setPending(null);
-      if (job.error) setError(new ApiError(job.error.message, job.error.hint, 400));
+      if (job.error) setError(new ApiError(job.error.message, job.error.hint, 400, job.error.code ?? null));
     }
   }, [job]);
   // A reload after the job left the list: forget it.
@@ -114,17 +115,19 @@ export default function EasyHome() {
     setError(null);
   };
 
-  const start = async () => {
+  const lastLink = useRef("");
+  const start = async (retryLink?: string) => {
     setBusy(true);
     setError(null);
     try {
       let j;
-      if (file) {
+      if (file && retryLink == null) {
         const up = uploadEasyFile(file, mode, setUpload);
         abortRef.current = up.abort;
         j = await up.promise;
       } else {
-        const v = link.trim();
+        const v = (retryLink ?? link).trim();
+        lastLink.current = v;
         j = await easyApi.create(/^https?:\/\//i.test(v) ? { url: v, mode, language: "auto" } : { path: v, mode, language: "auto" });
       }
       writePending(j.id);
@@ -138,6 +141,24 @@ export default function EasyHome() {
     } finally {
       setBusy(false);
       setUpload(null);
+    }
+  };
+
+  // 1.2.78: the built-in sample project (no video of your own needed, a result in under a minute)
+  const trySample = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const r = await easyApi.sample();
+      if (r.project_id) go(href.project(r.project_id));
+      else if (r.job) {
+        writePending(r.job.id);
+        setPending(r.job.id);
+      }
+    } catch (e) {
+      setError(e instanceof ApiError ? e : new ApiError(String(e), null, 0));
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -239,6 +260,14 @@ export default function EasyHome() {
           </div>
 
           {before && <AlreadyShared h={before} />}
+          {!file && !link && (
+            <div className="ez-sample" data-tour="sample">
+              <span className="muted">{t("sample.no_video")}</span>
+              <button type="button" className="btn btn-sm" onClick={trySample} disabled={busy || !!pending}>
+                <Icon name="play" size={14} /> {t("sample.try")}
+              </button>
+            </div>
+          )}
           <div className="ez-create-row">
             <ModeChip value={mode} onChange={setMode} allowAuto />
             <button type="submit" className="btn btn-primary btn-xl" disabled={!can} data-tour="find">
@@ -252,6 +281,7 @@ export default function EasyHome() {
               <div>
                 <div className="notice-title">{error.message}</div>
                 {error.hint && <div className="muted">{error.hint}</div>}
+                <ImportFix code={error.code} onRetry={lastLink.current ? () => void start(lastLink.current) : undefined} onPickFile={() => input.current?.click()} />
               </div>
             </div>
           )}

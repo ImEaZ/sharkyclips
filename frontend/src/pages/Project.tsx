@@ -94,6 +94,10 @@ const SUBS: SubtitleStyle[] = [
   "speakers",
   "clean",
   "minimal",
+  "pop",
+  "neon",
+  "typewriter",
+  "boxed",
   "none",
 ];
 const LAYOUTS: Layout[] = ["auto", "split", "fit", "crop"];
@@ -711,8 +715,9 @@ export default function ProjectPage({ id }: { id: string }) {
         : null,
     [plan, options.loop],
   );
+  // 1.2.78: English (and any language) can be picked before a translation exists: the render translates
   const subLangs = [
-    ...new Set(cands.flatMap((c) => c.subtitle_languages ?? [])),
+    ...new Set([...cands.flatMap((c) => c.subtitle_languages ?? []), "en"]),
   ].filter((l) => l !== project?.language);
   const hookText = selected
     ? (review?.hooks[selected.id] ?? selected.default_hook)
@@ -1989,6 +1994,14 @@ export default function ProjectPage({ id }: { id: string }) {
                               }
                             />
                             {t("render.speaker_names")}
+                          </label>
+                          <label className="edit-check" title={t("caps.vary_hint")}>
+                            <input
+                              type="checkbox"
+                              checked={!!options.vary}
+                              onChange={(e) => setOption({ vary: e.target.checked })}
+                            />
+                            {t("caps.vary")}
                           </label>
                         </div>
                       )}

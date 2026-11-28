@@ -136,7 +136,8 @@ export function ProSwitch() {
 
 // ---------------------------------------------------------------- first-run tour (3 tooltips)
 
-const TOUR = ["drop", "find", "pro"] as const;
+// 1.2.78: 4 steps; "sample" points at "Try the sample" (a result without a video of your own)
+const TOUR = ["drop", "find", "sample", "pro"] as const;
 
 export function EasyTour({ onDone }: { onDone: () => void }) {
   const { t } = useI18n();

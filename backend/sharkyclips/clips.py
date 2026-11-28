@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import contextvars
 import platform
+import re
 import shutil
 import subprocess
 import tempfile
@@ -35,7 +36,8 @@ from .render import Encoder, RenderResult, run_ffmpeg
 OUT_W, OUT_H = 1080, 1920
 SPLIT_TOP = 768  # facecam height in the split layout (40%)
 LAYOUTS = ("auto", "split", "fit", "crop")
-SUBTITLE_STYLES = ("bold", "karaoke", "speakers", "clean", "minimal", "none")
+# 1.2.78: pop (one word at a time), neon (glow), typewriter (words appear as spoken), boxed (a label)
+SUBTITLE_STYLES = ("bold", "karaoke", "speakers", "clean", "minimal", "pop", "neon", "typewriter", "boxed", "none")
 NO_SPACE_LANGS = {"zh", "ja"}
 FLASH_SECONDS = 1.0
 
@@ -85,6 +87,11 @@ class ClipOptions:
     track: str = "off"  # off | auto: the full-height crop follows the action (edit/track.py)
     # 1.2.58: animated graphics (kill counter, banners, spoken numbers; edit/graphics.py)
     graphics: str = "minimal"  # off | minimal | bold
+    # 1.2.78 "Vary my style": each clip of a batch gets its own caption style / font / colours (edit/captionlook.py)
+    vary: bool = False
+    caption_font: str = ""  # "" = brand kit / language default; set by captionlook for one clip
+    caption_color: str = ""  # #RRGGBB text colour override
+    caption_highlight: str = ""  # #RRGGBB highlight (spoken word, glow, box) override
 
     @classmethod
     def from_dict(cls, data: dict | None) -> "ClipOptions":
@@ -92,8 +99,14 @@ class ClipOptions:
         keys = ("layout", "subtitles", "hook", "hook_text", "hook_flash", "subtitle_lang", "profanity",
                 "profanity_captions", "bleep_sound", "swear_strict", "bleep_visual", "bleep_icon", "speaker_colors", "speaker_names", "cuts", "zoom",
                 "music", "brand", "loop", "replay", "chat_bubbles", "memes", "dub", "study_cards", "visualizer",
-                "speedup", "banner", "safe_zone", "track", "graphics")
+                "speedup", "banner", "safe_zone", "track", "graphics", "vary", "caption_font", "caption_color",
+                "caption_highlight")
         opts = cls(**{k: data[k] for k in keys if k in data})
+        opts.vary = bool(opts.vary)
+        opts.caption_font = " ".join(str(opts.caption_font or "").split())[:60]
+        for name in ("caption_color", "caption_highlight"):
+            v = str(getattr(opts, name) or "")
+            setattr(opts, name, v if re.fullmatch(r"#[0-9A-Fa-f]{6}", v) else "")
         opts.chat_bubbles = bool(opts.chat_bubbles)
         opts.hook_flash = bool(opts.hook_flash)
         opts.profanity_captions = bool(opts.profanity_captions)
@@ -388,6 +401,13 @@ def build_ass(words: list[dict], duration: float, opts: ClipOptions, layout: str
         prim_c = ass_color(style.get("primary") or "#FFFFFF")
         gold_c = ass_color(style.get("highlight") or "#D9B56A")
         black_c = ass_color(style.get("outline") or "#000000")
+    if opts.caption_font:  # 1.2.78 one clip's own look ("Vary my style")
+        font = opts.caption_font
+    if opts.caption_color or opts.caption_highlight:
+        from .edit.brand import ass_color as _acol
+
+        prim_c = _acol(opts.caption_color) if opts.caption_color else prim_c
+        gold_c = _acol(opts.caption_highlight) if opts.caption_highlight else gold_c
     rtl = languages.is_rtl(hook_lang or lang)
     # Caption line position (center of the text block)
     cap_y = geo.cap_y if geo.cap_y is not None else (SPLIT_TOP if layout == "split" else 1390)
@@ -402,6 +422,11 @@ def build_ass(words: list[dict], duration: float, opts: ClipOptions, layout: str
         "speakers": (sz(66), prim_c, black_c, "&H80000000", -1, 1, sz(6), sz(2)),
         "clean": (sz(62), prim_c, "&H50000000", "&H00000000", -1, 3, sz(14), 0),
         "minimal": (sz(56), prim_c, "&H70000000", "&HA0000000", 0, 1, sz(2), sz(3)),
+        # 1.2.78
+        "pop": (sz(104), prim_c, black_c, "&H80000000", -1, 1, sz(8), sz(3)),
+        "neon": (sz(84), prim_c, gold_c, "&H00000000", -1, 1, sz(4), 0),
+        "typewriter": (sz(66), prim_c, black_c, "&H80000000", -1, 1, sz(6), sz(2)),
+        "boxed": (sz(78), black_c if black_c != BLACK else NAVY, gold_c, "&H00000000", -1, 3, sz(18), 0),
     }
     lines = [
         "[Script Info]", "ScriptType: v4.00+", f"PlayResX: {geo.w}", f"PlayResY: {geo.h}",
@@ -474,9 +499,11 @@ def build_ass(words: list[dict], duration: float, opts: ClipOptions, layout: str
             name = _ass_escape(captions.speaker_label(spk, speakers, lang))
             return f"{{\\fs{sz(40)}\\c{color_of(spk)}\\b1}}{name}{{\\fs{size}}}\\N"
 
-        if style == "bold":
+        if style == "bold" or style == "neon":
             groups = captions.cards(words, lang, 16, max_lines=1, max_words=3)
-        elif style == "karaoke":
+        elif style == "pop":  # one word at a time
+            groups = captions.cards(words, lang, 14, max_lines=1, max_words=1)
+        elif style in ("karaoke", "typewriter", "boxed"):
             groups = captions.cards(words, lang, 22, max_lines=2, max_words=9)
         else:
             groups = captions.cards(words, lang, 26 if style != "minimal" else 30, max_lines=2, max_words=12)
@@ -512,8 +539,36 @@ def build_ass(words: list[dict], duration: float, opts: ClipOptions, layout: str
                     pop = "{\\fscx108\\fscy108\\t(0,90,\\fscx100\\fscy100)}" if wi == 0 else ""
                     event(w_start, w_end, "bold", pos + pop + tag + f"{{\\c{base_c}}}" + joiner.join(parts))
                 continue
-            lines_ = captions.split_lines(group, lang, 22 if style == "karaoke" else
+            if style == "pop":  # one big word, bouncing in, every other word in the highlight colour
+                w = group[0]
+                cen = w.get("censored") and opts.bleep_visual
+                col = BLEEP_RED if cen else (gold_c if gi % 2 else base_c)
+                tilt = (-3, 2, -1, 3)[gi % 4]
+                event(g_start, g_end, "pop", pos + f"{{\\frz{tilt}\\fscx135\\fscy135\\t(0,110,\\fscx100\\fscy100)}}"
+                      + tag + f"{{\\c{col}}}" + _ass_escape(_upper(w["word"], lang)))
+                continue
+            if style == "neon":  # a soft glow in the highlight colour behind crisp text
+                text = joiner.join(_ass_escape(_upper(w["word"], lang)) for w in group)
+                event(g_start, g_end, "neon", pos + f"{{\\fad(70,70)\\bord{sz(16)}\\blur{sz(9)}\\3c{gold_c}\\1a&HFF&}}" + text)
+                event(g_start, g_end, "neon", pos + "{\\fad(70,70)}" + tag + f"{{\\c{base_c}}}" + text, layer=1)
+                continue
+            lines_ = captions.split_lines(group, lang, 22 if style in ("karaoke", "typewriter", "boxed") else
                                           (26 if style != "minimal" else 30))
+            if style == "typewriter":  # every word appears when it is spoken
+                out_lines = []
+                for ln in lines_:
+                    parts = []
+                    for w in ln:
+                        ms = max(0, int(round((w["start"] - g_start) * 1000)))
+                        col = BLEEP_RED if (w.get("censored") and opts.bleep_visual) else base_c
+                        parts.append(f"{{\\c{col}\\alpha&HFF&\\t({ms},{ms + 70},\\alpha&H00&)}}" + _ass_escape(w["word"]))
+                    out_lines.append(joiner.join(parts))
+                event(g_start, g_end, "typewriter", pos + tag + "\\N".join(out_lines))
+                continue
+            if style == "boxed":  # a label: the text on a box in the highlight colour, popping in
+                text = "\\N".join(joiner.join(_ass_escape(w["word"]) for w in ln) for ln in lines_)
+                event(g_start, g_end, "boxed", pos + "{\\fscx92\\fscy92\\t(0,120,\\fscx100\\fscy100)\\fad(0,80)}" + tag + text)
+                continue
             if style == "karaoke":
                 # Words fill in as they're spoken (\\kf), the not-yet-sung part in the speaker colour.
                 out_lines = []
@@ -878,6 +933,12 @@ def clip_text(project: Project, cand: dict, opts: ClipOptions) -> tuple[list[dic
     if translated and opts.subtitle_lang != lang:
         words = translated_words(translated, start, end, opts.subtitle_lang)
         lang = opts.subtitle_lang
+        if opts.profanity != "off" and opts.profanity_captions:  # 1.2.78: a translation never shows a swear either
+            from .edit import profanity
+
+            for i in profanity.find_words(words, lang):
+                words[i] = {**words[i], "word": profanity.censor(words[i]["word"]) if opts.bleep_visual
+                            else profanity.mask(words[i]["word"]), "censored": True}
     elif transcript:
         from .edit.plan import transcript_words
 
@@ -885,7 +946,8 @@ def clip_text(project: Project, cand: dict, opts: ClipOptions) -> tuple[list[dic
         from .edit import proof
 
         found, _l = transcript_words(project, start, end)
-        found = proof.fix_words(found, lang, proof.cached_fixes(project, cand.get("id")))
+        found = proof.fix_words(found, lang, proof.cached_fixes(project, cand.get("id")),
+                                vocab=proof.project_vocab(project, lang))
         words =[{"start": max(0.0, w["start"] - start), "end": min(end - start, w["end"] - start),
                   "word": w["word"], **({"spk": w["spk"]} if w.get("spk") else {})} for w in found]
     else:
@@ -968,13 +1030,49 @@ def render_clip(project: Project, cand: dict, opts: ClipOptions, facecam: Faceca
     1.2.31: every render ends with the bleep guarantee (edit/bleepcheck.py): the file is
     checked, a swear that is still heard gets a wider bleep and the clip is rendered again
     (at most twice), the report goes into res.info["bleep_report"]."""
-    from .edit import bleepcheck
+    from .edit import bleepcheck, captionlook
 
+    opts = captionlook.apply(project, cand, opts)  # 1.2.78 "Vary my style": this clip's own caption look
+    note = None
+    if opts.subtitle_lang and not opts.dub:  # 1.2.78: captions in another language, translated now if needed
+        if on_stage:
+            on_stage("translating")
+        cand, note = prepare_translation(project, cand, opts)
     res = _render_once(project, cand, opts, facecam, dest, on_progress, spec)
-    return bleepcheck.guarantee(
+    res = bleepcheck.guarantee(
         project, cand, opts, spec or OutputSpec(), dest, res,
         lambda: _render_once(project, cand, opts, facecam, dest, on_progress, spec),
         lambda: bleep_plan(project, cand, opts, spec), on_stage)
+    if note:  # shown with the clip: the captions stayed in the spoken language
+        res.info["captions_note"] = note
+    return res
+
+
+def prepare_translation(project: Project, cand: dict, opts: ClipOptions) -> tuple[dict, str | None]:
+    """(cand with its captions in opts.subtitle_lang, note). Translated with the local AI the first
+    time (analyze.translate_clip, cached in highlights.json). Without the AI, or when it fails, the
+    clip keeps its original captions and the note says why: a render never fails for this."""
+    want = opts.subtitle_lang
+    if (cand.get("translations") or {}).get(want):
+        return cand, None
+    try:
+        spoken = project.load_transcript().get("language") if project.transcript_path.is_file() else None
+    except Exception:  # noqa: BLE001
+        spoken = None
+    if not spoken or spoken == want:
+        return cand, None
+    try:
+        from .analyze import translate_clip
+
+        lines = translate_clip(project, str(cand["id"]), want)
+    except Exception as exc:  # noqa: BLE001 - no local AI / it failed: original captions
+        from .ui import console
+
+        console.print(f"[yellow]Captions stay in the spoken language: the translation failed ({str(exc)[:160]}).[/]")
+        return cand, "translation_failed"
+    if not lines:
+        return cand, "translation_failed"
+    return {**cand, "translations": {**(cand.get("translations") or {}), want: lines}}, None
 
 
 def bleep_plan(project: Project, cand: dict, opts: ClipOptions, spec: OutputSpec | None = None):
@@ -1087,6 +1185,9 @@ def _render_core(project: Project, cand: dict, opts: ClipOptions, facecam: Facec
     try:
         # Relative file name + cwd: avoids ffmpeg filter escaping of Windows paths.
         (work / "subs.ass").write_text(ass, encoding="utf-8")
+        from .edit.captionlook import copy_fonts
+
+        fontsdir = copy_fonts(work)  # 1.2.78: the bundled caption fonts (Vary my style)
         rate = ["-r", f"{out_fps:g}"] if fps > out_fps + 1 else []
         total = duration + flash
         fade_out = max(0.0, total - 0.2)
@@ -1107,14 +1208,14 @@ def _render_core(project: Project, cand: dict, opts: ClipOptions, facecam: Facec
                           f"[ca]afade=t=out:st={fade_out:.3f}:d=0.2[a];")
             else:
                 graph += "[flv][mainv]concat=n=2:v=1:a=0[cv];"
-            graph += f"[cv]ass=subs.ass{final},format=yuv420p[v]"
+            graph += f"[cv]ass=subs.ass{fontsdir}{final},format=yuv420p[v]"
             inputs = ["-ss", f"{start:.3f}", "-t", f"{duration:.3f}", "-i", src,
                       "-ss", f"{flash_start:.3f}", "-t", f"{flash:.3f}", "-i", src]
             maps = ["-map", "[v]"] + (["-map", "[a]"] if has_audio else [])
             audio_filter: list[str] = []
         else:
             graph = (_filter_graph(layout, src_w, src_h, facecam, size=canvas)
-                     + f";[base]ass=subs.ass{final},format=yuv420p[v]")
+                     + f";[base]ass=subs.ass{fontsdir}{final},format=yuv420p[v]")
             inputs = ["-ss", f"{start:.3f}", "-t", f"{duration:.3f}", "-i", src]
             maps = ["-map", "[v]"] + (["-map", "0:a:0?"] if has_audio else [])
             audio_filter = ["-af", f"afade=t=in:d=0.12,afade=t=out:st={fade_out:.3f}:d=0.2"] if has_audio else []
@@ -1410,6 +1511,9 @@ def _render_planned(project: Project, cand: dict, opts: ClipOptions, facecam: Fa
     work = Path(tempfile.mkdtemp(prefix="sharkyclips-"))
     try:
         (work / "subs.ass").write_text(ass, encoding="utf-8")
+        from .edit.captionlook import copy_fonts
+
+        fontsdir = copy_fonts(work)  # 1.2.78: the bundled caption fonts (Vary my style)
         src = str(source.resolve())
         mix = None
         if (has_audio or plan.music) and spec.audio != "none":
@@ -1517,7 +1621,7 @@ def _render_planned(project: Project, cand: dict, opts: ClipOptions, facecam: Fa
             g.append("".join(seq) + f"concat=n={len(seq)}:v=1:a=0[cv]")
         else:
             g.append(f"{main_pad}null[cv]")
-        g.append("[cv]ass=subs.ass[sv]")
+        g.append(f"[cv]ass=subs.ass{fontsdir}[sv]")
         last = "sv"
         if logos:
             op = float(plan.brand["logo_opacity"])
