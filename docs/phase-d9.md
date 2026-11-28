@@ -26,7 +26,7 @@
   eski indirme aracı ve giriş gerektiren video artık ayrı, net hatalar: tarayıcı oturumu (çerez) kullan,
   indirme aracını tek tıkla güncelle veya dosyayı bırak.
 - **6.** League of Legends açıkken tam test paketi ve tarayıcı kontrolleri bu PC'de çalıştırılmadı (kural 5):
-  hepsi CI'da koştu; etiket CI yeşil olduktan sonra atıldı. Sonuç: aşağıda "Release".
+  hepsi CI'da koştu ve yeşil (ilk koşuda benim 2 hatam vardı, düzeltildi); etiket ondan sonra atıldı. Kurulum dosyası, web sitesi işi ve canlı site kontrolü de yeşil: site 1.2.78'i doğru sağlama değeriyle gösteriyor. Uygulaman çalışmıyordu, yeniden başlatılacak bir şey yoktu.
 
 
 ## Plan
@@ -139,4 +139,14 @@ with `-n 6` (about 10-15 minutes, hard stop 30 minutes), checked for a running g
   upload and multi-platform publish, full-video upload off, no auto-publish / phone cards).
 
 ### Release
-- See the CI result below.
+- First CI run on main (before the tag): 2 failures, both mine. (1) The Whisper-hints test asked for model "small",
+  which macOS's plan chooser doesn't offer: the test now stubs the plan. (2) Layout: the new "Vary my style"
+  checkbox made the Pro render panel 20 px too wide in Turkish (378 > 358): that checkbox row now wraps.
+- Second CI run: all green (backend on Windows / Ubuntu / macOS, layout matrix 4 shards, axe, preview = render,
+  browsers, audits). Tag v1.2.78 only after that.
+- Installer workflow: build + silent install smoke test + install.sh + **Publish the website** green;
+  website-1.2.78.zip on the release. The site repo workflow (started by hand instead of waiting for the hourly
+  run): "site updated to 1.2.78", live check green (SHA-256 15848370...). The whole automatic chain works.
+- Owner's app: no SharkyClips server was running (ports 8000-8010), so there was nothing to restart.
+- The owner played League of Legends during the release: no full test suite / browser checks on this PC
+  (rule 5); only small targeted tests at idle priority, everything else in CI.
