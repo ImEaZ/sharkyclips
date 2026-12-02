@@ -39,6 +39,7 @@ import { AccountsSection } from "../components/Accounts";
 import { AboutCard } from "../components/Licenses";
 import { DeviceSettings } from "../components/SpeedSettings";
 import { TrashCard } from "../components/Trash";
+import { StorageCard } from "../components/Storage";
 import { Personalization } from "../components/Personalization";
 import { QuotaOwnerSettings } from "../components/YouTubeQuota";
 
@@ -683,6 +684,8 @@ export default function Settings() {
           </section>
 
           <Personalization />
+
+          <StorageCard />
 
           <section className="card setting" id="content-language">
             <div>

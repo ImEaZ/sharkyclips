@@ -90,6 +90,10 @@ async def _sharkyclips_error(_req: Request, exc: SharkyClipsError):
         body["code"] = exc.code  # type: ignore[attr-defined]
     if getattr(exc, "problems", None):
         body["problems"] = exc.problems  # type: ignore[attr-defined]  (1.2.36 publish checks)
+    from .shareevents import USER_FIX
+
+    if getattr(exc, "code", None) in USER_FIX or getattr(exc, "reason", None) in USER_FIX             or getattr(exc, "code", None) == "not_retryable":
+        body["user_fix"] = True  # issues #24 / #28: the app offers no "Report" for these (not bugs)
     return JSONResponse(body, status_code=400)
 
 
@@ -567,7 +571,8 @@ def submit_upload(project_id: str, cid: str, body: dict, job_id: str | None = No
 
                 publishing.on_failed(plan_key, exc)
             if isinstance(exc, SharkyClipsError):  # 1.2.68: never a silent failure
-                shareevents.failed(get_project(project_id), cid, "youtube", exc.message, exc.hint)
+                shareevents.failed(get_project(project_id), cid, "youtube", exc.message, exc.hint,
+                                   getattr(exc, "reason", None) or getattr(exc, "code", None))
             raise
 
     def _run(job: Job):
@@ -1409,9 +1414,20 @@ def api_llm_benchmark() -> dict:
 # ------------------------------------------------------------------ jobs
 
 
+def _project_gone(project_id: str | None) -> bool:
+    """Issue #25 / #26: a finished task whose video was deleted (or moved) can't run again."""
+    if not project_id or not re.fullmatch(r"[A-Za-z0-9_.-]+", project_id):
+        return False
+    return not (config.workspace_dir() / project_id / "meta.json").is_file()
+
+
 @app.get("/api/jobs")
 def api_jobs() -> list[dict]:
-    return jobs.list()
+    out = jobs.list()
+    for j in out:  # the Tasks page offers Remove instead of a Retry that can only fail
+        if j.get("status") in ("error", "cancelled", "done") and _project_gone(j.get("project_id")):
+            j["project_gone"] = True
+    return out
 
 
 @app.post("/api/jobs/{job_id}/cancel")
@@ -1437,9 +1453,20 @@ def api_job_retry(job_id: str) -> dict:
         raise HTTPException(404, "No such job")
     if job.status in ACTIVE:
         return job.to_dict()
-    new = rebuild_job(job.to_dict(), attempt=job.attempt + 1)
+    # issues #25 / #26: said for people, with what to do (never a command line or a bare "can't")
+    gone = SharkyClipsError("This video was deleted, so this task can't run again.",
+                            "You can remove the task from the list.", code="project_gone")
+    if _project_gone(job.project_id):
+        raise gone
+    try:
+        new = rebuild_job(job.to_dict(), attempt=job.attempt + 1)
+    except SharkyClipsError as exc:
+        if getattr(exc, "code", None) == "project_gone":
+            raise gone from None
+        raise
     if new is None:
-        raise SharkyClipsError("This task can't be retried.")
+        raise SharkyClipsError("This task can't be started again from here.",
+                               "Start it again from the video's page, or remove it from the list.", code="not_retryable")
     jobs.forget(job_id)
     return new.to_dict()
 
@@ -2701,6 +2728,7 @@ from .multipost import router as _multipost_router  # noqa: E402 - one Publish b
 from .pubqueue_api import router as _pubqueue_router  # noqa: E402 - publish queue for Claude in Chrome (1.2.40)
 from .assist_api import router as _assist_router  # noqa: E402 - assisted upload in your browser (1.2.70)
 from .trash_api import router as _trash_router  # noqa: E402 - delete + trash + disk usage (1.2.41)
+from .storage_api import router as _storage_router  # noqa: E402 - where your videos are saved (1.2.79)
 from .fullvideo_api import router as _fullvideo_router  # noqa: E402 - full video + Channel style (1.2.51)
 from .setup_api import router as _setup_router  # noqa: E402 - first-run downloads + diagnostics (1.2.56)
 from .mystyle_api import router as _mystyle_router  # noqa: E402 - My style template (1.2.63)
@@ -2726,6 +2754,7 @@ app.include_router(_phone_router)
 app.include_router(_covers_router)
 app.include_router(_multipost_router)
 app.include_router(_trash_router)
+app.include_router(_storage_router)
 app.include_router(_pubqueue_router)
 app.include_router(_assist_router)
 app.include_router(_platforms_router)

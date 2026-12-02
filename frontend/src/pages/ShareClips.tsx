@@ -1,44 +1,29 @@
-// 1.2.66 "Share clips" board, 1.2.68 "share now" (the same board in Easy and Pro mode):
-// every clip in one big grid -> tick YouTube / Instagram / TikTok -> Share. Everything goes now,
+// 1.2.66 "Share clips" board, 1.2.68 "share now" (the same board in Easy and Pro mode), 1.2.79 the calm
+// share sheet (components/ShareSheet.tsx): every clip in one big grid -> pick -> Share opens ONE screen
+// (preview, title, platform tiles, one button, 10 s Undo) for one clip or many. Everything goes now,
 // up to what YouTube really allows today; for more, a choice: by hand now, or tomorrow / a day you
 // pick. Every card can also be uploaded by hand. Already-shared warning, video language and
 // "Free up space" live on the same screen.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ApiError, urls } from "../api";
 import { fmtTime } from "../format";
-import { UI_LANGUAGES, useI18n } from "../i18n";
-import { publishApi, TARGET_NAME, type Target } from "../multipost";
+import { useI18n } from "../i18n";
+import { TARGET_NAME, type Target } from "../multipost";
 import { href } from "../router";
-import {
-  gb,
-  shareApi,
-  shareChanged,
-  whenText,
-  type Batch,
-  type Overflow,
-  type ShareBoard,
-  type ShareBody,
-  type ShareCard,
-  type ShareKind,
-  type SharePlan,
-} from "../share";
+import { gb, shareApi, shareChanged, whenText, type Batch, type ShareBoard, type ShareCard, type ShareKind } from "../share";
 import { useToast } from "../toast";
 import { useMeta } from "../meta";
 import { Icon } from "../components/Icons";
 import { PlatformIcon } from "../components/PlatformIcons";
 import { Modal, ProgressBar } from "../components/ui";
-import { ShareFlow } from "../components/ShareFlow";
-import { UploadsLeft } from "../components/UploadsLeft";
+import { ShareSheet } from "../components/ShareSheet";
 import { ManualUpload } from "../components/ManualUpload";
 import { assistApi, assistKey, type AssistAction } from "../assist";
 import { AlreadyShared } from "../components/SharedBefore";
-import { ConnectDialog, accountsChanged } from "../components/Accounts";
-import { problemText } from "../components/PublishAll";
 
 type Filter = "all" | "not_shared" | "shared";
 const ORDER: Target[] = ["youtube", "reels", "tiktok"];
 const UNDO_MS = 8000;
-const AUTO_FIX = ["shorten_title", "shorten_description", "shorten_caption", "trim_hashtags", "vary_caption"];
 
 /** Cards that count as "shared" for the filter and the dimming: out on at least one platform. */
 const isShared = (c: ShareCard) => c.status.shared.length > 0;
@@ -64,13 +49,9 @@ export function ShareBoardView({ id, easy = false, onMissing }: { id: string; ea
   const [missing, setMissing] = useState(false);
   const [filter, setFilter] = useState<Filter>("all");
   const [sel, setSel] = useState<string[]>([]);
-  const [targets, setTargets] = useState<Target[] | null>(null);
-  const [flow, setFlow] = useState<string[] | null>(null);
-  const [confirm, setConfirm] = useState<{ body: ShareBody; plan: SharePlan } | null>(null);
+  const [sheet, setSheet] = useState<string[] | null>(null);
   const [manual, setManual] = useState<{ cid: string; title: string; platform: Target } | null>(null);
-  const [connect, setConnect] = useState<Target | null>(null);
   const [freeOpen, setFreeOpen] = useState(false);
-  const [busy, setBusy] = useState(false);
   const [playing, setPlaying] = useState<string | null>(null);
   const [pending, setPending] = useState<Record<string, number>>({}); // cid -> undo timer
   const pendingRef = useRef(pending);
@@ -79,10 +60,7 @@ export function ShareBoardView({ id, easy = false, onMissing }: { id: string; ea
   const load = useCallback(() => {
     shareApi
       .board(id)
-      .then((b) => {
-        setBoard(b);
-        setTargets((cur) => cur ?? initialTargets(b));
-      })
+      .then(setBoard)
       .catch((e) => {
         if (e instanceof ApiError && e.status === 404) {
           setMissing(true);
@@ -182,7 +160,7 @@ export function ShareBoardView({ id, easy = false, onMissing }: { id: string; ea
   // keyboard: Esc clears the selection, Ctrl+A picks every clip shown
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
-      if (flow || confirm || manual || document.querySelector('[aria-modal="true"]')) return;
+      if (sheet || manual || document.querySelector('[aria-modal="true"]')) return;
       const el = e.target as HTMLElement | null;
       if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable || el.tagName === "SELECT")) {
         if (!(el.tagName === "INPUT" && (el as HTMLInputElement).type === "checkbox")) return;
@@ -199,58 +177,6 @@ export function ShareBoardView({ id, easy = false, onMissing }: { id: string; ea
     return () => window.removeEventListener("keydown", on);
   });
 
-  // ---------------------------------------------------------------- share (plan -> choice? -> publish)
-  const publish = (body: ShareBody, count: number) => {
-    setBusy(true);
-    return shareApi
-      .publish(id, body)
-      .then((r) => {
-        toast({ kind: "ok", text: t("share.started_now", { n: num(r.plan.count || count) }), hint: t("share.started_hint") });
-        setConfirm(null);
-        setSel([]);
-        shareChanged();
-        load();
-      })
-      .catch((e) => {
-        toast({ kind: "err", text: e.message, hint: e.hint });
-        if (e instanceof ApiError && e.code === "problems" && !easy) setFlow(body.clips);
-      })
-      .finally(() => setBusy(false));
-  };
-
-  const share = async (cids: string[]) => {
-    if (!board || !cids.length) return;
-    const tg = (targets ?? []).filter((p) => board.platforms[p].usable);
-    if (!tg.length) {
-      toast({ kind: "info", text: t("share.pick_platform") });
-      return;
-    }
-    setBusy(true);
-    const body: ShareBody = { clips: cids, platforms: tg, consent: false };
-    try {
-      let plan = await shareApi.plan(id, body);
-      // one-tap fixes the server can make by itself (a title too long, too many hashtags ...)
-      const fixable = plan.rows.flatMap((r) =>
-        r.problems.filter((x) => x.fix && AUTO_FIX.includes(x.fix)).map((x) => ({ cid: r.clip_id, x })),
-      );
-      if (fixable.length) {
-        for (const f of fixable) await publishApi.fix(id, f.cid, f.x.platform, f.x.fix!).catch(() => {});
-        plan = await shareApi.plan(id, body);
-      }
-      if (plan.count === 0) {
-        toast({ kind: "info", text: t("share.nothing_new"), hint: t("share.nothing_new_hint") });
-        return;
-      }
-      const ask = plan.over > 0 || plan.warnings > 0 || plan.needs_consent || plan.problems > 0 || plan.skipped > 0;
-      if (ask) setConfirm({ body, plan });
-      else await publish(body, plan.count);
-    } catch (e) {
-      if (e instanceof ApiError) toast({ kind: "err", text: e.message, hint: e.hint });
-    } finally {
-      setBusy(false);
-    }
-  };
-
   if (missing) {
     return (
       <div className="empty">
@@ -261,7 +187,7 @@ export function ShareBoardView({ id, easy = false, onMissing }: { id: string; ea
       </div>
     );
   }
-  if (!board || !targets) {
+  if (!board) {
     return (
       <div className="empty">
         <span className="spinner" />
@@ -271,12 +197,7 @@ export function ShareBoardView({ id, easy = false, onMissing }: { id: string; ea
 
   const batch = board.batch && !board.batch.dismissed ? board.batch : null;
   const goIds = sel.length ? sel : notShared;
-  const plats = board.platforms;
-  const flip = (p: Target) =>
-    setTargets((ts) => {
-      const cur = ts ?? [];
-      return cur.includes(p) ? cur.filter((x) => x !== p) : ORDER.filter((x) => x === p || cur.includes(x));
-    });
+  const firstUsable = ORDER.find((p) => board.platforms[p].usable) ?? "youtube";
 
   return (
     <div className={`share-board${easy ? " is-easy" : ""}`}>
@@ -285,73 +206,20 @@ export function ShareBoardView({ id, easy = false, onMissing }: { id: string; ea
           <h1 className="display" dir="auto">
             {easy ? board.title : t("share.title")}
           </h1>
-          <p className="muted share-lede">{t("share.lede_now")}</p>
-        </div>
-        <div className="share-head-side">
-          <UploadsLeft value={board.limit} big />
-          <LanguagePick pid={id} value={board.language} onChanged={load} />
-        </div>
-      </div>
-
-      {board.history?.before && <AlreadyShared h={board.history.before} />}
-      {batch && <BatchPanel pid={id} batch={batch} clips={clips} onChanged={load} onUnschedule={unschedule} />}
-
-      <section className="share-where" aria-label={t("share.step_where_short")}>
-        <span className="share-where-label">{t("share.where_short")}</span>
-        <div className="share-where-plats" role="group" aria-label={t("mp.where")}>
-          {ORDER.map((p) => {
-            const pl = plats[p];
-            const on = targets.includes(p) && pl.usable;
-            if (!pl.usable)
-              return (
-                <button key={p} type="button" className="share-chip is-off" onClick={() => setConnect(p)}>
-                  <PlatformIcon p={p} size={18} />
-                  <span>{TARGET_NAME[p]}</span>
-                  <span className="muted share-chip-mode">{t("share.connect")}</span>
-                </button>
-              );
-            return (
-              <button
-                key={p}
-                type="button"
-                className={`share-chip${on ? " is-on" : ""}`}
-                aria-pressed={on}
-                onClick={() => flip(p)}
-                title={pl.auto_note ? t(`share.note_${pl.auto_note}`) : undefined}
-              >
-                <span className="share-chip-box" aria-hidden="true">
-                  {on && <Icon name="check" size={13} />}
-                </span>
-                <PlatformIcon p={p} size={18} />
-                <span>{TARGET_NAME[p]}</span>
-                <span className="muted share-chip-mode">{pl.assist ? t("share.mode_assist") : pl.by_hand ? t("share.mode_by_hand") : t("share.mode_auto")}</span>
-              </button>
-            );
-          })}
+          <p className="muted share-lede">{t("ss.board_lede")}</p>
         </div>
         <button
           type="button"
           className="btn btn-primary btn-lg share-go"
-          onClick={() => share(goIds)}
-          disabled={busy || !goIds.length || !targets.some((p) => plats[p].usable)}
+          onClick={() => setSheet(goIds)}
+          disabled={!goIds.length}
         >
-          {busy ? <span className="spinner" /> : <Icon name="upload" />}{" "}
-          {sel.length ? t("share.share_selected", { n: num(sel.length) }) : t("share.share_all", { n: num(goIds.length) })}
+          <Icon name="upload" /> {sel.length ? t("share.share_selected", { n: num(sel.length) }) : t("share.share_all", { n: num(goIds.length) })}
         </button>
-        {!easy && sel.length > 0 && (
-          <button type="button" className="btn" data-testid="share-review" onClick={() => setFlow(sel)}>
-            <Icon name="list" /> {t("share.review_edit")}
-          </button>
-        )}
-        {targets.filter((p) => plats[p].usable && plats[p].auto_note).length > 0 && (
-          <p className="field-hint share-where-note">
-            {targets
-              .filter((p) => plats[p].usable && plats[p].auto_note)
-              .map((p) => t(`share.note_${plats[p].auto_note}`))
-              .join(" ")}
-          </p>
-        )}
-      </section>
+      </div>
+
+      {board.history?.before && <AlreadyShared h={board.history.before} />}
+      {batch && <BatchPanel pid={id} batch={batch} clips={clips} onChanged={load} onUnschedule={unschedule} />}
 
       <div className="share-toolbar">
         <div className="share-tabs" role="group" aria-label={t("share.filter")}>
@@ -390,11 +258,10 @@ export function ShareBoardView({ id, easy = false, onMissing }: { id: string; ea
               playing={playing === c.id}
               onPlay={(on) => setPlaying((p) => (on ? c.id : p === c.id ? null : p))}
               pending={c.id in pending}
-              onShare={() => share([c.id])}
-              onManual={() => setManual({ cid: c.id, title: c.title, platform: targets.find((p) => plats[p].usable) ?? "youtube" })}
+              onShare={() => setSheet([c.id])}
+              onManual={() => setManual({ cid: c.id, title: c.title, platform: firstUsable })}
               onRetry={() => retry([c.id])}
               onUnschedule={() => unschedule([c.id])}
-              busy={busy}
             />
           ))}
         </ul>
@@ -402,30 +269,16 @@ export function ShareBoardView({ id, easy = false, onMissing }: { id: string; ea
 
       <FreeSpacePanel board={board} onOpen={() => setFreeOpen(true)} />
 
-      {confirm && (
-        <ConfirmShare
-          plan={confirm.plan}
-          busy={busy}
-          onClose={() => setConfirm(null)}
-          onGo={(extra) => publish({ ...confirm.body, ...extra }, confirm.plan.count)}
-          onManual={(cid, title, p) => {
-            setConfirm(null);
-            setManual({ cid, title, platform: p });
-          }}
-        />
-      )}
-      {flow && (
-        <ShareFlow
+      {sheet && (
+        <ShareSheet
           pid={id}
-          board={board}
-          clipIds={flow}
-          onClose={() => setFlow(null)}
-          onStarted={() => {
-            setFlow(null);
+          clipIds={sheet}
+          onClose={() => {
+            setSheet(null);
             setSel([]);
-            shareChanged();
             load();
           }}
+          onChanged={load}
         />
       )}
       {manual && (
@@ -440,222 +293,8 @@ export function ShareBoardView({ id, easy = false, onMissing }: { id: string; ea
           }}
         />
       )}
-      {connect && (
-        <ConnectDialog
-          p={connect}
-          onClose={() => {
-            setConnect(null);
-            accountsChanged();
-            load();
-          }}
-        />
-      )}
       {freeOpen && <FreeSpaceDialog pid={id} onClose={() => setFreeOpen(false)} onDone={load} />}
     </div>
-  );
-}
-
-function initialTargets(b: ShareBoard): Target[] {
-  const remembered = b.targets.filter((p) => b.platforms[p].usable);
-  if (remembered.length) return remembered;
-  return ORDER.filter((p) => b.platforms[p].usable).slice(0, 1);
-}
-
-// ---------------------------------------------------------------- the video language
-
-function LanguagePick({ pid, value, onChanged }: { pid: string; value: string; onChanged: () => void }) {
-  const { t } = useI18n();
-  const toast = useToast();
-  const [busy, setBusy] = useState(false);
-  return (
-    <label className="share-lang">
-      <span className="field-label">{t("share.video_language")}</span>
-      <select
-        className="select"
-        value={value}
-        disabled={busy}
-        onChange={(e) => {
-          const code = e.target.value;
-          setBusy(true);
-          shareApi
-            .setLanguage(pid, code)
-            .then(() => {
-              toast({ kind: "ok", text: t("share.language_set", { lang: UI_LANGUAGES.find((l) => l.code === code)?.name ?? code }) });
-              onChanged();
-            })
-            .catch((er) => toast({ kind: "err", text: er.message, hint: er.hint }))
-            .finally(() => setBusy(false));
-        }}
-      >
-        {UI_LANGUAGES.map((l) => (
-          <option key={l.code} value={l.code}>
-            {l.name}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
-}
-
-// ---------------------------------------------------------------- the choice before sharing
-
-function ConfirmShare({
-  plan,
-  busy,
-  onClose,
-  onGo,
-  onManual,
-}: {
-  plan: SharePlan;
-  busy: boolean;
-  onClose: () => void;
-  onGo: (extra: Partial<ShareBody>) => void;
-  onManual: (cid: string, title: string, p: Target) => void;
-}) {
-  const { t, num, lang } = useI18n();
-  const [how, setHow] = useState<Overflow>("manual");
-  const [day, setDay] = useState(() => {
-    const d = new Date();
-    d.setDate(d.getDate() + 1);
-    return d.toISOString().slice(0, 10);
-  });
-  const [consent, setConsent] = useState(false);
-  const going = plan.rows.filter((r) => r.platforms.length);
-  const skipped = plan.rows.filter((r) => !r.platforms.length);
-  const probs = going.filter((r) => r.problems.length);
-  const reset = new Date(plan.limit.resets_at).toLocaleTimeString(`${lang}-u-nu-latn`, { hour: "2-digit", minute: "2-digit" });
-  const minDay = (() => {
-    const d = new Date();
-    d.setDate(d.getDate() + 1);
-    return d.toISOString().slice(0, 10);
-  })();
-  const blocked = probs.length > 0 || (plan.needs_consent && !consent);
-  return (
-    <Modal
-      title={t("share.confirm_title", { n: num(plan.count) })}
-      onClose={onClose}
-      wide
-      footer={
-        <>
-          <button type="button" className="btn btn-ghost" onClick={onClose} disabled={busy}>
-            {t("common.cancel")}
-          </button>
-          <span style={{ flex: 1 }} />
-          <button
-            type="button"
-            className="btn btn-primary btn-lg"
-            disabled={busy || blocked}
-            onClick={() =>
-              onGo({
-                consent,
-                ...(plan.over > 0 ? { overflow: how, ...(how === "date" ? { overflow_date: day } : {}) } : {}),
-              })
-            }
-          >
-            {busy ? <span className="spinner" /> : <Icon name="upload" />} {t("share.share_now_n", { n: num(plan.count) })}
-          </button>
-        </>
-      }
-    >
-      {plan.over > 0 && (
-        <fieldset className="share-over">
-          <legend>
-            <Icon name="alert" /> {t("share.over_title", { fit: num(plan.uses_today), over: num(plan.over) })}
-          </legend>
-          <p className="muted" style={{ marginTop: 0 }}>
-            {t("share.over_body", { n: num(plan.limit.limit) })}
-          </p>
-          <label className="share-radio">
-            <input type="radio" name="over" checked={how === "manual"} onChange={() => setHow("manual")} />
-            <span>
-              <b>{t("share.over_manual")}</b>
-              <span className="field-hint">{t("share.over_manual_hint")}</span>
-            </span>
-          </label>
-          <label className="share-radio">
-            <input type="radio" name="over" checked={how === "tomorrow"} onChange={() => setHow("tomorrow")} />
-            <span>
-              <b>{t("share.over_tomorrow")}</b>
-              <span className="field-hint">{t("share.over_tomorrow_hint", { time: reset })}</span>
-            </span>
-          </label>
-          <label className="share-radio">
-            <input type="radio" name="over" checked={how === "date"} onChange={() => setHow("date")} />
-            <span>
-              <b>{t("share.over_date")}</b>
-              <input
-                className="input share-date"
-                type="date"
-                min={minDay}
-                value={day}
-                onChange={(e) => {
-                  setDay(e.target.value);
-                  setHow("date");
-                }}
-                aria-label={t("share.over_date")}
-              />
-            </span>
-          </label>
-        </fieldset>
-      )}
-      {going.some((r) => r.warnings?.length) && (
-        <div className="notice notice-warn" role="note">
-          <Icon name="alert" />
-          <div>
-            <div className="notice-title">{t("share.ig_warn_title")}</div>
-            <div className="muted">{t("share.ig_warn_body", { h: num(plan.ig_gap_hours) })}</div>
-          </div>
-        </div>
-      )}
-      {skipped.length > 0 && (
-        <div className="notice">
-          <Icon name="check" />
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div className="notice-title">{t("share.sum_skipped", { n: skipped.length })}</div>
-            <ul className="share-sum-skipped">
-              {skipped.map((r) => (
-                <li key={r.clip_id} dir="auto">
-                  {r.title ?? r.clip_id}:{" "}
-                  {r.skipped === "already"
-                    ? t("share.skip_already", { where: r.already.map((a) => TARGET_NAME[a.platform]).join(", ") })
-                    : r.skipped === "cant" && r.dropped?.length
-                      ? r.dropped.map((x) => problemText(x, t)).join(" ")
-                      : t("share.skip_no_platform")}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      )}
-      {probs.length > 0 && (
-        <div className="notice notice-danger" role="alert">
-          <Icon name="alert" />
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div className="notice-title">{t("share.sum_problems", { n: probs.length })}</div>
-            <ul className="share-sum-skipped">
-              {probs.map((r) => (
-                <li key={r.clip_id} dir="auto">
-                  {r.title}: {r.problems.map((x) => problemText(x, t)).join(" ")}{" "}
-                  <button
-                    type="button"
-                    className="btn btn-sm"
-                    onClick={() => onManual(r.clip_id, r.title ?? r.clip_id, (r.platforms[0]?.platform ?? "youtube") as Target)}
-                  >
-                    {t("share.manual")}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      )}
-      {plan.needs_consent && (
-        <label className="share-consent">
-          <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
-          <span>{t("share.tt_consent")}</span>
-        </label>
-      )}
-    </Modal>
   );
 }
 
@@ -781,7 +420,6 @@ function Tile({
   onManual,
   onRetry,
   onUnschedule,
-  busy,
 }: {
   pid: string;
   c: ShareCard;
@@ -794,7 +432,6 @@ function Tile({
   onManual: () => void;
   onRetry: () => void;
   onUnschedule: () => void;
-  busy: boolean;
 }) {
   const { t, lang, num } = useI18n();
   const vid = useRef<HTMLVideoElement>(null);
@@ -1018,7 +655,6 @@ function Tile({
               type="button"
               className={`btn${kind === "not_shared" ? " btn-primary" : ""}`}
               onClick={onShare}
-              disabled={busy}
               aria-describedby={titleId}
             >
               <Icon name="upload" /> {shared || kind === "scheduled" ? t("share.share_more") : t("share.share")}
@@ -1055,7 +691,7 @@ function BatchPanel({
   const by = new Map(clips.map((c) => [c.id, c]));
   const rows = batch.rows;
   const done = rows.filter((r) => r.state === "done" || r.state === "failed").length;
-  const running = batch.state === "running";
+  const running = batch.state === "running" || batch.state === "waiting";
   const cancelable = rows.filter((r) => {
     const k = by.get(r.clip_id)?.status.kind;
     return k === "scheduled" || k === "working";

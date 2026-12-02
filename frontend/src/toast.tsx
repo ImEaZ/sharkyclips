@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useState, type ReactNode } from
 import { Icon } from "./components/Icons";
 import { openFeedback } from "./feedback";
 import { useI18n } from "./i18n";
+import { isUserFix } from "./api";
 
 interface Toast {
   id: number;
@@ -11,6 +12,8 @@ interface Toast {
   action?: { label: string; run: () => void };
   /** how long it stays (an undo toast stays longer) */
   ms?: number;
+  /** issues #24 / #28: something the user fixes themselves (not a bug): no "Report" button */
+  noReport?: boolean;
 }
 
 const Ctx = createContext<(t: Omit<Toast, "id">) => void>(() => {});
@@ -34,7 +37,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               <div>{t.text}</div>
               {t.hint && <div className="muted" style={{ fontSize: 12.5, marginTop: 2 }}>{t.hint}</div>}
             </div>
-            {!t.action && t.kind === "err" && (
+            {!t.action && t.kind === "err" && !t.noReport && !isUserFix(t.text) && (
               // 1.2.74: every error message offers "Report" (a pre-filled GitHub form, see feedback.ts)
               <button
                 className="btn btn-sm btn-ghost"

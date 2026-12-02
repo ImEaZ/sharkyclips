@@ -39,6 +39,8 @@ export interface Job {
   project_id: string | null;
   params: Record<string, any>;
   status: JobStatus;
+  /** issues #25 / #26: the video of this finished task was deleted (Retry can't work) */
+  project_gone?: boolean;
   stage: string | null;
   progress: number | null;
   detail: Record<string, any>;
@@ -1488,6 +1490,15 @@ export interface GovernorView {
   history?: ResourceSample[];
 }
 
+// Issues #24 / #28: messages the user fixes (or waits out) themselves: a limit for the day, an account
+// to connect, a deleted video. The server marks them; error toasts then offer no "Report" button.
+const userFix = new Set<string>();
+export function markUserFix(message: string | null | undefined) {
+  if (message) userFix.add(message);
+  if (userFix.size > 200) userFix.delete(userFix.values().next().value as string);
+}
+export const isUserFix = (message: string | null | undefined) => !!message && userFix.has(message);
+
 export class ApiError extends Error {
   hint: string | null;
   status: number;
@@ -1569,6 +1580,7 @@ export async function req<T>(method: string, path: string, body?: unknown): Prom
       hint = data.hint || null;
       code = typeof data.code === "string" ? data.code : null;
       problems = Array.isArray(data.problems) ? data.problems : null;
+      if (data.user_fix) markUserFix(msg);
       if (res.status === 401 && data.code === "auth_required") window.dispatchEvent(new Event(AUTH_EVENT));
       if (res.status === 403 && data.code === "csrf") onCsrfRefused();
     } catch {

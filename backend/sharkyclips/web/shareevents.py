@@ -91,10 +91,20 @@ def manual_ready(project, cid: str, platform: str) -> dict:
     return E.push_notice("manual_ready", _t("manual_ready", p=p), _t("manual_body", t=_title(project, cid)), None)
 
 
-def failed(project, cid: str, platform: str, message: str, hint: str | None = None) -> dict:
+# Issues #24 / #28: failures the user fixes (or simply waits out) themselves: a limit for the day, an
+# account to connect again. The app shows them without the "Report" button (they are not bugs).
+USER_FIX = frozenset({"quotaExceeded", "uploadLimitExceeded", "uploads_full", "not_connected", "signed_out",
+                      "auth", "quota", "account", "rate_limit", "sample", "project_gone"})
+
+
+def failed(project, cid: str, platform: str, message: str, hint: str | None = None,
+           reason: str | None = None) -> dict:
     p = NAMES.get(platform, platform)
     m = message + (f" {hint}" if hint else "")
-    return E.push_notice("share_failed", _t("failed", p=p), _t("failed_body", t=_title(project, cid), m=m[:300]), None)
+    n = E.push_notice("share_failed", _t("failed", p=p), _t("failed_body", t=_title(project, cid), m=m[:300]), None)
+    if reason in USER_FIX:
+        n["user_fix"] = True
+    return n
 
 
 # 1.2.70: assisted upload: "ready, click Post", "the page needs you" (login / CAPTCHA), "did you post it?"
@@ -156,6 +166,7 @@ def on_record(project, cid: str, platform: str, before: dict, after: dict) -> No
             manual_ready(project, cid, platform)
         elif new == "failed" and not after.get("next_try_at"):
             err = after.get("error") or {}
-            failed(project, cid, platform, str(err.get("message") or "Something went wrong."), err.get("hint"))
+            failed(project, cid, platform, str(err.get("message") or "Something went wrong."), err.get("hint"),
+                   err.get("code") or err.get("kind"))
     except Exception:  # noqa: BLE001 - a notice never breaks the post itself
         pass

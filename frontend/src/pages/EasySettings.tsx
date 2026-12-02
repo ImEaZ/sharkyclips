@@ -12,6 +12,7 @@ import { AutopilotCard } from "../components/EasyAuto";
 import { AccountsGrid } from "../components/Accounts";
 import { UI_LANGUAGES, useI18n } from "../i18n";
 import { chooseLanguage, useMeta } from "../meta";
+import { StorageCard } from "../components/Storage";
 import { Personalization } from "../components/Personalization";
 import { useUiMode } from "../uimode";
 import { TrashCard } from "../components/Trash";
@@ -247,6 +248,8 @@ export default function EasySettings() {
       </section>
 
       <Personalization easy />
+
+      <StorageCard easy />
 
       <AboutCard easy />
 

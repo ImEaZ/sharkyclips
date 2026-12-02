@@ -75,6 +75,9 @@ const SCREENS = [
   // 1.2.66 Share clips: the board (Shared tab too) in both modes
   { name: "share", mode: "pro", hash: `#/p/${P}/share`, ready: ".share-grid", tabs: [null, ".share-tabs button:nth-child(3)"] },
   { name: "easy-share", mode: "easy", hash: `#/p/${P}/share`, ready: ".share-grid" },
+  // 1.2.79 the share sheet over the board (its "tab" opens it with every not-shared clip)
+  { name: "share-sheet", mode: "pro", hash: `#/p/${P}/share`, ready: ".share-grid", tabs: [".share-go"] },
+  { name: "easy-share-sheet", mode: "easy", hash: `#/p/${P}/share`, ready: ".share-grid", tabs: [".share-go"] },
   { name: "studio-music", mode: "pro", hash: "#/studio/music", ready: "main" },
   { name: "studio-brand", mode: "pro", hash: "#/studio/brand", ready: "main" },
   { name: "studio-words", mode: "pro", hash: "#/studio/words", ready: "main" },

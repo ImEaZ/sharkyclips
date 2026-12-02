@@ -143,7 +143,9 @@ export interface Batch {
   id: string;
   started_at: number;
   finished_at: number | null;
-  state: "running" | "done" | "stopped";
+  state: "running" | "done" | "stopped" | "waiting" | "undone";
+  /** 1.2.79: a "waiting" batch starts at this time (seconds) unless Undo is pressed */
+  go_at?: number | null;
   rows: BatchRow[];
   skipped: { clip_id: string; reason: string }[];
   dismissed?: boolean;
@@ -175,6 +177,8 @@ export interface PlanPlatform {
   /** over today's YouTube uploads: "ask" until a choice is made */
   over: "ask" | "manual" | "tomorrow" | "date" | null;
   force_manual?: boolean;
+  /** 1.2.79: goes at the time picked in the share sheet's "More options" */
+  scheduled?: boolean;
 }
 
 export interface PlanProblem {
@@ -218,6 +222,7 @@ export interface SharePlan {
   overflow: Overflow | null;
   overflow_at: string | null;
   warnings: number;
+  when?: string;
 }
 
 export type Overflow = "manual" | "tomorrow" | "date";
@@ -229,6 +234,10 @@ export interface ShareBody {
   consent?: boolean;
   overflow?: Overflow;
   overflow_date?: string;
+  /** 1.2.79: "now" or an ISO time for the whole share */
+  when?: string;
+  /** 1.2.79 (publish): wait this many seconds first; Undo stops it before anything is sent */
+  undo_s?: number;
 }
 
 const S = (pid: string) => `/api/share/${encodeURIComponent(pid)}`;
@@ -245,6 +254,8 @@ export const shareApi = {
       `${S(pid)}/retry`,
       { clips },
     ),
+  undo: (pid: string, batch_id: string) => req<{ batch: Batch }>("POST", `${S(pid)}/batch/undo`, { batch_id }),
+  go: (pid: string, batch_id: string) => req<{ batch: Batch | null }>("POST", `${S(pid)}/batch/go`, { batch_id }),
   dismiss: (pid: string) => req<{ batch: Batch | null }>("POST", `${S(pid)}/batch/dismiss`),
   limit: () => req<DailyLimit>("GET", "/api/share/limit"),
   space: (pid: string) => req<SpaceView>("GET", `/api/space/${encodeURIComponent(pid)}`),

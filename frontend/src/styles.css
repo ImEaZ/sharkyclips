@@ -3830,10 +3830,10 @@ a.edit-note:hover { text-decoration: underline; }
 .voices-track-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .voices-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .spk-chip { display: inline-block; padding: 1px 7px; border-radius: var(--r-xs); font-size: var(--fs-2xs); font-weight: 600; line-height: 1.5; white-space: nowrap; background: var(--surface-3); color: var(--text); }
-.spk-chip.spk-f1 { background: color-mix(in srgb, var(--spk-f1) 22%, transparent); color: var(--spk-f1); }
-.spk-chip.spk-f2 { background: color-mix(in srgb, var(--spk-f2) 22%, transparent); color: var(--spk-f2); }
-.spk-chip.spk-f3 { background: color-mix(in srgb, var(--spk-f3) 22%, transparent); color: var(--spk-f3); }
-.spk-chip.spk-f4 { background: color-mix(in srgb, var(--spk-f4) 22%, transparent); color: var(--spk-f4); }
+.spk-chip.spk-f1 { background: color-mix(in srgb, var(--spk-f1) 18%, var(--surface)); color: var(--spk-f1); }
+.spk-chip.spk-f2 { background: color-mix(in srgb, var(--spk-f2) 18%, var(--surface)); color: var(--spk-f2); }
+.spk-chip.spk-f3 { background: color-mix(in srgb, var(--spk-f3) 18%, var(--surface)); color: var(--spk-f3); }
+.spk-chip.spk-f4 { background: color-mix(in srgb, var(--spk-f4) 18%, var(--surface)); color: var(--spk-f4); }
 .tx-words .spk-chip { margin-inline-end: 4px; vertical-align: 1px; }
 .tx-w.spk-f1:not(.bleep):not(.del) { color: var(--spk-f1); }
 .tx-w.spk-f2:not(.bleep):not(.del) { color: var(--spk-f2); }

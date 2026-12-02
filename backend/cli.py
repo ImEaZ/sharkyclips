@@ -1071,7 +1071,9 @@ def main(argv: list[str] | None = None) -> int:
         from rich.markup import escape  # messages may contain [brackets], e.g. "yt-dlp[default]"
 
         console.print(f"[bold red]Error:[/] {escape(exc.message)}")
-        if exc.hint:
+        if getattr(exc, "code", None) == "project_gone":  # issue #25: the app's text is for people
+            console.print("[yellow]Fix:[/] Run `python cli.py list` to see your projects.")
+        elif exc.hint:
             console.print(f"[yellow]Fix:[/] {escape(exc.hint)}")
         return 1
     except KeyboardInterrupt:

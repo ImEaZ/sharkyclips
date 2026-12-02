@@ -89,18 +89,17 @@ const SCREENS = [
     await page.locator(".share-selbtns .btn").first().click(); // Select all
     await page.waitForSelector(".sh-card.is-selected");
   }],
-  // 1.2.68: a card's Share button shares at once, so the dialogs open through "Review and edit"
-  ["share-where", "pro", `#/p/${P}/share`, ".share-grid", async (page) => {
+  // 1.2.79 the calm share sheet: compose (with More options open) and the 10-second undo countdown
+  ["share-sheet", "pro", `#/p/${P}/share`, ".share-grid", async (page) => {
     await page.locator(".share-selbtns .btn").first().click();
-    await page.locator('[data-testid="share-review"]').click();
-    await page.waitForSelector(".share-plats");
+    await page.locator(".share-go").click();
+    await page.waitForSelector(".shs-tiles");
+    await page.locator(".shs-more-btn").click();
+    await page.waitForSelector(".shs-more");
   }],
-  ["share-summary", "pro", `#/p/${P}/share`, ".share-grid", async (page) => {
-    await page.locator(".share-selbtns .btn").first().click();
-    await page.locator('[data-testid="share-review"]').click();
-    await page.waitForSelector(".share-plats");
-    await page.locator(".modal-foot .btn-primary").click();
-    await page.waitForSelector(".share-summary");
+  ["easy-share-sheet", "easy", `#/p/${P}/share`, ".share-grid", async (page) => {
+    await page.locator(".sh-card .btn-primary").first().click();
+    await page.waitForSelector(".shs-tiles");
   }],
   // 1.2.58 Updates page: the list, a search with no match, an older version opened
   ["updates", "pro", "#/updates", ".updates-item", async (page) => {
@@ -136,6 +135,11 @@ const SCREENS = [
   }],
 ];
 
+// AXE_SCREENS=share-sheet,settings: only those screens (local use; CI checks all of them)
+if (process.env.AXE_SCREENS) {
+  const want = new Set(process.env.AXE_SCREENS.split(","));
+  SCREENS.splice(0, SCREENS.length, ...SCREENS.filter((s) => want.has(s[0])));
+}
 const browser = await chromium.launch(process.env.AXE_CHANNEL ? { channel: process.env.AXE_CHANNEL } : {});
 const failures = [];
 // 1.2.69: every Personalization preset, light and dark (AXE_PRESETS=classic for one)

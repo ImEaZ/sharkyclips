@@ -14,6 +14,7 @@ interface Notice {
   body: string;
   url: string | null;
   at: number;
+  user_fix?: boolean;
 }
 
 const KINDS = ["shared", "private", "manual_ready", "share_failed", "assist_ready", "assist_action", "assist_confirm"];
@@ -44,6 +45,7 @@ export function ShareNotices() {
               text: n.title,
               hint: n.body,
               ms: n.kind === "share_failed" || n.kind === "private" ? 15000 : 7000,
+              noReport: !!n.user_fix,
               action: url
                 ? {
                     label: n.kind === "private" ? t("notice.open_studio") : t("notice.open_post"),

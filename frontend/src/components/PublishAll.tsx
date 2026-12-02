@@ -4,7 +4,7 @@
 // texts with the platform limits, problems with one-tap fixes, TikTok's required post screen,
 // "Post now" or "Plan". Status badges per platform with Retry for the one that failed.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ApiError, urls } from "../api";
+import { ApiError } from "../api";
 import { fmtTime } from "../format";
 import { useI18n } from "../i18n";
 import {
@@ -27,6 +27,7 @@ import { useToast } from "../toast";
 import { accountsChanged, ConnectDialog, useAccounts } from "./Accounts";
 import { Icon } from "./Icons";
 import { PlatformIcon } from "./PlatformIcons";
+import { ShareSheet } from "./ShareSheet";
 import { Modal, ProgressBar, Segmented, Toggle, Sep } from "./ui";
 
 const ORDER: Target[] = ["youtube", "reels", "tiktok"];
@@ -426,7 +427,7 @@ function Editor({
 
 // ------------------------------------------------------------------ TikTok's post screen
 
-function TikTokPanel({ view, onSet, innerRef }: { view: PublishView; onSet: (s: Partial<TikTokSettings>) => void; innerRef?: React.Ref<HTMLFieldSetElement> }) {
+export function TikTokPanel({ view, onSet, innerRef }: { view: PublishView; onSet: (s: Partial<TikTokSettings>) => void; innerRef?: React.Ref<HTMLFieldSetElement> }) {
   const { t } = useI18n();
   const tt = view.tiktok;
   if (!tt) return null;
@@ -972,6 +973,7 @@ export function PublishEverywhereButton({
 }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
+  void title;
   return (
     <>
       <button type="button" className={`btn ${small ? "btn-sm" : ""}`} onClick={() => setOpen(true)}>
@@ -983,14 +985,8 @@ export function PublishEverywhereButton({
         {posts && todo(posts, TARGETS).length === 0 ? t("mp.view_posts") : t("mp.publish_everywhere")}
       </button>
       {open && (
-        <PublishDialog
-          pid={pid}
-          cid={cid}
-          title={title}
-          video={urls.clip(pid, cid, "")}
-          onClose={() => setOpen(false)}
-          onDone={onChanged}
-        />
+        // 1.2.79: the same calm share sheet as the Share page (Easy and Pro)
+        <ShareSheet pid={pid} clipIds={[cid]} onClose={() => (setOpen(false), onChanged?.())} onChanged={onChanged} />
       )}
     </>
   );

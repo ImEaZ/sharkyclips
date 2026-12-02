@@ -181,8 +181,9 @@ def get_project(project_id: str) -> Project:
     if len(matches) == 1:
         return matches[0]
     if not matches:
-        known = ", ".join(p.id for p in projects[-5:]) or "none yet"
-        raise SharkyClipsError(f"No project with id '{project_id}' in {config.workspace_dir()}.",
-                               f"Run `python cli.py list` to see projects (recent: {known}).")
+        # Issue #25: this text reaches the app too, so it is said for people (the CLI adds its
+        # own "python cli.py list" hint, see cli.py)
+        raise SharkyClipsError("This video isn't in your projects any more. It may have been deleted or moved.",
+                               "Open your projects to see what is there.", code="project_gone")
     raise SharkyClipsError(f"'{project_id}' matches several projects: "
                            + ", ".join(p.id for p in matches), "Use the full id.")

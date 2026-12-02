@@ -215,7 +215,8 @@ function HistoryRow({ job, projects }: { job: Job; projects: Map<string, string>
         {took != null && job.status === "done" && <div className="mono">{fmtEta(took, num, t)}</div>}
       </div>
       <div className="q-actions">
-        {(job.status === "error" || job.status === "cancelled") && (
+        {job.project_gone && <span className="muted q-gone">{t("queue.project_gone")}</span>}
+        {(job.status === "error" || job.status === "cancelled") && !job.project_gone && (
           <button className="btn btn-sm" onClick={retry}>
             <Icon name="refresh" />
             {t("common.retry")}

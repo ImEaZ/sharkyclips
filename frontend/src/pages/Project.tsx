@@ -35,6 +35,8 @@ import { PublishSetupDialog } from "../components/PublishTools";
 import { LongMetaDialog } from "../components/MyStyle";
 import { FullUploadButton } from "../components/FullUpload";
 import TranscriptEditor from "../components/TranscriptEditor";
+import { CaptionFixer } from "../components/EasyCut";
+import { ShareSheet } from "../components/ShareSheet";
 import { headlineIcon, headlineLabel } from "../headline";
 import SwearReview from "../components/SwearReview";
 import VoicesPanel from "../components/VoicesPanel";
@@ -483,6 +485,7 @@ export default function ProjectPage({ id }: { id: string }) {
   const [previewH, setPreviewH] = useState<number | null>(null);
   const saveTimer = useRef<number | undefined>(undefined);
   const [exportIds, setExportIds] = useState<string[] | null>(null);
+  const [shareFor, setShareFor] = useState<string | null>(null);
   const [uploadFor, setUploadFor] = useState<{
     cid: string;
     source?: string;
@@ -1762,6 +1765,17 @@ export default function ProjectPage({ id }: { id: string }) {
                 canRedo={history.canRedo}
               />
             )}
+            {selected && (
+              // issue #31: "Fix a caption word" was lost in 1.2.68; the page reloads after a fix so
+              // a later trim keeps it (the fix lives in the same clip edit)
+              <details className="capfix-panel">
+                <summary>{t("easy2.cap_title")}</summary>
+                <p className="muted field-hint" style={{ marginTop: 0 }}>
+                  {t("easy2.cap_hint")}
+                </p>
+                <CaptionFixer key={selected.id} pid={id} cid={selected.id} onChanged={() => load()} />
+              </details>
+            )}
             {selected && plan && (
               <SwearReview
                 projectId={id}
@@ -2389,10 +2403,10 @@ export default function ProjectPage({ id }: { id: string }) {
                           <button
                             className="btn btn-sm btn-ghost"
                             data-testid="publish-btn"
-                            onClick={() => setUploadFor({ cid: c.id })}
+                            onClick={() => setShareFor(c.id)}
                           >
                             <Icon name="upload" />
-                            YouTube
+                            {t("share.share")}
                           </button>
                           {hookTests?.clips[c.id] ? (
                             <button
@@ -2488,6 +2502,7 @@ export default function ProjectPage({ id }: { id: string }) {
           onDone={load}
         />
       )}
+      {shareFor && <ShareSheet pid={id} clipIds={[shareFor]} onClose={() => setShareFor(null)} />}
       {uploadFor && cands.find((c) => c.id === uploadFor.cid) && (
         <UploadDialog
           projectId={id}

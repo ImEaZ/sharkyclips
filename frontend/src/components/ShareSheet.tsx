@@ -1,0 +1,900 @@
+// 1.2.79 (phase D10) one calm share screen, the same in Easy and Pro, for one clip or many:
+// big preview on the left; on the right the title (in your style, editable), platform tiles you tap
+// on / off, what will be posted on each platform, and ONE Share button that says what happens.
+// Everything else (texts, when, the rest over YouTube's daily uploads, TikTok's own questions,
+// caption words, title language) lives behind "More options". Share waits 10 seconds on the server
+// (Undo stops it before anything is sent), then the sheet shows a simple result per platform.
+// docs/phase-d10.md has the decisions.
+import "../sharesheet.css";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ApiError, urls } from "../api";
+import { fmtTime } from "../format";
+import { UI_LANGUAGES, useI18n } from "../i18n";
+import { openHandoff, publishApi, TARGET_NAME, type PublishView, type Target, type TikTokSettings } from "../multipost";
+import { assistApi } from "../assist";
+import { shareApi, shareChanged, whenText, type Overflow, type ShareBoard, type ShareBody, type ShareCard, type SharePlan } from "../share";
+import { useToast } from "../toast";
+import { ConnectDialog, accountsChanged } from "./Accounts";
+import { CaptionFixer } from "./EasyCut";
+import { Icon } from "./Icons";
+import { PlatformIcon } from "./PlatformIcons";
+import { problemText, TikTokDeclaration, TikTokPanel } from "./PublishAll";
+
+const ORDER: Target[] = ["youtube", "tiktok", "reels"];
+const UNDO_S = 10;
+const AUTO_FIX = ["shorten_title", "shorten_description", "shorten_caption", "trim_hashtags", "vary_caption"];
+
+type Phase = "compose" | "countdown" | "progress";
+type T = ReturnType<typeof useI18n>["t"];
+
+function localInput(d: Date) {
+  const z = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
+  return z.toISOString().slice(0, 16);
+}
+
+/** "YouTube and TikTok" in the reader's language. */
+export function listNames(names: string[], lang: string): string {
+  try {
+    return new Intl.ListFormat(lang, { style: "long", type: "conjunction" }).format(names);
+  } catch {
+    return names.join(", ");
+  }
+}
+
+export function ShareSheet({
+  pid,
+  clipIds,
+  onClose,
+  onChanged,
+}: {
+  pid: string;
+  clipIds: string[];
+  onClose: () => void;
+  onChanged?: () => void;
+}) {
+  const { t, num, lang } = useI18n();
+  const toast = useToast();
+  const [board, setBoard] = useState<ShareBoard | null>(null);
+  const [clips, setClips] = useState<string[]>(clipIds);
+  const [focus, setFocus] = useState(0);
+  const [targets, setTargets] = useState<Target[] | null>(null);
+  const [view, setView] = useState<PublishView | null>(null);
+  const [plan, setPlan] = useState<SharePlan | null>(null);
+  const [planErr, setPlanErr] = useState<string | null>(null);
+  const [more, setMore] = useState(false);
+  const [later, setLater] = useState(false);
+  const [at, setAt] = useState(() => localInput(new Date(Date.now() + 3 * 3600 * 1000)));
+  const [overflow, setOverflow] = useState<Overflow>("tomorrow");
+  const [consent, setConsent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [phase, setPhase] = useState<Phase>("compose");
+  const [batch, setBatch] = useState<{ id: string; goAt: number; ids: string[]; plats: Target[] } | null>(null);
+  const [nowMs, setNowMs] = useState(Date.now());
+  const [connect, setConnect] = useState<Target | null>(null);
+  const [tab, setTab] = useState<Target | null>(null);
+  const moreRef = useRef<HTMLDivElement>(null);
+  const ref = useRef<HTMLDivElement>(null);
+
+  const loadBoard = useCallback(
+    () =>
+      shareApi
+        .board(pid)
+        .then((b) => {
+          setBoard(b);
+          setTargets((cur) => {
+            if (cur) return cur.filter((p) => b.platforms[p].usable);
+            const remembered = b.targets.filter((p) => b.platforms[p].usable);
+            return remembered.length ? remembered : ORDER.filter((p) => b.platforms[p].usable);
+          });
+        })
+        .catch((e) => toast({ kind: "err", text: e.message, hint: e.hint })),
+    [pid, toast],
+  );
+  useEffect(() => {
+    loadBoard();
+  }, [loadBoard]);
+
+  const cards = useMemo(() => {
+    const by = new Map((board?.clips ?? []).map((c) => [c.id, c]));
+    return clips.map((c) => by.get(c)).filter((c): c is ShareCard => !!c);
+  }, [board, clips]);
+  const card = cards[Math.min(focus, cards.length - 1)] ?? null;
+  const tg = targets ?? [];
+  const many = cards.length > 1;
+
+  // the focused clip's texts (title, captions), TikTok's questions and the platform modes
+  const tgKey = tg.join(",");
+  const loadView = useCallback(() => {
+    if (!card) return;
+    publishApi
+      .view(pid, card.id, ORDER)
+      .then(setView)
+      .catch(() => setView(null));
+  }, [pid, card?.id, tgKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(loadView, [loadView]);
+
+  // the plan (what goes where) follows every change, a moment later
+  const when = later && at ? new Date(at).toISOString() : "now";
+  const body = (extra?: Partial<ShareBody>): ShareBody => ({
+    clips: cards.map((c) => c.id),
+    platforms: tg,
+    consent,
+    when,
+    ...(plan && plan.over > 0 && !later ? { overflow } : {}),
+    ...extra,
+  });
+  const planKey = `${cards.map((c) => c.id).join(",")}|${tgKey}|${when}|${overflow}`;
+  const replan = useCallback(() => {
+    if (!cards.length || !tg.length) {
+      setPlan(null);
+      setPlanErr(null);
+      return;
+    }
+    shareApi
+      .plan(pid, { clips: cards.map((c) => c.id), platforms: tg, when, overflow })
+      .then((p) => {
+        setPlan(p);
+        setPlanErr(null);
+      })
+      .catch((e) => setPlanErr(e instanceof ApiError ? e.message : String(e)));
+  }, [planKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (phase !== "compose") return;
+    const tm = window.setTimeout(replan, 200);
+    return () => window.clearTimeout(tm);
+  }, [replan, phase]);
+
+  // countdown, then the result (the board says how each platform is doing)
+  useEffect(() => {
+    if (phase === "compose") return;
+    const iv = window.setInterval(() => setNowMs(Date.now()), phase === "countdown" ? 100 : 1000);
+    return () => window.clearInterval(iv);
+  }, [phase]);
+  useEffect(() => {
+    if (phase === "countdown" && batch && nowMs >= batch.goAt) setPhase("progress");
+  }, [phase, batch, nowMs]);
+  useEffect(() => {
+    if (phase !== "progress") return;
+    loadBoard();
+    const iv = window.setInterval(() => document.visibilityState === "visible" && loadBoard(), 1500);
+    return () => window.clearInterval(iv);
+  }, [phase, loadBoard]);
+
+  const undo = useCallback(() => {
+    if (!batch) return;
+    shareApi
+      .undo(pid, batch.id)
+      .then(() => {
+        setPhase("compose");
+        setBatch(null);
+        toast({ kind: "info", text: t("ss.undone") });
+        shareChanged();
+      })
+      .catch((e) => {
+        toast({ kind: "err", text: e.message, hint: e.hint });
+        setPhase("progress");
+      });
+  }, [batch, pid, t, toast]);
+
+  // keyboard: Ctrl+Enter shares; Esc while counting down = Undo (nothing goes out by surprise)
+  const close = () => (phase === "countdown" ? undo() : onClose());
+  const closeRef = useRef(close);
+  closeRef.current = close;
+  const goRef = useRef<() => void>(() => {});
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => {
+      const dialogs = document.querySelectorAll('[aria-modal="true"]');
+      if (dialogs.length && dialogs[dialogs.length - 1] !== ref.current) return;
+      if (e.key === "Escape" && !e.defaultPrevented) {
+        e.preventDefault();
+        closeRef.current();
+      } else if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+        goRef.current();
+      }
+    };
+    window.addEventListener("keydown", on);
+    const prev = document.activeElement as HTMLElement | null;
+    return () => {
+      window.removeEventListener("keydown", on);
+      if (prev && document.contains(prev)) prev.focus?.({ preventScroll: true });
+    };
+  }, []);
+  useEffect(() => {
+    ref.current?.querySelector<HTMLElement>(phase === "countdown" ? ".shs-undo-btn" : phase === "progress" ? ".shs-done-btn" : ".shs-go")?.focus({ preventScroll: true });
+  }, [phase, board === null]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const flip = (p: Target) => setTargets((ts) => ((ts ?? []).includes(p) ? (ts ?? []).filter((x) => x !== p) : ORDER.filter((x) => x === p || (ts ?? []).includes(x))));
+
+  // ---------------------------------------------------------------- what the button says / blocks it
+  const going = plan?.rows.filter((r) => r.platforms.length) ?? [];
+  const goingPlats = ORDER.filter((p) => going.some((r) => r.platforms.some((x) => x.platform === p)));
+  const blocking = going.filter((r) => r.problems.length);
+  const where = listNames((goingPlats.length ? goingPlats : tg).map((p) => TARGET_NAME[p]), lang);
+  const ttApi = view?.modes?.tiktok === "api" && tg.includes("tiktok");
+  let label: string;
+  if (!tg.length) label = t("ss.pick_where");
+  // "Nothing new to share" only when everything really is out there already; clips that can't go
+  // (too short ...) keep the normal label and the warning below says why
+  else if (plan && plan.count === 0 && !plan.rows.some((r) => r.skipped === "cant")) label = t("ss.nothing_left");
+  else if (later) label = t("ss.schedule_to", { where, when: whenText(when, lang) });
+  else if (many) label = t("ss.share_n_to", { n: num(plan?.count ?? cards.length), where });
+  else label = t("ss.share_to", { where });
+  const disabled =
+    busy || !tg.length || !plan || plan.count === 0 || !!planErr || blocking.length > 0 || (plan.needs_consent && !consent) || (later && !at);
+
+  // one short warning at most, with one clear action
+  let warn: { text: string; action?: { label: string; run: () => void } } | null = null;
+  if (planErr) warn = { text: planErr, action: later ? { label: t("ss.when_now"), run: () => setLater(false) } : undefined };
+  else if (blocking.length)
+    warn = {
+      text: `${t("ss.w_fix", { n: blocking.length })} ${problemText(blocking[0].problems[0], t)}`,
+      action: {
+        label: t("ss.show_me"),
+        run: () => {
+          const i = cards.findIndex((c) => c.id === blocking[0].clip_id);
+          if (i >= 0) setFocus(i);
+          setMore(true);
+          window.setTimeout(() => moreRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+        },
+      },
+    };
+  else if (plan && tg.length && plan.count === 0)
+    warn = {
+      text: plan.rows.some((r) => r.skipped === "cant")
+        ? plan.rows.flatMap((r) => r.dropped ?? []).slice(0, 1).map((x) => problemText(x, t))[0] ?? t("ss.w_none")
+        : t("ss.w_already"),
+    };
+
+  // ---------------------------------------------------------------- Share
+  const go = async () => {
+    if (disabled || !plan) return;
+    setBusy(true);
+    try {
+      let p = plan;
+      const fixable = p.rows.flatMap((r) => r.problems.filter((x) => x.fix && AUTO_FIX.includes(x.fix)).map((x) => ({ cid: r.clip_id, x })));
+      if (fixable.length) {
+        for (const f of fixable) await publishApi.fix(pid, f.cid, f.x.platform, f.x.fix!).catch(() => {});
+        p = await shareApi.plan(pid, body());
+        setPlan(p);
+        if (p.problems > 0) return;
+      }
+      const r = await shareApi.publish(pid, body({ undo_s: UNDO_S }));
+      const ids = r.plan.rows.filter((x) => x.platforms.length).map((x) => x.clip_id);
+      const plats = ORDER.filter((x) => r.plan.rows.some((row) => row.platforms.some((y) => y.platform === x)));
+      setBatch({ id: r.batch.id, goAt: (r.batch.go_at ?? Date.now() / 1000) * 1000, ids, plats });
+      setNowMs(Date.now());
+      setPhase(r.batch.state === "waiting" ? "countdown" : "progress");
+      shareChanged();
+      onChanged?.();
+    } catch (e) {
+      if (e instanceof ApiError) toast({ kind: "err", text: e.message, hint: e.hint });
+    } finally {
+      setBusy(false);
+    }
+  };
+  goRef.current = () => {
+    if (phase === "compose") go();
+  };
+
+  const saveTexts = async (drafts: Record<string, unknown>) => {
+    if (!card) return;
+    try {
+      setView(await publishApi.save(pid, card.id, { drafts }, ORDER));
+      replan();
+    } catch (e) {
+      if (e instanceof ApiError) toast({ kind: "err", text: e.message, hint: e.hint });
+    }
+  };
+  const saveTikTok = async (s: Partial<TikTokSettings>) => {
+    if (!card) return;
+    try {
+      setView(await publishApi.save(pid, card.id, { tiktok: s }, ORDER));
+      replan();
+    } catch (e) {
+      if (e instanceof ApiError) toast({ kind: "err", text: e.message, hint: e.hint });
+    }
+  };
+
+  const titleText = phase === "progress" ? t("ss.result_title") : many ? t("ss.title_n", { n: num(cards.length) }) : t("ss.title_single");
+  const shown: Target = tab && tg.includes(tab) ? tab : tg[0] ?? "youtube";
+
+  return (
+    <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && phase !== "countdown" && onClose()}>
+      <div className="modal modal-share" role="dialog" aria-modal="true" aria-labelledby="shs-title" ref={ref}>
+        <div className="modal-head">
+          <h2 id="shs-title">{titleText}</h2>
+          {phase !== "countdown" && (
+            <button type="button" className="btn btn-ghost icon-btn modal-x" onClick={onClose} aria-label={t("common.close")}>
+              <Icon name="x" />
+            </button>
+          )}
+        </div>
+        <div className="modal-body shs-body">
+          {!board || !card || !targets ? (
+            <div className="empty" style={{ padding: 32 }}>
+              <span className="spinner" />
+            </div>
+          ) : phase === "compose" ? (
+            <div className="shs-grid">
+              <div className="shs-left">
+                <Preview pid={pid} card={card} view={view} platform={shown} handle={view?.accounts?.[shown]?.handle ?? null} />
+                {tg.length > 1 && (
+                  <div className="shs-preview-tabs" role="group" aria-label={t("ss.preview")}>
+                    {tg.map((p) => (
+                      <button key={p} type="button" className="shs-preview-tab" aria-pressed={shown === p} onClick={() => setTab(p)}>
+                        <PlatformIcon p={p} size={15} /> {TARGET_NAME[p]}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                {many && (
+                  <ul className="shs-strip" aria-label={t("ss.clips")}>
+                    {cards.map((c, i) => (
+                      <li key={c.id} className={i === focus ? "is-on" : ""}>
+                        <button type="button" className="shs-strip-pick" aria-pressed={i === focus} onClick={() => setFocus(i)} aria-label={t("ss.pick_clip", { title: c.title })} title={c.title}>
+                          {c.video.kind !== "none" ? <img src={urls.frame(pid, c.peak, 160)} alt="" loading="lazy" /> : <Icon name="film" />}
+                        </button>
+                        <button
+                          type="button"
+                          className="shs-strip-x"
+                          aria-label={t("ss.leave_out", { title: c.title })}
+                          title={t("ss.leave_out", { title: c.title })}
+                          onClick={() => {
+                            setClips((cs) => cs.filter((x) => x !== c.id));
+                            setFocus((f) => Math.max(0, Math.min(f, cards.length - 2)));
+                          }}
+                        >
+                          <Icon name="x" size={12} />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              <div className="shs-right">
+                <TitleField key={`${card.id}-${view?.drafts.youtube.title ?? ""}`} view={view} max={view?.limits.youtube.title ?? 100} onSave={(title) => saveTexts({ youtube: { title } })} />
+
+                <div className="shs-tiles" role="group" aria-label={t("ss.where")}>
+                  {ORDER.map((p) => {
+                    const pl = board.platforms[p];
+                    if (!pl.usable)
+                      return (
+                        <button key={p} type="button" className="shs-tile is-off" onClick={() => setConnect(p)}>
+                          <PlatformIcon p={p} size={30} />
+                          <span className="shs-tile-name">{TARGET_NAME[p]}</span>
+                          <span className="shs-tile-sub shs-connect">
+                            <Icon name="plus" size={13} /> {t("ss.connect")}
+                          </span>
+                        </button>
+                      );
+                    const on = tg.includes(p);
+                    const doneAll = cards.every((c) => c.status.shared.some((x) => x.platform === p));
+                    const dropped = (plan?.rows ?? []).filter((r) => (r.dropped ?? []).some((x) => x.platform === p));
+                    const sub = doneAll
+                      ? t("ss.already")
+                      : on && dropped.length === cards.length
+                        ? t("ss.cant_here")
+                        : pl.assist
+                          ? t("ss.mode_assist")
+                          : pl.by_hand
+                            ? t("ss.mode_hand")
+                            : t("ss.mode_auto");
+                    return (
+                      <button
+                        key={p}
+                        type="button"
+                        className={`shs-tile${on ? " is-on" : ""}${doneAll ? " is-done" : ""}`}
+                        aria-pressed={on}
+                        onClick={() => flip(p)}
+                        title={on && dropped.length ? dropped.flatMap((r) => r.dropped ?? []).filter((x) => x.platform === p).slice(0, 1).map((x) => problemText(x, t))[0] : undefined}
+                      >
+                        <span className="shs-tile-check" aria-hidden="true">{on && <Icon name="check" size={14} />}</span>
+                        <PlatformIcon p={p} size={30} />
+                        <span className="shs-tile-name">{TARGET_NAME[p]}</span>
+                        <span className="shs-tile-sub">{sub}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {tg.filter((p) => board.platforms[p].assist || board.platforms[p].by_hand).map((p) => (
+                  <p key={p} className="shs-line">
+                    <PlatformIcon p={p} size={14} /> {t(board.platforms[p].assist ? "ss.line_assist" : "ss.line_hand", { p: TARGET_NAME[p] })}
+                  </p>
+                ))}
+
+                {tg.length > 0 && view && (
+                  <section className="shs-out" aria-label={t("ss.goes_out")}>
+                    <h3 className="shs-h">{t("ss.goes_out")}</h3>
+                    <ul>
+                      {tg.map((p) => (
+                        <li key={p}>
+                          <PlatformIcon p={p} size={16} />
+                          <span className="shs-out-text" dir="auto">
+                            {p === "youtube" ? view.drafts.youtube.title : view.drafts[p].caption}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
+
+                {plan && plan.over > 0 && !later && (
+                  <p className="shs-line shs-over">
+                    <Icon name="calendar" size={14} />{" "}
+                    {overflow === "manual"
+                      ? t("ss.over_manual_line", { fit: num(plan.uses_today), over: num(plan.over) })
+                      : t("ss.over_line", { fit: num(plan.uses_today), over: num(plan.over) })}{" "}
+                    <button type="button" className="link-btn" onClick={() => setOverflow(overflow === "manual" ? "tomorrow" : "manual")}>
+                      {t("ss.change")}
+                    </button>
+                  </p>
+                )}
+
+                {warn && (
+                  <div className="shs-warn" role="alert">
+                    <Icon name="alert" size={16} />
+                    <span>{warn.text}</span>
+                    {warn.action && (
+                      <button type="button" className="btn btn-sm" onClick={warn.action.run}>
+                        {warn.action.label}
+                      </button>
+                    )}
+                  </div>
+                )}
+
+                {plan?.needs_consent && (
+                  <label className="shs-consent">
+                    <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+                    <span>{t("share.tt_consent")}</span>
+                  </label>
+                )}
+
+                <button type="button" className="btn btn-primary btn-lg shs-go" data-testid="shs-go" onClick={go} disabled={disabled}>
+                  {busy ? <span className="spinner" /> : <Icon name={later ? "calendar" : "upload"} />} <span>{label}</span>
+                </button>
+                {!disabled && (
+                  <p className="shs-reassure muted">
+                    <Icon name="refresh" size={13} /> {t("ss.undo_note", { s: num(UNDO_S) })}
+                  </p>
+                )}
+
+                <button type="button" className="shs-more-btn" aria-expanded={more} aria-controls="shs-more" onClick={() => setMore((m) => !m)}>
+                  <Icon name={more ? "chevron-up" : "chevron-down"} size={15} /> {t("ss.more")}
+                </button>
+                {more && (
+                  <div className="shs-more" id="shs-more" ref={moreRef}>
+                    <fieldset className="shs-field">
+                      <legend>{t("ss.when")}</legend>
+                      <div className="shs-seg" role="radiogroup" aria-label={t("ss.when")}>
+                        <button type="button" role="radio" aria-checked={!later} onClick={() => setLater(false)}>
+                          {t("ss.when_now")}
+                        </button>
+                        <button type="button" role="radio" aria-checked={later} onClick={() => setLater(true)}>
+                          {t("ss.when_later")}
+                        </button>
+                      </div>
+                      {later && (
+                        <input
+                          className="input"
+                          type="datetime-local"
+                          value={at}
+                          min={localInput(new Date(Date.now() + 5 * 60 * 1000))}
+                          aria-label={t("ss.when_pick")}
+                          onChange={(e) => setAt(e.target.value)}
+                        />
+                      )}
+                      {later && tg.some((p) => p !== "youtube") && <p className="field-hint">{t("mp.pc_on")}</p>}
+                    </fieldset>
+
+                    {plan && plan.over > 0 && !later && (
+                      <fieldset className="shs-field">
+                        <legend>{t("ss.over_title", { over: num(plan.over) })}</legend>
+                        <label className="shs-radio">
+                          <input type="radio" name="shs-over" checked={overflow === "tomorrow"} onChange={() => setOverflow("tomorrow")} /> {t("ss.over_tomorrow")}
+                        </label>
+                        <label className="shs-radio">
+                          <input type="radio" name="shs-over" checked={overflow === "manual"} onChange={() => setOverflow("manual")} /> {t("ss.over_manual")}
+                        </label>
+                      </fieldset>
+                    )}
+
+                    {view && (
+                      <Texts key={`${card.id}-${view.drafts.youtube.description.length}-${view.drafts.tiktok.caption.length}-${view.drafts.reels.caption.length}`} view={view} targets={tg} title={many ? card.title : null} onSave={saveTexts} />
+                    )}
+
+                    {ttApi && view?.tiktok && (
+                      <>
+                        <TikTokPanel view={view} onSet={saveTikTok} />
+                        <TikTokDeclaration view={view} branded={!!view.tiktok.settings?.disclose && !!view.tiktok.settings?.brand_content} />
+                      </>
+                    )}
+
+                    <fieldset className="shs-field">
+                      <legend>{t("easy2.cap_title")}</legend>
+                      <p className="field-hint" style={{ marginTop: 0 }}>
+                        {t("easy2.cap_hint")}
+                      </p>
+                      <CaptionFixer key={card.id} pid={pid} cid={card.id} onChanged={() => loadView()} />
+                    </fieldset>
+
+                    <LanguagePick pid={pid} value={board.language} onChanged={() => (loadBoard(), loadView())} />
+                  </div>
+                )}
+              </div>
+            </div>
+          ) : phase === "countdown" && batch ? (
+            <Countdown left={Math.max(0, batch.goAt - nowMs) / 1000} where={listNames(batch.plats.map((p) => TARGET_NAME[p]), lang)} n={batch.ids.length} onUndo={undo} onNow={() => shareApi.go(pid, batch.id).then(() => setPhase("progress")).catch(() => setPhase("progress"))} />
+          ) : (
+            <Result pid={pid} board={board} ids={batch?.ids ?? cards.map((c) => c.id)} plats={batch?.plats ?? tg} onChanged={loadBoard} />
+          )}
+        </div>
+        {phase === "progress" && (
+          <div className="modal-foot">
+            <span className="muted shs-bg-note">{t("ss.bg_note")}</span>
+            <span style={{ flex: 1 }} />
+            <button type="button" className="btn btn-primary shs-done-btn" onClick={onClose}>
+              {t("ss.done")}
+            </button>
+          </div>
+        )}
+      </div>
+      {connect && (
+        <ConnectDialog
+          p={connect}
+          onClose={() => {
+            setConnect(null);
+            accountsChanged();
+            loadBoard();
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- the preview (how it looks)
+
+function Preview({ pid, card, view, platform, handle }: { pid: string; card: ShareCard; view: PublishView | null; platform: Target; handle: string | null }) {
+  const { t } = useI18n();
+  const vid = useRef<HTMLVideoElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const hasVideo = card.video.kind !== "none";
+  const src = card.video.kind === "clip" ? urls.clip(pid, card.id, card.video.stamp) : `${urls.source(pid)}#t=${card.start.toFixed(2)},${card.end.toFixed(2)}`;
+  const text = view ? (platform === "youtube" ? view.drafts.youtube.title : view.drafts[platform].caption) : card.title;
+  useEffect(() => setPlaying(false), [card.id]);
+  const toggle = () => {
+    const v = vid.current;
+    if (!v) return;
+    if (v.paused) {
+      if (card.video.kind === "source" && (v.currentTime < card.start || v.currentTime > card.end)) v.currentTime = card.start;
+      v.play().then(() => setPlaying(true)).catch(() => {});
+    } else {
+      v.pause();
+      setPlaying(false);
+    }
+  };
+  return (
+    <div className={`shs-phone pf-accent-${platform}`}>
+      {hasVideo ? (
+        <video
+          key={card.id}
+          ref={vid}
+          className="shs-video"
+          src={src}
+          poster={urls.frame(pid, card.peak, 640)}
+          playsInline
+          loop={card.video.kind === "clip"}
+          preload="none"
+          onTimeUpdate={() => {
+            const v = vid.current;
+            if (v && card.video.kind === "source" && v.currentTime >= card.end) v.currentTime = card.start;
+          }}
+          onPause={() => setPlaying(false)}
+          aria-label={card.title}
+        />
+      ) : (
+        <div className="shs-video shs-novideo">
+          <Icon name="film" size={30} />
+        </div>
+      )}
+      <div className={`shs-ui shs-ui-${platform}`} aria-hidden="true">
+        <span className="shs-ui-top">{platform === "youtube" ? "Shorts" : platform === "reels" ? "Reels" : t("mp.tt_for_you")}</span>
+        <div className="shs-ui-bottom">
+          <b>@{(handle || "you").replace(/^@/, "")}</b>
+          <span className="shs-ui-cap" dir="auto">
+            {text}
+          </span>
+        </div>
+      </div>
+      {hasVideo && (
+        <button type="button" className="shs-play" onClick={toggle} aria-label={playing ? t("share.pause") : t("share.play", { title: card.title })} aria-pressed={playing}>
+          <Icon name={playing ? "pause" : "play"} size={24} />
+        </button>
+      )}
+      <span className="shs-dur mono">{fmtTime(card.duration)}</span>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- the title (inline)
+
+function TitleField({ view, max, onSave }: { view: PublishView | null; max: number; onSave: (v: string) => void }) {
+  const { t } = useI18n();
+  const first = view?.drafts.youtube.title ?? "";
+  const [v, setV] = useState(first);
+  const save = () => {
+    const x = v.trim();
+    if (x && x !== first) onSave(x);
+    else setV(first);
+  };
+  return (
+    <label className="shs-title">
+      <span className="shs-h">{t("ss.clip_title")}</span>
+      <input
+        className="input shs-title-input"
+        dir="auto"
+        data-testid="share-title-input"
+        value={v}
+        maxLength={max}
+        disabled={!view}
+        onChange={(e) => setV(e.target.value)}
+        onBlur={save}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && !e.ctrlKey && !e.metaKey) {
+            e.preventDefault();
+            (e.target as HTMLInputElement).blur();
+          }
+        }}
+      />
+      <span className="field-hint">{t("ss.title_hint")}</span>
+    </label>
+  );
+}
+
+// ---------------------------------------------------------------- per-platform texts (More options)
+
+function Texts({ view, targets, title, onSave }: { view: PublishView; targets: Target[]; title: string | null; onSave: (d: Record<string, unknown>) => void }) {
+  const { t } = useI18n();
+  const d = view.drafts;
+  const [desc, setDesc] = useState(d.youtube.description);
+  const [tags, setTags] = useState(d.youtube.hashtags.map((h) => `#${h}`).join(" "));
+  const [cap, setCap] = useState({ tiktok: d.tiktok.caption, reels: d.reels.caption });
+  return (
+    <fieldset className="shs-field">
+      <legend>
+        {t("ss.texts")}
+        {title && (
+          <span className="muted shs-texts-for" dir="auto">
+            {" "}
+            · {title}
+          </span>
+        )}
+      </legend>
+      {targets.includes("youtube") && (
+        <>
+          <label className="field">
+            <span className="field-label">
+              <PlatformIcon p="youtube" size={13} /> {t("ss.yt_desc")}
+            </span>
+            <textarea className="input" dir="auto" rows={2} value={desc} onChange={(e) => setDesc(e.target.value)} onBlur={() => desc !== d.youtube.description && onSave({ youtube: { description: desc } })} />
+          </label>
+          <label className="field">
+            <span className="field-label">
+              <PlatformIcon p="youtube" size={13} /> {t("ss.hashtags")}
+            </span>
+            <input
+              className="input"
+              dir="auto"
+              value={tags}
+              onChange={(e) => setTags(e.target.value)}
+              onBlur={() =>
+                onSave({ youtube: { hashtags: tags.split(/[\s,]+/).map((h) => h.replace(/^#+/, "")).filter(Boolean) } })
+              }
+            />
+          </label>
+        </>
+      )}
+      {(["tiktok", "reels"] as const)
+        .filter((p) => targets.includes(p))
+        .map((p) => (
+          <label key={p} className="field">
+            <span className="field-label">
+              <PlatformIcon p={p} size={13} /> {t("ss.caption", { p: TARGET_NAME[p] })}
+            </span>
+            <textarea
+              className="input"
+              dir="auto"
+              rows={3}
+              data-testid="share-text-input"
+              value={cap[p]}
+              maxLength={view.limits[p].caption}
+              onChange={(e) => setCap({ ...cap, [p]: e.target.value })}
+              onBlur={() => cap[p] !== d[p].caption && onSave({ [p]: { caption: cap[p] } })}
+            />
+          </label>
+        ))}
+      <span className="field-hint">{t("share.template_hint")}</span>
+    </fieldset>
+  );
+}
+
+function LanguagePick({ pid, value, onChanged }: { pid: string; value: string; onChanged: () => void }) {
+  const { t } = useI18n();
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  return (
+    <label className="shs-field shs-lang">
+      <span className="field-label">{t("share.video_language")}</span>
+      <select
+        className="select"
+        value={value}
+        disabled={busy}
+        onChange={(e) => {
+          setBusy(true);
+          shareApi
+            .setLanguage(pid, e.target.value)
+            .then(onChanged)
+            .catch((er) => toast({ kind: "err", text: er.message, hint: er.hint }))
+            .finally(() => setBusy(false));
+        }}
+      >
+        {UI_LANGUAGES.map((l) => (
+          <option key={l.code} value={l.code}>
+            {l.name}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+// ---------------------------------------------------------------- the 10 seconds
+
+function Countdown({ left, where, n, onUndo, onNow }: { left: number; where: string; n: number; onUndo: () => void; onNow: () => void }) {
+  const { t, num } = useI18n();
+  const s = Math.ceil(left);
+  const frac = Math.max(0, Math.min(1, left / UNDO_S));
+  return (
+    <div className="shs-count" aria-live="polite">
+      <svg className="shs-ring" viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="44" className="shs-ring-bg" />
+        <circle cx="50" cy="50" r="44" className="shs-ring-fg" style={{ strokeDashoffset: `${(1 - frac) * 276.5}` }} />
+        <text x="50" y="58" textAnchor="middle" className="shs-ring-n">
+          {num(s)}
+        </text>
+      </svg>
+      <p className="shs-count-title">{n > 1 ? t("ss.counting_n", { n: num(n), where }) : t("ss.counting", { where })}</p>
+      <p className="muted" style={{ margin: 0 }}>
+        {t("ss.undo_note", { s: num(UNDO_S) })}
+      </p>
+      <div className="shs-count-btns">
+        <button type="button" className="btn btn-lg shs-undo-btn" onClick={onUndo}>
+          <Icon name="refresh" /> {t("ss.undo")}
+        </button>
+        <button type="button" className="btn btn-ghost" onClick={onNow}>
+          {t("ss.now")}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- after Share: one line per platform
+
+type Row = { kind: "out" | "busy" | "wait" | "planned" | "hand" | "assist" | "confirm" | "failed"; url?: string | null; when?: string | null; msg?: string | null; pct?: number | null; assistId?: string };
+
+function rowOf(c: ShareCard, p: Target): Row {
+  const s = c.posts?.[p];
+  const a = (c.status.assist ?? []).find((x) => x.platform === p);
+  if (s?.status === "published") return { kind: "out", url: s.url };
+  if (s?.status === "failed") return { kind: "failed", msg: s.error?.message ?? null };
+  if (a && (a.state === "confirm" || a.state === "tab_closed")) return { kind: "confirm", assistId: a.id };
+  if (a) return { kind: "assist" };
+  if (s && ["preparing", "uploading", "processing"].includes(s.status)) return { kind: "busy", pct: s.progress };
+  if (s?.status === "ready") return { kind: "hand" };
+  if (s?.status === "scheduled") return { kind: "planned", when: s.publish_at ?? s.remind_at ?? null };
+  return { kind: "wait" };
+}
+
+function rowText(r: Row, p: Target, t: T, lang: string, num: (n: number) => string): string {
+  switch (r.kind) {
+    case "out":
+      return t("ss.st_out");
+    case "busy":
+      return r.pct != null ? t("ss.st_busy_pct", { pct: num(Math.round(r.pct * 100)) }) : t("ss.st_busy");
+    case "planned":
+      return t("ss.st_planned", { when: whenText(r.when, lang) });
+    case "hand":
+      return t("ss.st_hand");
+    case "assist":
+      return t("ss.st_assist", { p: TARGET_NAME[p] });
+    case "confirm":
+      return t("ss.st_confirm");
+    case "failed":
+      return r.msg ? `${t("ss.st_failed")}: ${r.msg}` : t("ss.st_failed");
+    default:
+      return t("ss.st_wait");
+  }
+}
+
+function Result({ pid, board, ids, plats, onChanged }: { pid: string; board: ShareBoard; ids: string[]; plats: Target[]; onChanged: () => void }) {
+  const { t, lang, num } = useI18n();
+  const toast = useToast();
+  const by = new Map(board.clips.map((c) => [c.id, c]));
+  const cs = ids.map((id) => by.get(id)).filter((c): c is ShareCard => !!c);
+  const rows = cs.flatMap((c) => plats.map((p) => rowOf(c, p)));
+  const settled = rows.every((r) => ["out", "planned", "hand", "failed"].includes(r.kind));
+  const allOut = rows.length > 0 && rows.every((r) => r.kind === "out" || r.kind === "planned");
+  const act = (fn: Promise<unknown>) => fn.then(onChanged).catch((e) => toast({ kind: "err", text: e.message, hint: e.hint }));
+  return (
+    <div className="shs-result">
+      <div className={`shs-result-head${allOut ? " is-happy" : ""}`}>
+        <span className="shs-result-icon" aria-hidden="true">
+          {allOut ? <Icon name="check" size={26} /> : settled ? <Icon name="check" size={26} /> : <span className="spinner" />}
+        </span>
+        <div>
+          <p className="shs-result-title" aria-live="polite">
+            {allOut ? t("ss.all_set") : settled ? t("ss.almost") : t("ss.sharing")}
+          </p>
+          {cs.length > 1 && <p className="muted" style={{ margin: 0 }}>{t("ss.result_count", { n: num(cs.length) })}</p>}
+        </div>
+      </div>
+      <ul className="shs-result-list">
+        {cs.map((c) => (
+          <li key={c.id} className="shs-result-clip">
+            {cs.length > 1 && (
+              <span className="shs-result-name" dir="auto">
+                {c.title}
+              </span>
+            )}
+            <ul>
+              {plats.map((p) => {
+                const r = rowOf(c, p);
+                return (
+                  <li key={p} className={`shs-st shs-st-${r.kind}`}>
+                    <PlatformIcon p={p} size={20} />
+                    <b className="shs-st-name">{TARGET_NAME[p]}</b>
+                    <span className="shs-st-mark" aria-hidden="true">
+                      {r.kind === "out" ? <Icon name="check" size={16} /> : r.kind === "failed" ? <Icon name="alert" size={16} /> : r.kind === "busy" || r.kind === "wait" ? <span className="spinner spinner-xs" /> : null}
+                    </span>
+                    <span className="shs-st-text" dir="auto">
+                      {rowText(r, p, t, lang, num)}
+                    </span>
+                    {r.kind === "out" && r.url && (
+                      <a className="btn btn-sm" href={r.url} target="_blank" rel="noreferrer">
+                        <Icon name="link" size={13} /> {t("ss.open_post")}
+                      </a>
+                    )}
+                    {r.kind === "hand" && (
+                      <button type="button" className="btn btn-sm btn-primary" onClick={() => openHandoff({ pid, cid: c.id, title: c.title, platforms: [p] })}>
+                        {t("ss.post_it")}
+                      </button>
+                    )}
+                    {r.kind === "confirm" && r.assistId && (
+                      <span className="shs-st-btns">
+                        <button type="button" className="btn btn-sm btn-primary" onClick={() => act(assistApi.act(r.assistId!, "posted"))}>
+                          {t("assist.yes")}
+                        </button>
+                        <button type="button" className="btn btn-sm" onClick={() => act(assistApi.act(r.assistId!, "not_posted"))}>
+                          {t("assist.no")}
+                        </button>
+                      </span>
+                    )}
+                    {r.kind === "failed" && (
+                      <button type="button" className="btn btn-sm" onClick={() => act(shareApi.retry(pid, [c.id]))}>
+                        <Icon name="refresh" size={13} /> {t("ss.retry")}
+                      </button>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

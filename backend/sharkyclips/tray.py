@@ -113,7 +113,22 @@ def run(url: str, on_quit: Callable[[], None], stopped: threading.Event) -> None
 
     threading.Thread(target=watch, daemon=True).start()
     threading.Thread(target=notify_loop, args=(url, icon, stopped), daemon=True).start()
+    threading.Thread(target=mode_sync_loop, args=(mode, icon, stopped), daemon=True).start()
     icon.run()
+
+
+def mode_sync_loop(mode: _Mode, icon, stopped: threading.Event, every: float = 3.0) -> None:
+    """Issue #30: Windows builds the tray menu once, so a mode changed in the web UI (Silent ->
+    Turbo) kept the old check mark. Redraw the menu whenever the server's mode changes."""
+    last = mode.value
+    while not stopped.wait(every):
+        current = mode.get()
+        if current != last:
+            last = current
+            try:
+                icon.update_menu()
+            except Exception:  # noqa: BLE001 - icon not shown yet / already gone
+                pass
 
 
 def notify_loop(url: str, icon, stopped: threading.Event, every: float = 5.0) -> None:

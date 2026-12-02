@@ -1230,7 +1230,9 @@ def kick(key: str) -> dict:
     if js:
         return {"status": "working", "job": js[0].id}
     if not youtube.connected():
-        raise SharkyClipsError("YouTube isn't connected.", "Connect YouTube (Settings > Accounts), then press Retry.")
+        # issue #24: a setup step, not a bug: the code lets the app offer "Connect" instead of "Report"
+        raise SharkyClipsError("YouTube isn't connected yet.", "Connect it in Settings > Accounts, then press Retry.",
+                               code="not_connected")
     project = A.get_project(item["project_id"])
     cand = A._cand(project, item["clip_id"])
     step, info = next_step(project, cand, item)

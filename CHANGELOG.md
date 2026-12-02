@@ -9,6 +9,319 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## [1.2.79] - 2026-12-02
+Sharing is now one calm screen: you see your clip, pick where it goes and press one button that says exactly what will happen, with 10 seconds to undo. This update also fixes several problems you told us about.
+
+### New
+- **One simple share screen:** your clip on the left, as it will look on TikTok, Instagram or YouTube. On the right: the title in your style (change it right there), the platforms with their logos (tap to turn them on or off) and what will be posted on each one. It looks the same in Easy and Pro mode, for one clip or many.
+- **One clear button:** it says exactly what happens, for example "Share to YouTube and TikTok" or "Share 4 clips to TikTok".
+- **Undo for 10 seconds:** after you press Share, you have 10 seconds to change your mind. Nothing is sent before that, even if you close the app.
+- **A happy finish:** after sharing you see a ✓ for each platform and an "Open post" button, not a long list.
+- **More options when you want them:** description, hashtags, a later time, texts for each platform and fixing a caption word are behind a small "More options".
+- **Choose where your videos are saved:** in Settings you can now pick another folder or drive. Your videos move with it, and if something goes wrong they all stay where they were.
+
+### Improved
+- **TikTok and Instagram help** is now one friendly line, for example "We'll open TikTok with everything filled in, you just press Post."
+- **Fewer warnings:** you see at most one short message, only when it matters, with one button to fix it.
+- **Keyboard:** Ctrl+Enter shares, Esc closes (during the 10 seconds, Esc undoes).
+- **Not connected yet?** Platforms you haven't connected show a simple "Connect".
+
+### Fixed
+- **"Fix a caption word" was missing** in Pro mode. It is back on the project page and in the share screen.
+- **The tray icon** didn't show a change of the performance mode made in the app. It now follows it.
+- **Tasks of a deleted video** showed a confusing error and a Retry button that couldn't work. They now say the video was deleted.
+- **Errors you can fix yourself** (for example YouTube not connected or the daily upload limit) no longer ask you to report a bug. They tell you what to do.
+- **A clip that was too short** for a platform showed "already shared". It now says why it can't go there.
+- **Speaker labels** were hard to read on some highlighted lines.
+
+<!-- lang:tr -->
+**Türkçe**
+
+Paylaşmak artık tek, sakin bir ekran: klibini görüyorsun, nereye gideceğini seçiyorsun ve ne olacağını tam olarak söyleyen tek bir düğmeye basıyorsun; 10 saniye içinde geri alabilirsin. Bu güncelleme bize bildirdiğin birkaç sorunu da düzeltiyor.
+
+### Yeni
+- **Tek, basit paylaşma ekranı:** solda klibin, TikTok, Instagram veya YouTube'da görüneceği gibi. Sağda: senin tarzında başlık (orada değiştirebilirsin), logolarıyla platformlar (açmak ya da kapatmak için dokun) ve her birinde ne paylaşılacağı. Kolay ve Pro modda, tek klipte ya da çok klipte aynı görünüyor.
+- **Tek, net düğme:** ne olacağını tam olarak söylüyor; örneğin "YouTube ve TikTok için paylaş" ya da "4 klibi TikTok için paylaş".
+- **10 saniye geri alma:** Paylaş'a bastıktan sonra fikrini değiştirmek için 10 saniyen var. O süre bitmeden hiçbir şey gönderilmiyor, uygulamayı kapatsan bile.
+- **Mutlu bir son:** paylaştıktan sonra uzun bir liste değil, her platform için bir ✓ ve "Gönderiyi aç" düğmesi görüyorsun.
+- **İstediğinde daha fazla seçenek:** açıklama, etiketler, daha sonraki bir saat, platform başına metinler ve altyazı kelimesi düzeltme küçük bir "Diğer seçenekler"in arkasında.
+- **Videoların kaydedileceği yeri seç:** Ayarlar'da artık başka bir klasör ya da sürücü seçebilirsin. Videoların da oraya taşınıyor; bir şey ters giderse hepsi olduğu yerde kalıyor.
+
+### İyileştirmeler
+- **TikTok ve Instagram yardımı** artık tek, sıcak bir cümle; örneğin "TikTok'u her şey doldurulmuş olarak açarız, sen sadece Paylaş'a basarsın."
+- **Daha az uyarı:** en fazla tek kısa mesaj görüyorsun, yalnızca gerektiğinde ve düzeltmek için tek bir düğmeyle.
+- **Klavye:** Ctrl+Enter paylaşır, Esc kapatır (10 saniye boyunca Esc geri alır).
+- **Henüz bağlı değil mi?** Bağlamadığın platformlarda sade bir "Bağla" görünüyor.
+
+### Düzeltmeler
+- **"Altyazı kelimesini düzelt" Pro modda yoktu.** Proje sayfasına ve paylaşma ekranına geri geldi.
+- **Tepsi simgesi** uygulamada değiştirilen performans modunu göstermiyordu. Artık takip ediyor.
+- **Silinmiş bir videonun görevleri** kafa karıştıran bir hata ve çalışamayan bir Yeniden dene düğmesi gösteriyordu. Artık videonun silindiğini söylüyorlar.
+- **Kendi düzeltebileceğin hatalar** (örneğin YouTube bağlı değil ya da günlük yükleme sınırı) artık hata bildirmeni istemiyor. Ne yapacağını söylüyor.
+- **Bir platform için fazla kısa olan klip** "zaten paylaşıldı" gösteriyordu. Artık neden oraya gidemediğini söylüyor.
+- **Konuşmacı etiketleri** bazı vurgulu satırlarda zor okunuyordu.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+Compartir ahora es una sola pantalla tranquila: ves tu clip, eliges a dónde va y pulsas un botón que dice exactamente qué pasará, con 10 segundos para deshacer. Esta actualización también arregla varios problemas que nos contaste.
+
+### Nuevo
+- **Una pantalla para compartir sencilla:** tu clip a la izquierda, como se verá en TikTok, Instagram o YouTube. A la derecha: el título con tu estilo (cámbialo ahí mismo), las plataformas con sus logos (tócalas para activarlas o desactivarlas) y lo que se publicará en cada una. Se ve igual en el modo Fácil y Pro, con un clip o con muchos.
+- **Un botón claro:** dice exactamente qué pasa, por ejemplo "Compartir en YouTube y TikTok" o "Compartir 4 clips en TikTok".
+- **Deshacer durante 10 segundos:** después de pulsar Compartir tienes 10 segundos para cambiar de idea. No se envía nada antes, aunque cierres la app.
+- **Un final feliz:** después de compartir ves un ✓ por cada plataforma y un botón "Abrir publicación", no una lista larga.
+- **Más opciones cuando las quieras:** descripción, hashtags, una hora más tarde, textos para cada plataforma y corregir una palabra de los subtítulos están detrás de un pequeño "Más opciones".
+- **Elige dónde se guardan tus videos:** en Configuración ahora puedes elegir otra carpeta o disco. Tus videos se mueven con ella, y si algo sale mal se quedan todos donde estaban.
+
+### Mejoras
+- **La ayuda de TikTok e Instagram** ahora es una sola frase amable, por ejemplo "Abriremos TikTok con todo rellenado, tú solo pulsas Publicar."
+- **Menos avisos:** ves como mucho un mensaje corto, solo cuando importa, con un botón para arreglarlo.
+- **Teclado:** Ctrl+Enter comparte, Esc cierra (durante los 10 segundos, Esc deshace).
+- **¿Aún no está conectada?** Las plataformas que no has conectado muestran un simple "Conectar".
+
+### Correcciones
+- **Faltaba "Corregir una palabra de los subtítulos"** en el modo Pro. Ha vuelto a la página del proyecto y a la pantalla de compartir.
+- **El icono de la bandeja** no mostraba un cambio del modo de rendimiento hecho en la app. Ahora lo sigue.
+- **Las tareas de un video borrado** mostraban un error confuso y un botón Reintentar que no podía funcionar. Ahora dicen que el video se borró.
+- **Los errores que puedes arreglar tú** (por ejemplo YouTube sin conectar o el límite diario de subidas) ya no te piden informar de un fallo. Te dicen qué hacer.
+- **Un clip demasiado corto** para una plataforma mostraba "ya compartido". Ahora dice por qué no puede ir allí.
+- **Las etiquetas de quién habla** se leían mal en algunas líneas resaltadas.
+
+</details>
+
+<details><summary>Português (Brasil)</summary>
+
+<!-- lang:pt -->
+Compartilhar agora é uma única tela tranquila: você vê seu clipe, escolhe para onde ele vai e aperta um botão que diz exatamente o que vai acontecer, com 10 segundos para desfazer. Esta atualização também corrige vários problemas que você nos contou.
+
+### Novo
+- **Uma tela de compartilhar simples:** seu clipe à esquerda, do jeito que vai aparecer no TikTok, Instagram ou YouTube. À direita: o título no seu estilo (mude ali mesmo), as plataformas com seus logos (toque para ligar ou desligar) e o que será publicado em cada uma. Fica igual no modo Fácil e no Pro, com um clipe ou vários.
+- **Um botão claro:** ele diz exatamente o que acontece, por exemplo "Compartilhar no YouTube e TikTok" ou "Compartilhar 4 clipes no TikTok".
+- **Desfazer por 10 segundos:** depois de apertar Compartilhar, você tem 10 segundos para mudar de ideia. Nada é enviado antes disso, mesmo se você fechar o app.
+- **Um final feliz:** depois de compartilhar você vê um ✓ para cada plataforma e um botão "Abrir post", não uma lista longa.
+- **Mais opções quando você quiser:** descrição, hashtags, um horário mais tarde, textos para cada plataforma e corrigir uma palavra da legenda ficam atrás de um pequeno "Mais opções".
+- **Escolha onde seus vídeos são salvos:** nas Configurações agora você pode escolher outra pasta ou disco. Seus vídeos vão junto, e se algo der errado todos ficam onde estavam.
+
+### Melhorias
+- **A ajuda do TikTok e do Instagram** agora é uma única frase amigável, por exemplo "Vamos abrir o TikTok com tudo preenchido, você só aperta Publicar."
+- **Menos avisos:** você vê no máximo uma mensagem curta, só quando importa, com um botão para resolver.
+- **Teclado:** Ctrl+Enter compartilha, Esc fecha (durante os 10 segundos, Esc desfaz).
+- **Ainda não conectado?** Plataformas que você não conectou mostram um simples "Conectar".
+
+### Correções
+- **"Corrigir uma palavra da legenda" não aparecia** no modo Pro. Voltou para a página do projeto e para a tela de compartilhar.
+- **O ícone da bandeja** não mostrava uma mudança do modo de desempenho feita no app. Agora acompanha.
+- **Tarefas de um vídeo apagado** mostravam um erro confuso e um botão Tentar de novo que não funcionava. Agora dizem que o vídeo foi apagado.
+- **Erros que você mesmo pode resolver** (por exemplo YouTube não conectado ou o limite diário de envios) não pedem mais para relatar um bug. Eles dizem o que fazer.
+- **Um clipe curto demais** para uma plataforma mostrava "já compartilhado". Agora diz por que ele não pode ir para lá.
+- **Os rótulos de quem fala** eram difíceis de ler em algumas linhas destacadas.
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+Teilen ist jetzt ein einziger, ruhiger Bildschirm: Du siehst deinen Clip, wählst, wohin er geht, und drückst einen Knopf, der genau sagt, was passiert, mit 10 Sekunden zum Rückgängigmachen. Dieses Update behebt auch mehrere Probleme, die du uns gemeldet hast.
+
+### Neu
+- **Ein einfacher Teilen-Bildschirm:** links dein Clip, so wie er auf TikTok, Instagram oder YouTube aussieht. Rechts: der Titel in deinem Stil (direkt dort änderbar), die Plattformen mit ihren Logos (antippen zum Ein- und Ausschalten) und was auf jeder gepostet wird. Er sieht im Einfach- und im Pro-Modus gleich aus, für einen Clip oder viele.
+- **Ein klarer Knopf:** er sagt genau, was passiert, zum Beispiel "Auf YouTube und TikTok teilen" oder "4 Clips auf TikTok teilen".
+- **10 Sekunden rückgängig machen:** nachdem du auf Teilen gedrückt hast, hast du 10 Sekunden Zeit, es dir anders zu überlegen. Vorher wird nichts gesendet, auch wenn du die App schließt.
+- **Ein schöner Abschluss:** nach dem Teilen siehst du ein ✓ für jede Plattform und einen Knopf "Beitrag öffnen", keine lange Liste.
+- **Mehr Optionen, wenn du sie willst:** Beschreibung, Hashtags, eine spätere Zeit, Texte für jede Plattform und ein Untertitelwort korrigieren liegen hinter einem kleinen "Mehr Optionen".
+- **Wähle, wo deine Videos gespeichert werden:** in den Einstellungen kannst du jetzt einen anderen Ordner oder ein anderes Laufwerk wählen. Deine Videos ziehen mit um, und wenn etwas schiefgeht, bleiben alle, wo sie waren.
+
+### Verbessert
+- **Die Hilfe für TikTok und Instagram** ist jetzt ein freundlicher Satz, zum Beispiel "Wir öffnen TikTok mit allem ausgefüllt, du drückst nur auf Posten."
+- **Weniger Warnungen:** du siehst höchstens eine kurze Meldung, nur wenn es wichtig ist, mit einem Knopf zum Beheben.
+- **Tastatur:** Strg+Enter teilt, Esc schließt (während der 10 Sekunden macht Esc rückgängig).
+- **Noch nicht verbunden?** Plattformen, die du nicht verbunden hast, zeigen ein einfaches "Verbinden".
+
+### Behoben
+- **"Ein Untertitelwort korrigieren" fehlte** im Pro-Modus. Es ist zurück auf der Projektseite und im Teilen-Bildschirm.
+- **Das Symbol im Infobereich** zeigte eine in der App geänderte Leistungsstufe nicht an. Jetzt folgt es ihr.
+- **Aufgaben eines gelöschten Videos** zeigten einen verwirrenden Fehler und einen Knopf "Erneut versuchen", der nicht gehen konnte. Jetzt sagen sie, dass das Video gelöscht wurde.
+- **Fehler, die du selbst beheben kannst** (zum Beispiel YouTube nicht verbunden oder das tägliche Upload-Limit), bitten dich nicht mehr, einen Fehler zu melden. Sie sagen dir, was zu tun ist.
+- **Ein für eine Plattform zu kurzer Clip** zeigte "schon geteilt". Jetzt steht da, warum er dort nicht hin kann.
+- **Die Sprecher-Etiketten** waren auf manchen hervorgehobenen Zeilen schwer zu lesen.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+Partager, c'est maintenant un seul écran calme : tu vois ton clip, tu choisis où il va et tu appuies sur un bouton qui dit exactement ce qui va se passer, avec 10 secondes pour annuler. Cette mise à jour corrige aussi plusieurs problèmes que tu nous as signalés.
+
+### Nouveau
+- **Un écran de partage simple :** ton clip à gauche, tel qu'il apparaîtra sur TikTok, Instagram ou YouTube. À droite : le titre dans ton style (modifie-le sur place), les plateformes avec leurs logos (touche pour les activer ou les désactiver) et ce qui sera publié sur chacune. C'est pareil en mode Facile et Pro, pour un clip ou plusieurs.
+- **Un bouton clair :** il dit exactement ce qui se passe, par exemple "Partager sur YouTube et TikTok" ou "Partager 4 clips sur TikTok".
+- **Annuler pendant 10 secondes :** après avoir appuyé sur Partager, tu as 10 secondes pour changer d'avis. Rien n'est envoyé avant, même si tu fermes l'appli.
+- **Une fin joyeuse :** après le partage tu vois un ✓ pour chaque plateforme et un bouton "Ouvrir la publication", pas une longue liste.
+- **Plus d'options quand tu veux :** description, hashtags, une heure plus tard, textes pour chaque plateforme et correction d'un mot des sous-titres sont derrière un petit "Plus d'options".
+- **Choisis où tes vidéos sont enregistrées :** dans les Réglages, tu peux maintenant choisir un autre dossier ou disque. Tes vidéos sont déplacées avec, et si quelque chose se passe mal, elles restent toutes où elles étaient.
+
+### Améliorations
+- **L'aide pour TikTok et Instagram** tient maintenant en une phrase sympa, par exemple "On ouvre TikTok avec tout déjà rempli, tu n'as qu'à appuyer sur Publier."
+- **Moins d'alertes :** tu vois au plus un message court, seulement quand c'est important, avec un bouton pour corriger.
+- **Clavier :** Ctrl+Entrée partage, Échap ferme (pendant les 10 secondes, Échap annule).
+- **Pas encore connecté ?** Les plateformes que tu n'as pas connectées affichent un simple "Connecter".
+
+### Corrections
+- **"Corriger un mot des sous-titres" manquait** en mode Pro. Il est de retour sur la page du projet et dans l'écran de partage.
+- **L'icône de la zone de notification** n'affichait pas un changement du mode de performance fait dans l'appli. Elle le suit maintenant.
+- **Les tâches d'une vidéo supprimée** affichaient une erreur confuse et un bouton Réessayer qui ne pouvait pas marcher. Elles disent maintenant que la vidéo a été supprimée.
+- **Les erreurs que tu peux corriger toi-même** (par exemple YouTube non connecté ou la limite d'envois du jour) ne te demandent plus de signaler un bug. Elles te disent quoi faire.
+- **Un clip trop court** pour une plateforme affichait "déjà partagé". Il dit maintenant pourquoi il ne peut pas y aller.
+- **Les étiquettes de qui parle** étaient difficiles à lire sur certaines lignes mises en avant.
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+A megosztás most egyetlen nyugodt képernyő: látod a klipet, kiválasztod, hová menjen, és megnyomsz egy gombot, amely pontosan megmondja, mi fog történni, és 10 másodpercig visszavonhatod. Ez a frissítés több hibát is kijavít, amelyet jeleztél nekünk.
+
+### Új
+- **Egy egyszerű megosztó képernyő:** balra a klipped, úgy, ahogy a TikTokon, az Instagramon vagy a YouTube-on fog kinézni. Jobbra: a cím a saját stílusodban (ott helyben módosíthatod), a platformok a logójukkal (koppints a be- vagy kikapcsoláshoz) és hogy mi kerül ki mindegyikre. Egyszerű és Pro módban ugyanúgy néz ki, egy vagy sok klipnél is.
+- **Egy világos gomb:** pontosan megmondja, mi történik, például "Megosztás a YouTube-on és a TikTokon" vagy "4 klip megosztása a TikTokon".
+- **10 másodperc a visszavonásra:** miután megnyomtad a Megosztás gombot, 10 másodperced van meggondolni magad. Addig semmi sem megy ki, akkor sem, ha bezárod az alkalmazást.
+- **Vidám befejezés:** megosztás után minden platformnál egy ✓ és egy "Bejegyzés megnyitása" gomb látszik, nem egy hosszú lista.
+- **Több lehetőség, ha kell:** a leírás, a hashtagek, egy későbbi időpont, a platformonkénti szövegek és egy feliratszó javítása egy kis "További lehetőségek" mögött vannak.
+- **Válaszd ki, hová mentődjenek a videóid:** a Beállításokban most másik mappát vagy meghajtót választhatsz. A videóid átkerülnek oda, és ha valami rosszul sül el, mind ott maradnak, ahol voltak.
+
+### Fejlesztések
+- **A TikTok és Instagram segítség** most egyetlen barátságos mondat, például "Megnyitjuk a TikTokot mindennel kitöltve, neked csak a Közzététel gombot kell megnyomnod."
+- **Kevesebb figyelmeztetés:** legfeljebb egy rövid üzenetet látsz, csak amikor számít, egy gombbal a javításhoz.
+- **Billentyűzet:** a Ctrl+Enter megoszt, az Esc bezár (a 10 másodperc alatt az Esc visszavon).
+- **Még nincs összekapcsolva?** A nem összekapcsolt platformoknál egy egyszerű "Összekapcsolás" látszik.
+
+### Javítások
+- **A "Feliratszó javítása" hiányzott** Pro módban. Visszakerült a projektoldalra és a megosztó képernyőre.
+- **A tálcaikon** nem mutatta az alkalmazásban megváltoztatott teljesítménymódot. Most követi.
+- **Egy törölt videó feladatai** zavaros hibát és egy működésképtelen Újra gombot mutattak. Most azt mondják, hogy a videót törölték.
+- **A magad által javítható hibák** (például nincs összekapcsolva a YouTube, vagy elérted a napi feltöltési korlátot) már nem kérik, hogy jelents hibát. Megmondják, mit tegyél.
+- **Egy platformhoz túl rövid klip** azt mutatta, hogy "már megosztva". Most megmondja, miért nem mehet oda.
+- **A beszélőcímkék** egyes kiemelt sorokon nehezen voltak olvashatók.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+Делиться теперь можно на одном спокойном экране: ты видишь свой клип, выбираешь, куда он пойдёт, и нажимаешь одну кнопку, которая точно говорит, что произойдёт, а отменить можно в течение 10 секунд. Это обновление также исправляет несколько проблем, о которых ты нам сообщил.
+
+### Новое
+- **Один простой экран публикации:** слева твой клип, как он будет выглядеть в TikTok, Instagram или YouTube. Справа: название в твоём стиле (меняй прямо там), платформы с их логотипами (нажми, чтобы включить или выключить) и то, что будет опубликовано на каждой. В простом и Pro-режиме он выглядит одинаково, для одного клипа или многих.
+- **Одна понятная кнопка:** она точно говорит, что произойдёт, например "Поделиться в YouTube и TikTok" или "Поделиться 4 клипами в TikTok".
+- **10 секунд на отмену:** после нажатия "Поделиться" у тебя есть 10 секунд, чтобы передумать. До этого ничего не отправляется, даже если закрыть приложение.
+- **Радостный финал:** после публикации ты видишь ✓ для каждой платформы и кнопку "Открыть публикацию", а не длинный список.
+- **Больше настроек, когда нужно:** описание, хештеги, более позднее время, тексты для каждой платформы и исправление слова в субтитрах спрятаны за маленьким "Ещё настройки".
+- **Выбери, где хранятся твои видео:** в настройках теперь можно выбрать другую папку или диск. Видео переедут туда, а если что-то пойдёт не так, все останутся на месте.
+
+### Улучшения
+- **Помощь для TikTok и Instagram** теперь — одна дружелюбная фраза, например "Мы откроем TikTok со всем заполненным, тебе останется нажать "Опубликовать"."
+- **Меньше предупреждений:** ты видишь максимум одно короткое сообщение, только когда это важно, с одной кнопкой для исправления.
+- **Клавиатура:** Ctrl+Enter публикует, Esc закрывает (в течение 10 секунд Esc отменяет).
+- **Ещё не подключено?** Неподключённые платформы показывают простое "Подключить".
+
+### Исправления
+- **"Исправить слово в субтитрах" пропало** в Pro-режиме. Оно вернулось на страницу проекта и на экран публикации.
+- **Значок в трее** не показывал смену режима производительности, сделанную в приложении. Теперь он её отслеживает.
+- **Задачи удалённого видео** показывали непонятную ошибку и кнопку "Повторить", которая не могла сработать. Теперь они говорят, что видео удалено.
+- **Ошибки, которые ты можешь исправить сам** (например, YouTube не подключён или достигнут дневной лимит загрузок), больше не просят сообщить об ошибке. Они говорят, что делать.
+- **Слишком короткий для платформы клип** показывал "уже опубликовано". Теперь сказано, почему он не может туда пойти.
+- **Метки говорящих** было трудно читать на некоторых выделенных строках.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+أصبحت المشاركة شاشة واحدة هادئة: ترى مقطعك، وتختار أين يذهب، وتضغط زرًا واحدًا يقول بالضبط ما سيحدث، مع 10 ثوانٍ للتراجع. يصلح هذا التحديث أيضًا عدة مشكلات أخبرتنا بها.
+
+### جديد
+- **شاشة مشاركة واحدة بسيطة:** مقطعك على اليسار كما سيظهر على TikTok أو Instagram أو YouTube. وعلى اليمين: العنوان بأسلوبك (غيّره في مكانه)، والمنصات بشعاراتها (اضغط لتشغيلها أو إيقافها)، وما سيُنشر على كل منها. تبدو الشاشة نفسها في الوضع السهل ووضع Pro، لمقطع واحد أو لعدة مقاطع.
+- **زر واحد واضح:** يقول بالضبط ما يحدث، مثل "مشاركة على YouTube وTikTok" أو "مشاركة 4 مقاطع على TikTok".
+- **تراجع خلال 10 ثوانٍ:** بعد الضغط على مشاركة لديك 10 ثوانٍ لتغيّر رأيك. لا يُرسل شيء قبل ذلك، حتى لو أغلقت التطبيق.
+- **نهاية سعيدة:** بعد المشاركة ترى ✓ لكل منصة وزر "فتح المنشور"، لا قائمة طويلة.
+- **خيارات أكثر عندما تريد:** الوصف والوسوم ووقت لاحق ونصوص لكل منصة وتصحيح كلمة في الترجمة كلها خلف "خيارات أخرى" صغير.
+- **اختر مكان حفظ فيديوهاتك:** في الإعدادات يمكنك الآن اختيار مجلد أو قرص آخر. تنتقل فيديوهاتك معه، وإذا حدث خطأ تبقى كلها في مكانها.
+
+### تحسينات
+- **مساعدة TikTok وInstagram** أصبحت جملة ودية واحدة، مثل "سنفتح TikTok وكل شيء معبأ، وأنت تضغط «نشر» فقط."
+- **تحذيرات أقل:** ترى رسالة قصيرة واحدة على الأكثر، فقط عندما يهم الأمر، مع زر واحد لإصلاحه.
+- **لوحة المفاتيح:** Ctrl+Enter للمشاركة، وEsc للإغلاق (خلال الثواني العشر يتراجع Esc).
+- **لم تربطها بعد؟** المنصات التي لم تربطها تعرض "ربط" بسيطًا.
+
+### إصلاحات
+- **كان "تصحيح كلمة في الترجمة" مفقودًا** في وضع Pro. عاد إلى صفحة المشروع وإلى شاشة المشاركة.
+- **أيقونة شريط المهام** لم تكن تعرض تغيير وضع الأداء الذي تم في التطبيق. أصبحت تتبعه الآن.
+- **مهام فيديو محذوف** كانت تعرض خطأً مربكًا وزر "إعادة المحاولة" لا يمكن أن يعمل. أصبحت تقول إن الفيديو حُذف.
+- **الأخطاء التي يمكنك إصلاحها بنفسك** (مثل YouTube غير مربوط أو حد الرفع اليومي) لم تعد تطلب منك الإبلاغ عن خلل. بل تقول لك ماذا تفعل.
+- **مقطع قصير جدًا** لمنصة ما كان يعرض "تمت مشاركته". أصبح يقول لماذا لا يمكنه الذهاب إليها.
+- **تسميات المتحدثين** كانت صعبة القراءة في بعض الأسطر المميزة.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+现在分享只需一个安静的界面：你看到自己的剪辑，选择发到哪里，然后按下一个按钮，它会准确告诉你将发生什么，10 秒内还可以撤销。此更新还修复了你告诉我们的几个问题。
+
+### 新功能
+- **一个简单的分享界面：** 左边是你的剪辑，就像它在 TikTok、Instagram 或 YouTube 上的样子。右边是按你的风格写好的标题（可直接修改）、带标志的平台（点一下即可开启或关闭），以及每个平台上将发布的内容。简单模式和 Pro 模式、一个剪辑或多个剪辑，看起来都一样。
+- **一个清楚的按钮：** 它准确说明会发生什么，例如"分享到 YouTube 和 TikTok"或"将 4 个剪辑分享到 TikTok"。
+- **10 秒内撤销：** 按下分享后，你有 10 秒可以改变主意。在此之前不会发送任何内容，即使你关闭了应用。
+- **开心的结尾：** 分享后，每个平台都会显示一个 ✓ 和"打开帖子"按钮，而不是一长串列表。
+- **需要时有更多选项：** 描述、话题标签、稍后的时间、每个平台的文字以及修正字幕中的词，都放在一个小小的"更多选项"里。
+- **选择视频的保存位置：** 现在可以在设置中选择另一个文件夹或磁盘。你的视频会一起移过去；如果出了问题，它们都会留在原处。
+
+### 改进
+- **TikTok 和 Instagram 的帮助** 现在只是一句友好的话，例如"我们会打开 TikTok 并填好所有内容，你只需点发布。"
+- **更少的提醒：** 最多只显示一条简短消息，只在重要时出现，并附带一个修复按钮。
+- **键盘：** Ctrl+Enter 分享，Esc 关闭（在那 10 秒内，Esc 是撤销）。
+- **还没连接？** 尚未连接的平台会显示一个简单的"连接"。
+
+### 修复
+- **Pro 模式中缺少"修正字幕中的词"。** 它已回到项目页面和分享界面。
+- **托盘图标** 没有显示在应用中更改的性能模式。现在会跟着变化。
+- **已删除视频的任务** 会显示令人困惑的错误和一个无法使用的"重试"按钮。现在会说明视频已被删除。
+- **你可以自己解决的错误**（例如 YouTube 未连接或每日上传上限）不再要求你报告错误，而是告诉你该怎么做。
+- **对某个平台来说太短的剪辑** 会显示"已分享"。现在会说明它为什么不能发到那里。
+- **说话人标签** 在某些高亮行上很难看清。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+共有はひとつの落ち着いた画面になりました。クリップを見て、送り先を選び、何が起きるかをそのまま伝えるボタンをひとつ押すだけで、10 秒間は取り消せます。このアップデートでは、報告いただいたいくつかの問題も直しました。
+
+### 新機能
+- **シンプルな共有画面:** 左に、TikTok・Instagram・YouTube での見え方そのままのクリップ。右に、あなたのスタイルで作られたタイトル（その場で変更可能）、ロゴ付きのプラットフォーム（タップでオン・オフ）、それぞれに投稿される内容。かんたんモードでも Pro モードでも、1 本でも複数でも同じ見た目です。
+- **わかりやすいボタンひとつ:** 何が起きるかをそのまま表示します。例:「YouTube と TikTok に共有」「4 本のクリップを TikTok に共有」。
+- **10 秒間の取り消し:** 共有を押してから 10 秒間は考え直せます。それまでは何も送られません。アプリを閉じても同じです。
+- **うれしい完了画面:** 共有後は長いリストではなく、プラットフォームごとに ✓ と「投稿を開く」ボタンが表示されます。
+- **必要なときだけ詳しい設定:** 説明、ハッシュタグ、あとで投稿する時間、プラットフォームごとの文章、字幕の単語の修正は、小さな「その他のオプション」の中にあります。
+- **動画の保存場所を選べる:** 設定で別のフォルダーやドライブを選べるようになりました。動画も一緒に移動し、うまくいかなかったときはすべて元の場所に残ります。
+
+### 改善
+- **TikTok と Instagram の案内** は、親しみやすい一文になりました。例:「すべて入力した状態で TikTok を開きます。あなたは投稿を押すだけです。」
+- **警告を少なく:** 表示されるのは、必要なときだけの短いメッセージ 1 つと、直すためのボタン 1 つだけです。
+- **キーボード:** Ctrl+Enter で共有、Esc で閉じます（10 秒の間は Esc で取り消し）。
+- **まだ連携していない？** 連携していないプラットフォームには、シンプルな「連携する」が表示されます。
+
+### 修正
+- **Pro モードで「字幕の単語を修正」がありませんでした。** プロジェクトページと共有画面に戻りました。
+- **トレイのアイコン** が、アプリで変更したパフォーマンスモードを反映していませんでした。今は追従します。
+- **削除した動画のタスク** が、わかりにくいエラーと使えない「再試行」ボタンを表示していました。今は動画が削除されたことを伝えます。
+- **自分で直せるエラー**（例: YouTube 未連携、1 日のアップロード上限）で、不具合の報告を求めなくなりました。何をすればよいかを伝えます。
+- **プラットフォームには短すぎるクリップ** が「共有済み」と表示されていました。今はそこに送れない理由を伝えます。
+- **話者ラベル** が、一部の強調表示された行で読みにくくなっていました。
+
+</details>
+
 ## [1.2.78] - 2026-11-28
 Captions now get game names, player names and slang right, also in Turkish, and they can be in English on a Turkish clip. Clips in a batch can each look different, new users can try a sample first, and YouTube links that stop working now show a clear fix.
 

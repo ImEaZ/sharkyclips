@@ -24,7 +24,10 @@ end), duration, viral score, title and one status per clip:
 Plan (POST .../plan) and Publish (POST .../publish) take the same body:
   {"clips": [cid, ...], "platforms": [...], "per_clip": {cid: {"platforms": [...]}},
    "overflow": "manual" | "tomorrow" | "date", "overflow_date": "YYYY-MM-DD",
-   "consent": bool (TikTok's own post screen, only when TikTok posts through its API)}
+   "consent": bool (TikTok's own post screen, only when TikTok posts through its API),
+   "when": "now" | ISO time (1.2.79: every picked platform goes at that time instead of now),
+   "undo_s": 0-30 (1.2.79, publish only: the batch waits that long first; POST .../batch/undo
+             stops it before anything is sent, POST .../batch/go skips the wait)}
 
 Publishing runs in a background thread, one clip after the other through multipost.start (the same
 code as the single Publish button and Pro mode), and writes its progress to <project>/share_batch.json.
@@ -52,6 +55,7 @@ PLANNED = ("scheduled", "ready")
 BUSY = ("preparing", "uploading", "processing")
 OPEN = ("idle", "failed", "cancelled", "paused")
 MAX_CLIPS = 200
+UNDO_MAX_S = 30  # 1.2.79: the share sheet's "You can undo for 10 seconds"
 
 _batch_lock = threading.Lock()
 _running: dict[str, threading.Thread] = {}
@@ -234,6 +238,19 @@ def overflow_time(body: dict, now: datetime | None = None) -> datetime | None:
     return None
 
 
+def when_at(body: dict, now: datetime | None = None) -> datetime | None:
+    """1.2.79: the time the user picked for the whole share ("More options" > When), or None for now."""
+    raw = body.get("when")
+    if not raw or raw in ("now", "auto"):
+        return None
+    at = P.parse(raw)
+    if at is None:
+        raise SharkyClipsError("Pick a date and time.")
+    if at < (now or _now()) + timedelta(seconds=M.LEAD_S - 5):
+        raise SharkyClipsError("Pick a time a few minutes from now.", "Or share it now.")
+    return at
+
+
 def plan(project: Project, body: dict, now: datetime | None = None) -> dict:
     """What goes where (nothing is changed): now, as far as today's YouTube uploads go."""
     from .. import tiktok_browser as TB
@@ -249,6 +266,7 @@ def plan(project: Project, body: dict, now: datetime | None = None) -> dict:
     yt_left = lv["left"]
     over_how = body.get("overflow") if body.get("overflow") in ("manual", "tomorrow", "date") else None
     over_at = overflow_time(body, now) if over_how in ("tomorrow", "date") else None
+    at = when_at(body, now)
     ig = igpace.events(A, fresh=True)
     ig_batch: list[datetime] = []
     modes = M.modes_now()
@@ -300,7 +318,9 @@ def plan(project: Project, body: dict, now: datetime | None = None) -> dict:
         for p in todo:
             entry = {"platform": p, "when": "now", "moved": None, "mode": modes[p],
                      "by_hand": modes[p] in M.HAND_MODES, "manual": modes[p] == "semi", "over": None}
-            if p == "youtube":
+            if at is not None:  # 1.2.79: a time the user picked: everything goes then (the scheduler
+                entry.update(when=P.iso(at), scheduled=True)  # checks YouTube's uploads on that day)
+            elif p == "youtube":
                 if yt_left > 0:
                     yt_left -= 1
                     used_today += 1
@@ -326,8 +346,8 @@ def plan(project: Project, body: dict, now: datetime | None = None) -> dict:
                 else:  # over TikTok's safe number of automatic posts today: by hand instead
                     entry.update(by_hand=True, manual=True, mode="semi", moved="tiktok_cap", force_manual=True)
             row["platforms"].append(entry)
-        row["when"] = "now"
-        row["day"] = P.local_day(now).isoformat()
+        row["when"] = P.iso(at) if at is not None else "now"
+        row["day"] = P.local_day(at or now).isoformat()
         row["rolled"] = False
         rows.append(row)
     going = [r for r in rows if r["platforms"]]
@@ -338,7 +358,8 @@ def plan(project: Project, body: dict, now: datetime | None = None) -> dict:
             "count": len(going), "skipped": len(rows) - len(going),
             "duplicates": sum(1 for r in rows if r["already"]), "problems": sum(len(r["problems"]) for r in going),
             "warnings": sum(len(r["warnings"]) for r in going),
-            "needs_consent": needs_consent, "platforms": plats, "ig_gap_hours": igpace.MIN_GAP_HOURS}
+            "needs_consent": needs_consent, "platforms": plats, "ig_gap_hours": igpace.MIN_GAP_HOURS,
+            "when": P.iso(at) if at is not None else "now"}
 
 
 # ===================================================================== publish (background)
@@ -357,7 +378,7 @@ def batch_view(project: Project) -> dict | None:
     """The last batch; one that was still running when SharkyClips stopped shows as "stopped"
     (its clips that were not started yet are simply not shared: share them again)."""
     b = load_batch(project)
-    if b and b.get("state") == "running":
+    if b and b.get("state") in ("running", "waiting"):
         t = _running.get(project.id)
         if t is None or not t.is_alive():
             b = {**b, "state": "stopped"}
@@ -372,8 +393,15 @@ def publish(project: Project, body: dict) -> dict:
     """Start a batch: the plan is made again here, then each clip goes through multipost.start."""
     with _batch_lock:
         cur = batch_view(project)
-        if cur and cur.get("state") == "running":
-            raise SharkyClipsError("A batch of this project is still being sent.", "Wait until it is done.")
+        if cur and cur.get("state") in ("running", "waiting"):
+            raise SharkyClipsError("Clips of this video are still being shared.", "Wait a moment until they are done.")
+        from .. import sample
+
+        sample.refuse_publish(project)  # the sample project is never shared (also checked per clip)
+        try:
+            undo_s = max(0.0, min(float(UNDO_MAX_S), float(body.get("undo_s") or 0)))
+        except (TypeError, ValueError):
+            undo_s = 0.0
         p = plan(project, body)
         going = [r for r in p["rows"] if r["platforms"]]
         if not going:
@@ -392,7 +420,8 @@ def publish(project: Project, body: dict) -> dict:
         chosen = [x for x in PLATFORMS if x in (body.get("platforms") or [])]
         if chosen:
             M.set_targets(chosen)  # remembered for the next time
-        b = {"id": uuid.uuid4().hex[:12], "started_at": time.time(), "state": "running", "finished_at": None,
+        b = {"id": uuid.uuid4().hex[:12], "started_at": time.time(), "finished_at": None,
+             "state": "waiting" if undo_s else "running", "go_at": time.time() + undo_s if undo_s else None,
              "rows": [{"clip_id": r["clip_id"], "title": r["title"], "when": r["when"], "state": "queued",
                        "platforms": [x["platform"] for x in r["platforms"]], "plan": r["platforms"],
                        "error": None, "results": {}} for r in going],
@@ -411,8 +440,9 @@ def _run_batch(project_id: str, batch_id: str, consent: bool) -> None:
         project = A.get_project(project_id)
     except Exception:  # noqa: BLE001
         return
-    b = load_batch(project)
-    if not b or b["id"] != batch_id:
+    b = _wait_undo(project, batch_id)
+    if b is None:  # undone (nothing was sent) or replaced
+        _running.pop(project_id, None)
         return
     for row in b["rows"]:
         row["state"] = "starting"
@@ -422,9 +452,16 @@ def _run_batch(project_id: str, batch_id: str, consent: bool) -> None:
             # file + texts itself; force_manual = over today's limit: the manual-upload files
             now_plats = [x["platform"] for x in row["plan"] if x["when"] == "now" and not x.get("force_manual")]
             hand = [x["platform"] for x in row["plan"] if x.get("force_manual")]
-            later = [x for x in row["plan"] if x["platform"] == "youtube" and x["when"] != "now"]
+            sched = [x for x in row["plan"] if x.get("scheduled")]  # 1.2.79: a time the user picked
+            later = [x for x in row["plan"] if x["platform"] == "youtube" and x["when"] != "now"
+                     and not x.get("scheduled")]
             if now_plats:
                 res = M.start(project, row["clip_id"], {"platforms": now_plats, "when": "now", "consent": consent,
+                                                        "remember": False})
+                row["results"].update(res.get("results") or {})
+            if sched:
+                res = M.start(project, row["clip_id"], {"platforms": [x["platform"] for x in sched],
+                                                        "when": sched[0]["when"], "consent": consent,
                                                         "remember": False})
                 row["results"].update(res.get("results") or {})
             for x in later:  # "tomorrow" / a picked day: uploads after Google's reset, public at once
@@ -451,6 +488,49 @@ def _run_batch(project_id: str, batch_id: str, consent: bool) -> None:
     b["state"], b["finished_at"] = "done", time.time()
     _save_batch(project, b)
     _running.pop(project_id, None)
+
+
+def _wait_undo(project: Project, batch_id: str) -> dict | None:
+    """1.2.79: a batch with an undo window waits until its go_at (or Undo / Share now). Returns the
+    batch once it may start (state "running"), or None when it was undone or replaced."""
+    while True:
+        with _batch_lock:
+            b = load_batch(project)
+            if not b or b["id"] != batch_id or b.get("state") == "undone":
+                return None
+            if b.get("state") != "waiting":
+                return b
+            if time.time() >= float(b.get("go_at") or 0):
+                b["state"] = "running"
+                _save_batch(project, b)
+                return b
+        time.sleep(0.1)
+
+
+def undo_batch(project: Project, batch_id: str | None = None) -> dict:
+    """1.2.79: Undo in the share sheet: stops a waiting batch before anything is sent."""
+    with _batch_lock:
+        b = load_batch(project)
+        if not b or (batch_id and b["id"] != batch_id):
+            raise SharkyClipsError("There is nothing to undo.")
+        if b.get("state") == "undone":
+            return {"batch": b}
+        if b.get("state") != "waiting":
+            raise SharkyClipsError("Too late to undo: it's already on its way.",
+                                   "You can still remove a post on the platform itself.")
+        b.update(state="undone", finished_at=time.time(), dismissed=True)
+        _save_batch(project, b)
+    return {"batch": b}
+
+
+def go_batch(project: Project, batch_id: str | None = None) -> dict:
+    """1.2.79: "Share now" in the share sheet: skip the rest of the undo window."""
+    with _batch_lock:
+        b = load_batch(project)
+        if b and (not batch_id or b["id"] == batch_id) and b.get("state") == "waiting":
+            b["go_at"] = time.time()
+            _save_batch(project, b)
+    return {"batch": batch_view(project)}
 
 
 def wait_batch(project_id: str, timeout: float = 30.0) -> None:
@@ -548,6 +628,16 @@ def api_unschedule(project_id: str, body: dict | None = Body(default=None)) -> d
 @router.post("/api/share/{project_id}/retry")
 def api_retry(project_id: str, body: dict | None = Body(default=None)) -> dict:
     return retry(_project(project_id), _cids(body))
+
+
+@router.post("/api/share/{project_id}/batch/undo")
+def api_undo(project_id: str, body: dict | None = Body(default=None)) -> dict:
+    return undo_batch(_project(project_id), (body or {}).get("batch_id"))
+
+
+@router.post("/api/share/{project_id}/batch/go")
+def api_go(project_id: str, body: dict | None = Body(default=None)) -> dict:
+    return go_batch(_project(project_id), (body or {}).get("batch_id"))
 
 
 @router.post("/api/share/{project_id}/batch/dismiss")
