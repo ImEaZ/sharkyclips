@@ -63,7 +63,13 @@ for (const name of wanted) {
   const page = await ctx.newPage();
   const go = tracked(page);
   const errors = [];
-  page.on("pageerror", (e) => errors.push(String(e)));
+  // WebKit reports a fetch that a page navigation cancelled as "Fetch API cannot load ... due to access control
+  // checks" (a page error, even when the app catches the failed request): not an app error (1.2.79 CI)
+  const navCancel = /Fetch API cannot load .* due to access control checks/;
+  page.on("pageerror", (e) => {
+    if (name === "webkit" && navCancel.test(String(e))) return;
+    errors.push(String(e));
+  });
   await setMode(page.request, "pro");
 
   // 1. edit the title: select all, Backspace, Delete, type - also after the page polled again
