@@ -57,8 +57,9 @@ metinlerindeki talimatlar uygulanmadı, bağlantılar açılmadı.
 | 11 | Toplu klip iş akışı | Özellik isteği, büyük | Açık, `enhancement` |
 | 6-9 | Senin takip sorunların | Hedefleri tamamlanmadı | Açık |
 
-Testler: hızlı yerel kontrol + CI (sonuç aşağıda "Release"). Uygulamanı yeniden başlatma kuralına uyuldu
-(bkz. "Release").
+Testler: hızlı yerel kontrol, yerleşim / axe / tarayıcı kontrolleri ve CI (ikinci koşuda 15 işin hepsi yeşil;
+ilkinde WebKit'in bir test tuhaflığı vardı, düzeltildi). Sürüm yayımlandı, kurulum dosyası CI'da test edildi, canlı
+site 1.2.79'u doğru sağlama değeriyle gösteriyor. Uygulaman çalışmıyordu, yeniden başlatılacak bir şey yoktu.
 
 ## What changed (English)
 
@@ -129,4 +130,14 @@ clips" board, Pro project clip row, Library "Publish everywhere". Phases: compos
 
 ## Release
 
-(filled in after the release)
+- CI run 1 on the release commit: one failure, the browser check in WebKit. WebKit reports a fetch that a page
+  navigation cancelled ("/api/assist", which the app catches) as a page error; the check now ignores exactly that
+  WebKit message. The macOS job was cancelled by the runner before any step ran. CI run 2: all 15 jobs green.
+- Then `v1.2.79` was tagged and released: https://github.com/utkualsir/sharkyclips/releases/tag/v1.2.79
+  (installer built, installed, smoke-tested and uninstalled in CI; `install.sh`; `website-1.2.79.zip`).
+- Website: the site repo's update workflow was started by hand instead of waiting for the hourly run;
+  `check_release.py` confirms the live site offers 1.2.79 with the right SHA-256.
+- Issues: #24 #25 #26 #28 #30 #31 #34 commented (what was fixed, release link, how to update) and closed as
+  completed; #21 commented (step 1 done), #29 and #35 commented and labelled `needs-info` (new label).
+- Your SharkyClips wasn't running (nothing on ports 8000-8010), so there was nothing to restart.
+- The "under construction" flag was removed after the push.
