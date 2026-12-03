@@ -1,66 +1,29 @@
-// 1.2.69 Settings > Personalization (Easy and Pro): mode, look (preset), accent colour, detailed
-// colours, the readability check, a live preview, reset, theme files. Every change applies to the
-// whole app at once (that is the live preview); the preview card shows all the colours together.
-import { useMemo, useRef, useState } from "react";
+// 1.2.69 Settings > Personalization (Easy and Pro): mode, look (preset), accent colour, a live
+// preview and reset. polish-1 (1.2.81): three looks + the accent; the own colours per mode, the
+// readability list and theme files are gone (text stays readable: the automatic fix is always on).
+import { useMemo } from "react";
 import { useI18n } from "../i18n";
 import {
   accentPalette,
-  COLOR_KEYS,
-  currentColor,
-  downloadTheme,
   presetSwatches,
   PRESETS,
-  readThemeFile,
   resetPersonal,
-  setColor,
   setPersonal,
   usePersonal,
-  type ColorKey,
   type ModeSetting,
   type PresetId,
-  type Problem,
 } from "../personalize";
 import { useToast } from "../toast";
 import { Icon } from "./Icons";
 import { Segmented, Toggle } from "./ui";
 
-const GROUPS: { key: string; items: ColorKey[] }[] = [
-  { key: "pz.g.base", items: ["bg", "surface", "border"] },
-  { key: "pz.g.text", items: ["text", "muted", "link"] },
-  { key: "pz.g.action", items: ["button", "success", "warn", "danger"] },
-  { key: "pz.g.video", items: ["bleep", "caption"] },
-];
-
 export function Personalization({ easy }: { easy?: boolean }) {
-  const { t, lang } = useI18n();
+  const { t } = useI18n();
   const toast = useToast();
-  const { p, problems, mode } = usePersonal();
-  const file = useRef<HTMLInputElement>(null);
-  const [tick, setTick] = useState(0); // re-read the current colours after a change
+  const { p, mode } = usePersonal();
   // swatches of the four looks in the current mode (read from themes.css)
   const swatches = useMemo(() => Object.fromEntries(PRESETS.map((id) => [id, presetSwatches(id, mode)])), [mode]);
   const palette = useMemo(() => accentPalette(), []);
-  const now = useMemo(() => {
-    void tick;
-    return Object.fromEntries(COLOR_KEYS.map((k) => [k, currentColor(k)])) as Record<ColorKey, string>;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [p, mode, tick]);
-  const own = p.colors[mode] ?? {};
-  // one line per setting (text on the page, on panels, on chips... is one "Text" line): the worst one
-  const list = Object.values(
-    problems[mode].reduce<Record<string, Problem>>((acc, x) => {
-      const cur = acc[x.what];
-      if (!cur || x.ratio < cur.ratio) acc[x.what] = { ...x, fixed: cur && cur.fixed != null && x.fixed != null ? Math.min(cur.fixed, x.fixed) : x.fixed };
-      return acc;
-    }, {}),
-  );
-  const ratio = (n: number) => n.toLocaleString(`${lang}-u-nu-latn`, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  const whatName = (w: Problem["what"]) => (w === "accent" ? t("pz.accent") : t(`pz.c.${w}`));
-
-  const pickColor = (k: ColorKey, v: string | null) => {
-    setColor(mode, k, v);
-    setTick((x) => x + 1);
-  };
 
   return (
     <section className={`card pz${easy ? " ez-set-card" : ""}`} id="personalization" aria-labelledby="pz-title">
@@ -167,110 +130,17 @@ export function Personalization({ easy }: { easy?: boolean }) {
             </div>
           </fieldset>
 
-          {/* detailed colours */}
-          <details className="pz-block pz-details">
-            <summary>
-              <Icon name="layers" size={16} /> {t("pz.details")}
-            </summary>
-            <p className="field-hint">{t("pz.details_hint", { mode: t(`pz.mode.${mode}`) })}</p>
-            {GROUPS.map((g) => (
-              <div key={g.key} className="pz-group">
-                <div className="pz-group-title">{t(g.key)}</div>
-                <div className="pz-colors">
-                  {g.items.map((k) => (
-                    <div key={k} className={`pz-color${own[k] ? " own" : ""}`}>
-                      <label className="pz-color-pick">
-                        <input type="color" value={own[k] ?? now[k]} onChange={(e) => pickColor(k, e.target.value)} />
-                        <span>{t(`pz.c.${k}`)}</span>
-                      </label>
-                      <span className="mono muted pz-color-hex">{(own[k] ?? now[k]).toUpperCase()}</span>
-                      {own[k] ? (
-                        <button type="button" className="icon-btn" title={t("pz.c_reset")} aria-label={`${t("pz.c_reset")}: ${t(`pz.c.${k}`)}`} onClick={() => pickColor(k, null)}>
-                          <Icon name="refresh" size={14} />
-                        </button>
-                      ) : (
-                        <span className="pz-color-gap" aria-hidden="true" />
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </details>
-
-          {/* readability */}
-          <div className="pz-block">
-            <div className="toggle-line">
-              <span>
-                <b>{t("pz.autofix")}</b>
-                <span className="field-hint">{t("pz.autofix_hint")}</span>
-              </span>
-              <Toggle checked={p.autofix} onChange={(v) => setPersonal({ autofix: v })} label={t("pz.autofix")} />
-            </div>
-            {list.length === 0 ? (
-              <p className="pz-ok" role="status">
-                <Icon name="check" size={16} /> {t("pz.all_good")}
-              </p>
-            ) : (
-              <div className={`notice ${list.some((x) => x.fixed == null) ? "notice-warn" : ""}`} role="status">
-                <Icon name="alert" />
-                <div>
-                  <div className="notice-title">{t("pz.problems_title")}</div>
-                  <ul className="pz-problems">
-                    {list.map((x) => (
-                      <li key={x.token}>
-                        {x.fixed != null
-                          ? t("pz.problem_fixed", { what: whatName(x.what), ratio: ratio(x.ratio), fixed: ratio(x.fixed) })
-                          : t("pz.problem", { what: whatName(x.what), ratio: ratio(x.ratio), need: ratio(x.need) })}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            )}
-          </div>
-
           <div className="pz-actions">
             <button
               type="button"
               className="btn"
               onClick={() => {
                 resetPersonal();
-                setTick((x) => x + 1);
                 toast({ kind: "ok", text: t("pz.reset_done") });
               }}
             >
               <Icon name="refresh" /> {t("pz.reset")}
             </button>
-            <button type="button" className="btn" onClick={() => downloadTheme(p)}>
-              <Icon name="download" /> {t("pz.export")}
-            </button>
-            <button type="button" className="btn" onClick={() => file.current?.click()}>
-              <Icon name="upload" /> {t("pz.import")}
-            </button>
-            <input
-              ref={file}
-              type="file"
-              accept=".json,application/json"
-              hidden
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                e.target.value = "";
-                if (!f || f.size > 64 * 1024) {
-                  if (f) toast({ kind: "err", text: t("pz.import_bad") });
-                  return;
-                }
-                f.text()
-                  .then((text) => {
-                    const th = readThemeFile(text);
-                    if (!th) throw new Error("bad");
-                    setPersonal(th);
-                    setTick((x) => x + 1);
-                    toast({ kind: "ok", text: t("pz.import_done") });
-                  })
-                  .catch(() => toast({ kind: "err", text: t("pz.import_bad") }));
-              }}
-            />
           </div>
         </div>
 

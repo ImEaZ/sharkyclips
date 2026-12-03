@@ -17,7 +17,6 @@ import Launch from "./components/Launch";
 import { Onboarding } from "./components/Welcome";
 import { jobLabel, Sep } from "./components/ui";
 import { useI18n } from "./i18n";
-import { LanguageSwitcher } from "./components/LanguageSwitcher";
 import { isActive, useJobs } from "./jobs";
 import Library from "./pages/Library";
 import ProjectPage from "./pages/Project";
@@ -25,20 +24,17 @@ import EasyHome from "./pages/EasyHome";
 import { EasyTour, ProSwitch } from "./components/Easy";
 import { useUiMode } from "./uimode";
 import { HandoffHost } from "./components/Handoff";
-import { GameDock } from "./components/GameDock";
 import { CoreFlowGuard } from "./components/CoreFlowGuard";
 const EasyProject = lazy(() => import("./pages/EasyProject"));
 const EasyLibrary = lazy(() => import("./pages/EasyLibrary"));
 const EasySettings = lazy(() => import("./pages/EasySettings"));
 // Less used screens load when first opened (smaller start-up bundle).
 const BestOf = lazy(() => import("./pages/BestOf"));
-const GameDebug = lazy(() => import("./pages/GameDebug"));
 const Studio = lazy(() => import("./pages/Studio"));
 const Queue = lazy(() => import("./pages/Queue"));
 const Stats = lazy(() => import("./pages/Stats"));
 const ClipLibrary = lazy(() => import("./pages/ClipLibrary"));
 const Stories = lazy(() => import("./pages/Stories"));
-const PublishQueue = lazy(() => import("./pages/PublishQueue"));
 const Trash = lazy(() => import("./pages/Trash"));
 const Settings = lazy(() => import("./pages/Settings"));
 const Approve = lazy(() => import("./pages/Approve"));
@@ -47,33 +43,13 @@ const ShareClips = lazy(() => import("./pages/ShareClips"));
 const UploadHistory = lazy(() => import("./pages/UploadHistory"));
 const SlideshowList = lazy(() => import("./pages/Slideshow").then((m) => ({ default: m.SlideshowList })));
 const SlideshowEditor = lazy(() => import("./pages/Slideshow").then((m) => ({ default: m.SlideshowEditor })));
-import { UploadsLeft } from "./components/UploadsLeft";
+import { MoreMenu } from "./components/MoreMenu";
 import { ShareNotices } from "./components/ShareNotices";
 import { AssistBar } from "./components/AssistBar";
 import { href, useRoute } from "./router";
 import { useTheme } from "./theme";
 
-/** 1.2.58: "Updates" (release history) with a small "New" badge after an update until opened. */
-function UpdatesNavLink({ active }: { active: boolean }) {
-  const { t } = useI18n();
-  const { state } = useAppState();
-  const fresh = !!state?.updates_new && !active;
-  return (
-    // 1.2.64: the name screen readers hear is the visible text ("Updates New"); a separate label like
-    // "Updates (New)" differed from it (axe: label-content-name-mismatch whenever the badge shows)
-    <a href={href.updates} aria-current={active ? "page" : undefined}>
-      {t("nav.updates")}
-      {fresh && (
-        <>
-          {" "}
-          <span className="nav-new">{t("updates.badge")}</span>
-        </>
-      )}
-    </a>
-  );
-}
-
-/** Easy mode: three places, the Pro switch, language and theme. Nothing else. */
+/** Easy mode: three places, the Pro switch, the theme and the small "..." menu. Nothing else. */
 function EasyTopBar() {
   const route = useRoute();
   const { t } = useI18n();
@@ -101,18 +77,9 @@ function EasyTopBar() {
         </a>
         <a
           href={href.publish()}
-          aria-current={route.name === "publish" ? "page" : undefined}
+          aria-current={route.name === "publish" || route.name === "history" ? "page" : undefined}
         >
           {t("easy.nav_library")}
-        </a>
-        <a href={href.history} aria-current={route.name === "history" ? "page" : undefined}>
-          {t("nav.history")}
-        </a>
-        <a
-          href={href.pubqueue}
-          aria-current={route.name === "pubqueue" ? "page" : undefined}
-        >
-          {t("nav.pubqueue")}
         </a>
         <a
           href={href.settings}
@@ -124,7 +91,6 @@ function EasyTopBar() {
         >
           {t("nav.settings")}
         </a>
-        <UpdatesNavLink active={route.name === "updates"} />
       </nav>
       <div className="topbar-spacer" />
       <div className="topbar-actions">
@@ -134,9 +100,7 @@ function EasyTopBar() {
             offline
           </span>
         )}
-        <UploadsLeft />
         <ProSwitch />
-        <LanguageSwitcher />
         <button
           className="btn btn-ghost icon-btn"
           onClick={toggle}
@@ -145,6 +109,7 @@ function EasyTopBar() {
         >
           <Icon name={theme === "dark" ? "sun" : "moon"} />
         </button>
+        <MoreMenu />
       </div>
     </header>
   );
@@ -170,7 +135,7 @@ function TopBar() {
         <a
           href={href.library}
           aria-current={
-            ["library", "project", "bestof", "game", "stories", "slideshows", "slideshow"].includes(
+            ["library", "project", "bestof", "stories", "slideshows", "slideshow"].includes(
               route.name,
             )
               ? "page"
@@ -185,36 +150,6 @@ function TopBar() {
         >
           {t("nav.publish")}
         </a>
-        <a href={href.history} aria-current={route.name === "history" ? "page" : undefined}>
-          {t("nav.history")}
-        </a>
-        <a
-          href={href.pubqueue}
-          aria-current={route.name === "pubqueue" ? "page" : undefined}
-        >
-          {t("nav.pubqueue")}
-        </a>
-        <a
-          href={href.queue}
-          aria-current={route.name === "queue" ? "page" : undefined}
-        >
-          {t("nav.queue")}
-          {active.length > 0 && (
-            <span className="nav-count mono">{active.length}</span>
-          )}
-        </a>
-        <a
-          href={href.stats}
-          aria-current={route.name === "stats" ? "page" : undefined}
-        >
-          {t("nav.stats")}
-        </a>
-        <a
-          href={href.studio()}
-          aria-current={route.name === "studio" ? "page" : undefined}
-        >
-          {t("nav.studio")}
-        </a>
         <a
           href={href.settings}
           aria-current={
@@ -225,7 +160,6 @@ function TopBar() {
         >
           {t("nav.settings")}
         </a>
-        <UpdatesNavLink active={route.name === "updates"} />
       </nav>
       <div className="topbar-spacer" />
       <div className="topbar-actions">
@@ -235,7 +169,6 @@ function TopBar() {
             offline
           </span>
         )}
-        <UploadsLeft />
         <ProSwitch />
         <GovernorWidget />
         {running && (
@@ -253,7 +186,6 @@ function TopBar() {
             {active.length > 1 && <span>+{active.length - 1}</span>}
           </a>
         )}
-        <LanguageSwitcher />
         <button
           className="btn btn-ghost icon-btn"
           onClick={toggle}
@@ -262,6 +194,7 @@ function TopBar() {
         >
           <Icon name={theme === "dark" ? "sun" : "moon"} />
         </button>
+        <MoreMenu pro />
       </div>
     </header>
   );
@@ -362,7 +295,7 @@ export default function App() {
       <DevBanner />
       <YoutubeSignedOutBanner />
       <SetupBanner />
-      <IgManualBar />
+      <IgManualBar showBar={route.name === "publish" || route.name === "history"} />
       <AssistBar />
       <ShutdownBanner />
       <div
@@ -381,14 +314,12 @@ export default function App() {
               <ProjectPage key={route.id} id={route.id} />
             ))}
           {route.name === "bestof" && <BestOf key={route.id} id={route.id} />}
-          {route.name === "game" && <GameDebug key={route.id} id={route.id} />}
           {route.name === "stories" && <Stories key={route.id} id={route.id} />}
           {route.name === "share" && <ShareClips key={route.id} id={route.id} />}
           {route.name === "queue" && <Queue />}
           {route.name === "stats" && <Stats />}
           {route.name === "publish" &&
             (easy ? <EasyLibrary /> : <ClipLibrary view={route.view} />)}
-          {route.name === "pubqueue" && <PublishQueue />}
           {route.name === "trash" && <Trash />}
           {route.name === "updates" && <Updates />}
           {route.name === "history" && <UploadHistory />}
@@ -399,7 +330,6 @@ export default function App() {
       <Footer onWhatsNew={() => setManualWhatsNew(true)} />
       <HandoffHost />
       <ShareNotices />
-      <GameDock />
       {(autoWhatsNew || manualWhatsNew) && state && (
         <WhatsNew
           version={state.whats_new ?? state.version}

@@ -378,14 +378,8 @@ The scorer and candidate picker don't change.
   the LLM. `finalize()` snaps segments to word boundaries, trims overlaps, fits 30-60 s and drops
   invalid stories. The render is one ffmpeg pass (segments + cards joined by 0.25 s `xfade`), the
   sound per segment brought to the median loudness (±15 dB), then -14 LUFS. `stories.json`.
-* **A/B hooks** (`abtest.py`): styles flash / question / cold_open / statement. Pairs are the top
-  two Thompson samples; the hook model scores the first 3 s of each rendered variant (motion,
-  loudness, Haar face + smile on the facecam, text, trigger words, LLM judgment, channel
-  posterior). Real test: every app upload records its hook style; 48 h after publishing the
-  hourly tick fetches retention (YouTube Analytics, `yt-analytics.readonly`), reward =
-  min(1, average view percentage / 150), Beta posteriors per style (`~/.sharkyclips/hook_tests.json`).
-  Uploads that come back private although asked public mark the project as locked (pre-test only).
-  A clip with a live upload is never uploaded again.
+* **A/B hooks** (`abtest.py`): removed in 1.2.81 (polish 1) together with the YouTube Analytics
+  scope; the hook score (`hookscore.py`) stays. A clip with a live upload is never uploaded again.
 
 ### Facecam, voices and swear words (1.2.15)
 

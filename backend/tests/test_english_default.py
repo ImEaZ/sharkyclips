@@ -76,8 +76,9 @@ def test_ui_defaults_to_english_and_shows_the_switcher():
     i18n = (SRC / "i18n" / "index.tsx").read_text(encoding="utf-8")
     assert re.search(r'const DEFAULT = "en";', i18n)
     app = (SRC / "App.tsx").read_text(encoding="utf-8")
-    # both top bars (Easy + Pro) carry the switcher
-    assert app.count("<LanguageSwitcher />") >= 2
+    # both top bars (Easy + Pro) carry the switcher inside the "..." menu (1.2.81)
+    assert app.count("<MoreMenu") >= 2
+    assert "chooseLanguage" in (SRC / "components" / "MoreMenu.tsx").read_text(encoding="utf-8")
     assert "<LanguageSwitcher big />" in (SRC / "pages" / "EasyHome.tsx").read_text(encoding="utf-8")
     assert "<LanguageSwitcher" in (SRC / "pages" / "Library.tsx").read_text(encoding="utf-8")
     # the server's choice wins unless this browser picked one itself (meta.tsx)

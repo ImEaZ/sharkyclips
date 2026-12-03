@@ -365,11 +365,14 @@ def _upload_history(home: Path) -> None:
     plats = [("youtube", False), ("tiktok", False), ("reels", True), ("youtube", False), ("reels", False),
              ("tiktok", True), ("youtube", False)]
     posts = []
+    # only the first clips: since 1.2.81 the history counts for the share status, and the share
+    # sheet needs clips that are not shared yet
+    shared = max(1, N_CANDS // 2)
     for i in range(26):
         plat, manual = plats[i % len(plats)]
         at = now - dt.timedelta(hours=1 + i * 11)
-        posts.append({"key": f"{PID}:c{i % N_CANDS + 1:02d}:{plat}:{i}", "at": at.isoformat(), "fingerprint": None,
-                      "project_id": PID, "project_title": "Layout check stream", "clip_id": f"c{i % N_CANDS + 1:02d}",
+        posts.append({"key": f"{PID}:c{i % shared + 1:02d}:{plat}:{i}", "at": at.isoformat(), "fingerprint": None,
+                      "project_id": PID, "project_title": "Layout check stream", "clip_id": f"c{i % shared + 1:02d}",
                       "title": TITLES[i % len(TITLES)], "game": "Delta Force", "platform": plat,
                       "url": f"https://example.com/{plat}/{i}", "video_id": None, "manual": manual,
                       "private": plat == "youtube" and i % 5 == 0})

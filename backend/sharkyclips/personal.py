@@ -10,7 +10,10 @@ from __future__ import annotations
 
 import re
 
-PRESETS = ("classic", "ocean", "sign", "contrast")
+PRESETS = ("classic", "ocean", "contrast")
+# polish-1 (1.2.81): three looks + an accent. A saved "Shark Sign" look becomes Classic, and the
+# own colours per mode (removed from the panel) are no longer used.
+OLD_PRESETS = {"sign": "classic"}
 MODES = ("dark", "light", "system")
 COLOR_KEYS = ("bg", "surface", "text", "muted", "border", "button", "link", "success", "warn", "danger",
               "bleep", "caption")
@@ -26,14 +29,11 @@ def clean(value) -> dict | None:
     if not isinstance(value, dict):
         return None
     preset = value.get("preset")
+    preset = OLD_PRESETS.get(preset, preset) if isinstance(preset, str) else preset
     mode = value.get("mode")
     if preset not in PRESETS or mode not in MODES:
         return None
-    colors: dict = {}
-    raw = value.get("colors") if isinstance(value.get("colors"), dict) else {}
-    for m in ("dark", "light"):
-        row = raw.get(m) if isinstance(raw.get(m), dict) else {}
-        colors[m] = {k: _hex(row.get(k)) for k in COLOR_KEYS if _hex(row.get(k))}
+    colors: dict = {"dark": {}, "light": {}}
     at = value.get("at")
     return {"v": 1, "preset": preset, "mode": mode, "accent": _hex(value.get("accent")),
             "titlebar": bool(value.get("titlebar")), "autofix": value.get("autofix") is not False,

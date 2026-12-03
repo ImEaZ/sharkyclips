@@ -24,7 +24,7 @@
           if (t !== "light" && t !== "dark")
             t = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
           root.setAttribute("data-theme", t);
-          root.setAttribute("data-preset", p && /^(classic|ocean|sign|contrast)$/.test(p.preset) ? p.preset : "classic");
+          root.setAttribute("data-preset", p && /^(classic|ocean|contrast)$/.test(p.preset) ? p.preset : "classic");
           var vars = st && st.vars && st.vars[t];
           if (vars) for (var k in vars) if (/^--[\w-]+$/.test(k)) root.style.setProperty(k, String(vars[k]));
           var bar = st && st.bar && st.bar[t];
@@ -48,15 +48,12 @@
         } catch (e) {}
       })();
     </script>
-    <script type="module" crossorigin src="/assets/index-U66Kal_8.js"></script>
-    <link rel="modulepreload" crossorigin href="/assets/toast-aErIH2WV.js">
-    <link rel="modulepreload" crossorigin href="/assets/router-Cv9gtrK8.js">
-    <link rel="modulepreload" crossorigin href="/assets/ui-BmObgTeL.js">
-    <link rel="modulepreload" crossorigin href="/assets/appstate-B_iDtDVj.js">
-    <link rel="modulepreload" crossorigin href="/assets/share-C0HNmuSv.js">
-    <link rel="modulepreload" crossorigin href="/assets/motion-KighsbY2.js">
-    <link rel="modulepreload" crossorigin href="/assets/extras-CU7jHnmv.js">
-    <link rel="stylesheet" crossorigin href="/assets/index-CHiuUiA1.css">
+    <script type="module" crossorigin src="/assets/index-Dz-Bn4QX.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/toast-CJBhgJeg.js">
+    <link rel="modulepreload" crossorigin href="/assets/router-Dp4WReHZ.js">
+    <link rel="modulepreload" crossorigin href="/assets/ui-vOr9m7yX.js">
+    <link rel="modulepreload" crossorigin href="/assets/appstate-B4fuPSAO.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-Cg-RX9yl.css">
   </head>
   <body>
     <div id="boot-launch" class="launch launch-static" aria-hidden="true">

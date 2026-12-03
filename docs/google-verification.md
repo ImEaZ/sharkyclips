@@ -5,11 +5,11 @@
 > yayında (https://utkualsir.github.io/google182e06ea924d62bd.html), site ve gizlilik politikası
 > Google/YouTube kurallarına göre güncellendi, 120x120 logo `docs/logo-120.png`. Senin yapacakların:
 > (1) Search Console'da `https://utkualsir.github.io/` için "HTML dosyası" yöntemiyle **Doğrula**'ya
-> bas, (2) aşağıdaki "Branding" alanlarını Google Cloud Console'a kopyala, (3) iki kapsamı (scope)
-> ekleyip gerekçe metinlerini yapıştır, (4) demo videosunu senaryoya göre kaydedip YouTube'a
-> **liste dışı** yükle ve bağlantısını forma ekle, (5) **Doğrulamaya gönder**. Uygulama iki kapsam
-> istiyor: `youtube` ve `yt-analytics.readonly` (sadece yükleme değil; gizlilik politikası buna göre
-> doğru yazıldı). İkisi de "hassas" kapsam, "kısıtlı" değil, bu yüzden ücretli güvenlik denetimi
+> bas, (2) aşağıdaki "Branding" alanlarını Google Cloud Console'a kopyala, (3) tek kapsamı (scope)
+> ekleyip gerekçe metnini yapıştır, (4) demo videosunu senaryoya göre kaydedip YouTube'a
+> **liste dışı** yükle ve bağlantısını forma ekle, (5) **Doğrulamaya gönder**. Uygulama 1.2.81'den beri tek kapsam
+> istiyor: `youtube` (sadece yükleme değil; gizlilik politikası buna göre doğru yazıldı).
+> `yt-analytics.readonly` kanca (hook) testiyle birlikte kaldırıldı. Kapsam "hassas", "kısıtlı" değil, bu yüzden ücretli güvenlik denetimi
 > (CASA) gerekmez.
 
 Everything below is ready to paste into **Google Cloud Console → Google Auth Platform**. Nothing
@@ -45,9 +45,9 @@ has been submitted yet. Older and longer answers (plus the TikTok review) are in
 
 What the site already covers (checked 26 Nov 2026):
 
-- The homepage describes SharkyClips, has a "How SharkyClips uses YouTube" section with both
-  scopes, and links to the privacy policy and the terms (top menu, footer and the YouTube section).
-- The privacy policy explains what Google/YouTube data is used and why (a table for each scope),
+- The homepage describes SharkyClips, has a "How SharkyClips uses YouTube" section with its
+  scope, and links to the privacy policy and the terms (top menu, footer and the YouTube section).
+- The privacy policy explains what Google/YouTube data is used and why (a table for the scope),
   that it is stored **locally on the user's computer only** (encrypted token, no server), how long
   it is kept, how to revoke access (Disconnect in the app, plus links to
   https://myaccount.google.com/permissions and
@@ -59,15 +59,14 @@ What the site already covers (checked 26 Nov 2026):
 
 ## 3. Scopes (Data access)
 
-The app requests exactly these two scopes (`SCOPES` in `backend/sharkyclips/youtube.py`, sent
-together in one sign-in). Add exactly these, nothing else:
+The app requests exactly one scope (`SCOPES` in `backend/sharkyclips/youtube.py`). Add exactly this,
+nothing else (1.2.81 dropped `yt-analytics.readonly` together with the hook test that used it):
 
 | Scope | Type | Shown to the user as |
 |---|---|---|
 | `https://www.googleapis.com/auth/youtube` | Sensitive | Manage your YouTube account |
-| `https://www.googleapis.com/auth/yt-analytics.readonly` | Sensitive | View YouTube Analytics reports for your YouTube content |
 
-Neither scope is restricted, so no CASA security assessment is needed.
+The scope is not restricted, so no CASA security assessment is needed.
 
 ### Justification: `https://www.googleapis.com/auth/youtube`
 
@@ -88,16 +87,6 @@ Neither scope is restricted, so no CASA security assessment is needed.
 > access the app does not need. The app never changes or deletes videos it did not upload, and
 > never acts without the user starting the action. All data stays on the user's computer; the
 > developers run no server and never receive it.
-
-### Justification: `https://www.googleapis.com/auth/yt-analytics.readonly`
-
-> Used only for the optional "hook test". SharkyClips makes two versions of the first seconds of
-> a clip, uploads one, and 48 hours after it was published reads the averageViewPercentage and
-> averageViewDuration of that one video (YouTube Analytics reports.query, ids=channel==MINE,
-> filtered to that video ID). The result tells the user which opening style keeps their own
-> viewers watching. Retention numbers are not available through the YouTube Data API, so there is
-> no narrower scope. The numbers are stored only on the user's computer, are deleted when the user
-> disconnects, and are never shared.
 
 ### How the sign-in works (if the reviewer asks)
 
@@ -122,12 +111,11 @@ https://myaccount.google.com/permissions so the full consent screen appears.
 | 0:15-0:30 | Settings → YouTube. Point at the notice "SharkyClips uses YouTube API Services..." and its links (YouTube Terms of Service, Google Privacy Policy). | "YouTube is optional. The user connects their own channel here. The YouTube Terms and the Google Privacy Policy are linked next to the button." |
 | 0:30-0:40 | Click **Connect YouTube** (in the dialog, **Connect with Google**). The system browser opens. | "The user clicks Connect YouTube. Google's sign-in opens in the browser." |
 | 0:40-0:55 | **Zoom into the browser URL bar** and hold for 3 seconds so `client_id=...apps.googleusercontent.com` can be read. | "The URL shows the OAuth client ID of the project under review." |
-| 0:55-1:20 | Pick the account. Show the consent screen: the app name **SharkyClips** at the top and both permissions ("Manage your YouTube account", "View YouTube Analytics reports for your YouTube content"). Scroll slowly so both are visible, then click **Continue / Allow**. | "The consent screen shows the app name SharkyClips and the two permissions it asks for: managing the user's YouTube uploads, and reading YouTube Analytics for its own uploads." |
+| 0:55-1:20 | Pick the account. Show the consent screen: the app name **SharkyClips** at the top and the one permission ("Manage your YouTube account"), then click **Continue / Allow**. | "The consent screen shows the app name SharkyClips and the one permission it asks for: managing the user's YouTube uploads." |
 | 1:20-1:30 | The browser tab says it is connected. Back in the app, the channel name and picture appear. | "Connected. The app shows which channel it will upload to." |
 | 1:30-2:05 | Open a project's clip → **Upload**. Show the dialog: title, description, tags, **Privacy = Private**. Press Upload, show the progress bar and the finished link. Open the link in YouTube Studio and show the video is **Private**. | "The user picks a clip, sets the details and uploads it as private. This uses the youtube scope to insert the video on the user's own channel." |
 | 2:05-2:20 | Library calendar: drag a scheduled clip to another day, then cancel one. | "Scheduled clips can be moved or cancelled. The app only changes or deletes videos it uploaded itself." |
-| 2:20-2:35 | The hook test screen (A/B openings). | "For the optional hook test, 48 hours after publishing, the app reads the average view percentage of that one video. This uses yt-analytics.readonly." |
-| 2:35-2:55 | Settings → YouTube → **Disconnect** → confirm. Then open https://myaccount.google.com/permissions and show SharkyClips is gone. | "To stop access, the user clicks Disconnect. The app revokes the token and deletes the YouTube data it stored. Access can also be removed on the Google account permissions page." |
+| 2:20-2:55 | Settings → YouTube → **Disconnect** → confirm. Then open https://myaccount.google.com/permissions and show SharkyClips is gone. | "To stop access, the user clicks Disconnect. The app revokes the token and deletes the YouTube data it stored. Access can also be removed on the Google account permissions page." |
 | 2:55-3:00 | Homepage with the privacy policy link. | "All data stays on the user's computer. Privacy policy: utkualsir.github.io/sharkyclips-site/privacy.html" |
 
 ## 5. After approval
@@ -147,7 +135,7 @@ https://myaccount.google.com/permissions so the full consent screen appears.
   `.nojekyll`. Commits use the GitHub no-reply address. The main `sharkyclips` repo's visibility
   was not touched.
 - **Privacy policy says what the code really does, not "upload only".** The app requests
-  `youtube` and `yt-analytics.readonly`, and also schedules, edits, cancels, reads stats of its
+  `youtube` (until 1.2.81 also `yt-analytics.readonly`), and also schedules, edits, cancels, reads stats of its
   own uploads and (opt-in) reads the user's own live chat. Writing "upload only" would not match
   the scopes, and Google rejects policies that don't match. So the new summary box says uploading
   is the main use and lists the rest. Existing policy text was kept.

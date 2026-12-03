@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { api, urls, type BleepSound, type BrandState, type ClipOptions, type CutLevel, type EditPlanView, type GraphicsStyle, type MemeLevel, type MusicTrack, type ProfanityMode, type SwearStrict, type ZoomLevel } from "../api";
-import { gameReasonLabel } from "../pages/GameDebug";
+import { gameReasonLabel } from "../gameReasons";
 import { useI18n } from "../i18n";
 import { href } from "../router";
 import { Icon } from "./Icons";

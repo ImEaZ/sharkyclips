@@ -8,6 +8,7 @@ import { shareApi, type HistoryRow } from "../share";
 import { Icon } from "../components/Icons";
 import { PlatformIcon } from "../components/PlatformIcons";
 import { UploadStats } from "../components/UploadStats";
+import { LibrarySwitch } from "../components/LibrarySwitch";
 
 const ORDER: Target[] = ["youtube", "tiktok", "reels"];
 
@@ -18,7 +19,8 @@ export default function UploadHistory() {
   const [tab, choose] = useState<Tab>("list");
   return (
     <main className="page history-page">
-      <h1 className="display">{t("history.title")}</h1>
+      <h1 className="display">{t("easy.library_title")}</h1>
+      <LibrarySwitch />
       <div className="share-tabs history-tabs" role="tablist" aria-label={t("history.title")}>
         {(["list", "stats"] as Tab[]).map((x) => (
           <button

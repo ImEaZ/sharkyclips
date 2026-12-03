@@ -82,10 +82,13 @@ export function ModeChip({
   auto,
   allowAuto,
   disabled,
+  showLabel,
 }: {
   value: Mode | "auto";
   onChange: (m: Mode | "auto") => void;
   auto?: boolean;
+  /** polish-1: "Content type:" shown, so "Detect automatically" reads clearly */
+  showLabel?: boolean;
   allowAuto?: boolean;
   disabled?: boolean;
 }) {
@@ -94,7 +97,7 @@ export function ModeChip({
   return (
     <label className="ez-chip">
       <Icon name={value === "auto" ? "sparkles" : MODE_ICON[value]} size={14} />
-      <span className="sr-only">{t("easy.content_type")}</span>
+      <span className={showLabel ? "ez-chip-label" : "sr-only"}>{t("easy.content_type")}</span>
       <select value={value} disabled={disabled} onChange={(e) => onChange(e.target.value as Mode | "auto")} aria-label={t("easy.content_type")}>
         {opts.map((m) => (
           <option key={m} value={m}>

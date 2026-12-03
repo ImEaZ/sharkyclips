@@ -1,3 +1,4 @@
+import { LibrarySwitch } from "../components/LibrarySwitch";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, urls, type LibraryRow, type LibraryView, type LibStatus } from "../api";
 import { Icon } from "../components/Icons";
@@ -12,7 +13,6 @@ import { PostBadges, PublishEverywhereButton } from "../components/PublishAll";
 import { useJobs } from "../jobs";
 import { go, href } from "../router";
 import { useToast } from "../toast";
-import { isExact } from "../uploads";
 
 type Tab = "all" | LibStatus;
 const TABS: Tab[] = ["all", "draft", "scheduled", "published", "failed", "locked"];
@@ -459,7 +459,7 @@ function Calendar({
 // ------------------------------------------------------------------ page
 
 export default function ClipLibrary({ view }: { view: "list" | "calendar" }) {
-  const { t, num, relTime } = useI18n();
+  const { t, num } = useI18n();
   const toast = useToast();
   const { jobs } = useJobs();
   const [data, setData] = useState<LibraryView | null>(null);
@@ -518,23 +518,8 @@ export default function ClipLibrary({ view }: { view: "list" | "calendar" }) {
           <h1 className="display">{t("pub.title")}</h1>
           <p className="lede">{t("pub.lede")}</p>
         </div>
-        {data && (
-          <div className="lib-summary card">
-            <div>
-              <span className="muted">{t("pub.quota_today")}</span>
-              {data.youtube.connected && !isExact(data.quota) ? (
-                <b>{t("yq.shared_pool")}</b>
-              ) : (
-                <b className="mono">{data.youtube.connected ? num(data.quota.uploads_left) : "–"}</b>
-              )}
-              <span className="muted">{data.youtube.connected ? t("pub.resets", { when: relTime(data.quota.resets_at) }) : t("pub.not_connected_short")}</span>
-            </div>
-            <a className="btn btn-sm btn-ghost icon-btn" href={href.settings} aria-label={t("pub.settings")} title={t("pub.settings")}>
-              <Icon name="settings" />
-            </a>
-          </div>
-        )}
       </div>
+      <LibrarySwitch />
 
       {data && !data.youtube.connected && (
         <div className="notice notice-warn">

@@ -262,6 +262,9 @@ def test_easy_never_requeues_a_cancelled_render(yt):  # noqa: F811
     from sharkyclips.web import app as A
 
     project = _project("pub-cancel-easy", 3)
+    from sharkyclips import easy as E
+
+    E.save(project, easy=True, created_at="2026-12-01T00:00:00+00:00")  # made by an Easy import (it resumes its renders)
     with _client() as client:
         assert client.post("/api/queue/pause", json={"paused": True}).json() == {"paused": True}
         assert client.get("/api/queue").json()["paused"] is True

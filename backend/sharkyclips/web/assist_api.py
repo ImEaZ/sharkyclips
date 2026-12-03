@@ -409,7 +409,6 @@ def posted(project, cid: str, platform: str, t: dict) -> dict:
     PF.record(project, cid, platform, status="published", posted_at=M._iso(M._now()), url=url, manual=False,
               via="assist", error=None, fallback=None, assist=snapshot(t))
     _note_done(platform)
-    M._calendar(project, cid, platform, "published", url)
     return {"status": "published", "url": url, "mode": "assist"}
 
 
@@ -703,7 +702,6 @@ def api_task(tid: str, action: str, body: dict | None = Body(default=None)) -> d
         if M.active_job(project.id, cid, platform) is None:
             PF.record(project, cid, platform, status="published", posted_at=M._iso(M._now()), manual=True,
                       url=t.get("url"), via="assist", assist=snapshot(t), error=None)
-            M._calendar(project, cid, platform, "published", t.get("url"))
     elif action == "not_posted":
         _set(t, state="not_posted")
         if M.active_job(project.id, cid, platform) is None:

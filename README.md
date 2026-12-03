@@ -19,7 +19,7 @@ No account, no cloud, no credits, no watermark.<br>
 
 <p align="center">
   <a href="https://github.com/utkualsir/sharkyclips/actions/workflows/ci.yml"><img src="https://github.com/utkualsir/sharkyclips/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://github.com/utkualsir/sharkyclips/releases/latest"><img src="https://img.shields.io/badge/version-1.2.80-0E1A33" alt="Version 1.2.80"></a>
+  <a href="https://github.com/utkualsir/sharkyclips/releases/latest"><img src="https://img.shields.io/badge/version-1.2.81-0E1A33" alt="Version 1.2.81"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0E1A33" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/Windows%20%7C%20macOS-0E1A33?logo=windows&logoColor=white" alt="Windows and macOS">
   <img src="https://img.shields.io/badge/runs-100%25%20locally-2ea043" alt="Runs 100% locally">
@@ -124,7 +124,7 @@ it stopped. Details: **[docs/how-it-works.md](docs/how-it-works.md)**.
 | Analysis | NumPy / SciPy signal scoring, librosa (music mode), OpenCV (facecam), RapidOCR (game HUD) |
 | Language model | Ollama with Qwen 3.5 (4B / 9B, picked from your VRAM), structured JSON output |
 | Video | FFmpeg filter graphs, NVENC / VideoToolbox / QSV / AMF hardware encoding, yt-dlp |
-| Publishing | YouTube Data + Analytics APIs (OAuth + PKCE), TikTok Content Posting API, Instagram Graph API; tokens encrypted with DPAPI / Keychain |
+| Publishing | YouTube Data API (OAuth + PKCE), TikTok Content Posting API, Instagram Graph API; tokens encrypted with DPAPI / Keychain |
 | Quality | 600+ pytest tests on Windows, Ubuntu and macOS; ruff; a Playwright layout check at 9 screen sizes (phone to 1920 px) in 3 languages and both themes; a pixel check that the live preview matches the render |
 | Install | One-click PowerShell (Windows) and shell (macOS) installers, in-app updates via git |
 
@@ -456,7 +456,7 @@ them. Nothing is installed before you confirm the list.
 
 ## Roadmap
 
-- [x] Publish queue for Claude in Chrome: <10 MB files, calendar, status import (1.2.40)
+- [x] Publish queue for Claude in Chrome: <10 MB files, calendar, status import (1.2.40) (removed in 1.2.81)
 - [x] Delete clips and projects with a 30-day trash, undo, disk usage and clean-up (1.2.41)
 - [x] Automatic TikTok through TikTok Studio, one Publish for YouTube + Instagram + TikTok, publish-queue check (1.2.42)
 - [x] TikTok login in your own installed Chrome, nothing attached (1.2.43)

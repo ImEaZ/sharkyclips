@@ -5,7 +5,7 @@
 //   node frontend/scripts/screens.mjs http://127.0.0.1:8799 <project-id> <out-dir>
 //
 // env: SHOT_W / SHOT_H (1440x900), SHOT_THEMES (light,dark), SHOT_LANG (en), SHOT_ONLY (names),
-//      SHOT_PRESETS (1.2.69: classic,ocean,sign,contrast; files get a -<preset> suffix when set).
+//      SHOT_PRESETS (1.2.81: classic,ocean,contrast; files get a -<preset> suffix when set).
 import { mkdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";

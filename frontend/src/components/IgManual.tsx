@@ -16,7 +16,8 @@ function when(iso: string | null, lang: string): string {
   return new Date(iso).toLocaleString(lang, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 }
 
-export function IgManualBar() {
+/** polish-1: the strip shows only in the Library (showBar); the guide still opens from anywhere. */
+export function IgManualBar({ showBar }: { showBar: boolean }) {
   const { t } = useI18n();
   const { state } = useAppState();
   const [open, setOpen] = useState(false);
@@ -28,7 +29,7 @@ export function IgManualBar() {
   }, []);
   return (
     <>
-      {s && (s.due > 0 || s.paused > 0) && (
+      {showBar && s && (s.due > 0 || s.paused > 0) && (
         <div className={`igm-bar${s.due > 0 ? " igm-bar-due" : ""}`} role="status">
           <Icon name={s.due > 0 ? "bell" : "pause"} size={15} />
           <span className="igm-bar-text">

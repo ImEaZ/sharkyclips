@@ -148,7 +148,6 @@ Each decision was taken unattended; the reasons are here so they can be revisite
 - A platform finished by hand (semi / assist) never holds up the automatic ones. Its caption
   problems are fixed when it starts; too long / too short holds back only that platform.
 - A by-hand post "preparing" with no job behind it for 60 s becomes "failed" with Retry.
-- Publish queue: status `cancelled`, `POST /api/pubqueue/cancel` ("Cancel everything pending"
-  = pending, overdue and failed entries; posts already out or planned on the platform stay).
+- Publish queue: removed in 1.2.81 (its posts were moved into the upload history once).
 - Google's user cap: the message says it is the shared app's 100-user limit, and the button
   opens the own-project wizard. The consent-screen step now says to click "Publish app".

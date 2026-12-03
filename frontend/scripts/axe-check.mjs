@@ -55,13 +55,12 @@ const SCREENS = [
     await page.locator(".trash-page .page-head .btn-danger").click();
     await page.waitForSelector('[data-testid="trash-empty-confirm"]');
   }],
-  ["pubqueue", "pro", "#/publish-queue", ".pq-actions"],
   ["settings", "pro", "#/settings", "main"],
   ["easy-home", "easy", "#/", ".ez-create"],
   ["easy-project", "easy", `#/p/${P}`, ".share-grid"],
   // 1.2.68: Upload manually, Free up space, Upload history
   ["manual-upload", "easy", `#/p/${P}`, ".share-grid", async (page) => {
-    await page.locator(".sh-card .sh-actions .btn-ghost").first().click();
+    await page.locator(".sh-card .sh-actions .sh-manual").first().click();
     await page.waitForSelector(".mu-tabs");
   }],
   ["free-space", "pro", `#/p/${P}/share`, ".share-space", async (page) => {
@@ -109,30 +108,6 @@ const SCREENS = [
   // 1.2.72 Photo slideshow
   ["slideshows", "pro", "#/slideshow", ".ss-recent"],
   ["slideshow", "easy", "#/slideshow/slideshow_layout-check-0001", ".ss-grid"],
-  // 1.2.59 the waiting mini game: how-to, start screen, skins, a round paused (Pro and Easy)
-  ["minigame-howto", "pro", "#/settings", "#settings-advanced", async (page) => {
-    await page.request.put(`${base}/api/minigame`, { data: { howto_seen: false, today: "2000-01-01" }, headers: H });
-    await page.evaluate(() => document.querySelectorAll("details.advanced").forEach((d) => (d.open = true))); // 1.2.63: in Settings > Advanced
-    await page.locator(".mg-setting .link-btn").click();
-    await page.waitForSelector('.mg-stage[data-screen="howto"]');
-  }],
-  ["minigame-skins", "pro", "#/settings", "#settings-advanced", async (page) => {
-    await page.evaluate(() => document.querySelectorAll("details.advanced").forEach((d) => (d.open = true))); // 1.2.63: in Settings > Advanced
-    await page.locator(".mg-setting .link-btn").click();
-    await page.waitForSelector(".mg-panel:not([hidden])");
-    if (await page.locator('.mg-stage[data-screen="howto"]').count()) await page.locator(".mg-card .btn-primary").click();
-    await page.locator(".mg-card .btn:not(.btn-primary)").first().click();
-    await page.waitForSelector(".mg-skins");
-  }],
-  ["easy-minigame-paused", "easy", "#/settings", ".mg-setting", async (page) => {
-    await page.evaluate(() => document.querySelectorAll("details.advanced").forEach((d) => (d.open = true))); // 1.2.63: in Settings > Advanced
-    await page.locator(".mg-setting .link-btn").click();
-    await page.waitForSelector(".mg-panel:not([hidden])");
-    if (await page.locator('.mg-stage[data-screen="howto"]').count()) await page.locator(".mg-card .btn-primary").click();
-    await page.locator(".mg-card .btn-primary").click(); // Start
-    await page.locator(".mg-stage").press("p");
-    await page.waitForSelector('.mg-stage[data-screen="paused"]');
-  }],
 ];
 
 // AXE_SCREENS=share-sheet,settings: only those screens (local use; CI checks all of them)
@@ -143,7 +118,7 @@ if (process.env.AXE_SCREENS) {
 const browser = await chromium.launch(process.env.AXE_CHANNEL ? { channel: process.env.AXE_CHANNEL } : {});
 const failures = [];
 // 1.2.69: every Personalization preset, light and dark (AXE_PRESETS=classic for one)
-const PRESETS = process.env.AXE_PRESETS ? process.env.AXE_PRESETS.split(",") : ["classic", "ocean", "sign", "contrast"];
+const PRESETS = process.env.AXE_PRESETS ? process.env.AXE_PRESETS.split(",") : ["classic", "ocean", "contrast"];
 for (const preset of PRESETS)
 for (const theme of ["dark", "light"]) {
   const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 }, bypassCSP: true }); // axe is injected as an inline script (1.2.52 CSP)

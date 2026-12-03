@@ -229,31 +229,3 @@
 .ss-recent-text b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--strong); font-weight: 600; }
 .ss-recent-del { flex: none; }
 
-/* home screens: the "Photo slideshow" button */
-.ss-home-card {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 14px 16px;
-  border: 1px solid var(--border);
-  border-radius: var(--r-lg);
-  background: var(--surface);
-  text-decoration: none;
-  color: var(--text);
-}
-.ss-home-card:hover { border-color: var(--gold-line); background: var(--surface-2); }
-.ss-home-card .ss-home-icon {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: var(--r-md);
-  background: var(--gold-soft);
-  color: var(--gold-text);
-}
-.ss-home-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
-.ss-home-text b { color: var(--strong); }
-.ss-home-text span { font-size: var(--fs-sm); color: var(--muted); }
-.ss-home-pro { margin: 0 0 20px; }
-.ez-create + .ss-home-card { margin-top: 16px; max-width: 860px; }

@@ -9,6 +9,297 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## [1.2.81] - 2026-12-04
+SharkyClips is simpler now: drop a video, check your clips, share them. We removed extras that got in the way and fixed problems with titles, share status and old projects.
+
+### Improved
+- **A cleaner top bar:** only Create, Library and Settings stay at the top. Upload history, Photo slideshow, Updates and the app language are in the small "…" menu. Your upload history is also a tab in the Library.
+- **A calmer home screen:** no more "Find clips" button (a link starts with Enter or the small arrow), no yellow Instagram strip and no "uploads waiting" badge. The content type choice now has a clear name.
+- **Clip cards:** a small status badge, one clear Share button, and the full title when you point at it.
+- **Descriptions sound like you:** they are written in the first person, like "I clutched the last round", not "the streamer clutched".
+- **Plain words:** fewer technical terms on the normal screens.
+- **Removed: the waiting mini game.** It was a toy that had nothing to do with making clips, and it loaded on every screen.
+- **Removed: the hook test with YouTube viewing numbers.** Few people used it, and it needed an extra Google permission. SharkyClips now asks Google only for permission to manage your uploads. The best opening is still picked for every clip.
+- **Removed: the Publish queue.** It was a second queue next to Share, with its own daily limits. Its posts were moved into your upload history, so nothing is lost.
+- **Removed: the shared daily counter and the owner quota page.** They showed technical numbers that did not help you share.
+- **Fewer themes:** Classic, Ocean and High contrast, each with your own accent colour. If you used Shark Sign, you now see Classic. Your own detailed colours were removed.
+
+### Fixed
+- **Bad words in titles:** swear words are now hidden in titles, descriptions and hashtags too, also in clips made before this update.
+- **Strange English words in Turkish titles:** words like "KILL" no longer turn into "KİL'L" or "KİLLERİ". You now see "KILL" and "KILL'LERİ".
+- **Share status:** a clip you already shared from another project of the same video now shows as shared.
+- **No more daily limits from SharkyClips:** every "posts a day" limit and "moved to the next day" message is gone. Only YouTube's own upload limit still applies.
+- **Old projects started working when you opened them:** they made their clips again, or made all of them for the first time. Now opening a project starts nothing by itself. Finished clips stay as they are, and a clip is made when you share it.
+- **Settings could be slow** while a task was running, because the page redrew itself many times a second. It now stays still.
+
+<!-- lang:tr -->
+**Türkçe**
+
+SharkyClips artık daha sade: videoyu bırak, kliplerini kontrol et, paylaş. Yolu tıkayan ekstraları kaldırdık; başlık, paylaşım durumu ve eski projelerle ilgili sorunları düzelttik.
+
+### İyileştirmeler
+- **Daha sade üst çubuk:** üstte yalnızca Oluştur, Kitaplık ve Ayarlar kaldı. Yükleme geçmişi, Fotoğraf slayt gösterisi, Güncellemeler ve uygulama dili küçük "…" menüsünde. Yükleme geçmişin Kitaplık'ta bir sekme olarak da var.
+- **Daha sakin ana ekran:** "Klipleri bul" düğmesi yok (bağlantı Enter ya da küçük okla başlar), sarı Instagram şeridi ve "bekleyen yüklemeler" rozeti yok. İçerik türü seçimi artık açıkça adlandırılıyor.
+- **Klip kartları:** küçük bir durum rozeti, tek ve net bir Paylaş düğmesi, üzerine gelince tam başlık.
+- **Açıklamalar senin ağzından:** birinci tekil şahısla yazılıyor; "yayıncı son raundu aldı" değil, "son raundu ben aldım" gibi.
+- **Sade sözcükler:** normal ekranlarda daha az teknik terim.
+- **Kaldırıldı: bekleme mini oyunu.** Klip yapmakla ilgisi olmayan bir oyuncaktı ve her ekranda yükleniyordu.
+- **Kaldırıldı: YouTube izlenme sayılarıyla açılış (kanca) testi.** Az kişi kullanıyordu ve fazladan bir Google izni istiyordu. SharkyClips artık Google'dan yalnızca yüklemelerini yönetme izni istiyor. En iyi açılış yine her klip için seçiliyor.
+- **Kaldırıldı: Yayın Kuyruğu.** Paylaş'ın yanında, kendi günlük sınırları olan ikinci bir kuyruktu. Gönderileri yükleme geçmişine taşındı, hiçbir şey kaybolmadı.
+- **Kaldırıldı: ortak günlük sayaç ve sahip kota sayfası.** Paylaşmana yardım etmeyen teknik sayılar gösteriyorlardı.
+- **Daha az tema:** Klasik, Okyanus ve Yüksek karşıtlık; her birinde kendi vurgu rengin. Shark Sign kullanıyorsan artık Klasik görürsün. Ayrıntılı kendi renklerin kaldırıldı.
+
+### Düzeltmeler
+- **Başlıklarda küfür:** küfürler artık başlıklarda, açıklamalarda ve etiketlerde de gizleniyor; bu güncellemeden önce yapılan kliplerde de.
+- **Türkçe başlıklarda tuhaf İngilizce sözcükler:** "KILL" gibi sözcükler artık "KİL'L" ya da "KİLLERİ" olmuyor; "KILL" ve "KILL'LERİ" görüyorsun.
+- **Paylaşım durumu:** aynı videonun başka bir projesinden zaten paylaştığın bir klip artık paylaşılmış görünüyor.
+- **SharkyClips'in günlük sınırları yok artık:** "günde şu kadar gönderi" sınırları ve "ertesi güne taşındı" mesajları kalktı. Yalnızca YouTube'un kendi yükleme sınırı geçerli.
+- **Eski projeler açılınca çalışmaya başlıyordu:** klipleri yeniden yapıyor ya da hepsini ilk kez yapıyordu. Artık bir projeyi açmak kendiliğinden hiçbir şey başlatmıyor. Bitmiş klipler olduğu gibi kalıyor, bir klip paylaştığında yapılıyor.
+- **Ayarlar yavaşlayabiliyordu:** bir iş çalışırken sayfa kendini saniyede birkaç kez yeniden çiziyordu. Artık sabit kalıyor.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+SharkyClips ahora es más simple: suelta un video, revisa tus clips y compártelos. Quitamos extras que estorbaban y arreglamos problemas con los títulos, el estado de compartido y los proyectos antiguos.
+
+### Mejoras
+- **Una barra superior más limpia:** arriba solo quedan Crear, Biblioteca y Ajustes. El historial de subidas, la presentación de fotos, las actualizaciones y el idioma están en el pequeño menú "…". Tu historial de subidas también es una pestaña de la Biblioteca.
+- **Una pantalla de inicio más tranquila:** ya no hay botón "Buscar clips" (un enlace empieza con Intro o con la flecha pequeña), ni franja amarilla de Instagram, ni la insignia de "subidas en espera". La elección del tipo de contenido ahora tiene un nombre claro.
+- **Tarjetas de clips:** una insignia de estado pequeña, un solo botón Compartir claro y el título completo al pasar el ratón.
+- **Descripciones con tu voz:** se escriben en primera persona, como "gané la última ronda", no "el streamer ganó".
+- **Palabras sencillas:** menos términos técnicos en las pantallas normales.
+- **Eliminado: el minijuego de espera.** Era un juguete que no tenía nada que ver con hacer clips y se cargaba en todas las pantallas.
+- **Eliminado: la prueba de inicios con las cifras de visualización de YouTube.** Pocas personas la usaban y necesitaba un permiso extra de Google. SharkyClips ahora solo pide a Google permiso para gestionar tus subidas. El mejor inicio se sigue eligiendo para cada clip.
+- **Eliminado: la cola de publicación.** Era una segunda cola junto a Compartir, con sus propios límites diarios. Sus publicaciones se movieron a tu historial de subidas, así que no se pierde nada.
+- **Eliminados: el contador diario compartido y la página de cuota del propietario.** Mostraban cifras técnicas que no ayudaban a compartir.
+- **Menos temas:** Clásico, Océano y Alto contraste, cada uno con tu color de acento. Si usabas Shark Sign, ahora ves Clásico. Se quitaron tus colores detallados propios.
+
+### Correcciones
+- **Palabrotas en los títulos:** ahora también se ocultan en títulos, descripciones y hashtags, incluso en clips hechos antes de esta actualización.
+- **Palabras inglesas raras en títulos en turco:** palabras como "KILL" ya no se convierten en "KİL'L" o "KİLLERİ". Ahora ves "KILL" y "KILL'LERİ".
+- **Estado de compartido:** un clip que ya compartiste desde otro proyecto del mismo video ahora aparece como compartido.
+- **SharkyClips ya no pone límites diarios:** desaparecieron todos los límites de "publicaciones al día" y los mensajes de "pasado al día siguiente". Solo sigue el límite de subidas propio de YouTube.
+- **Los proyectos antiguos se ponían a trabajar al abrirlos:** rehacían sus clips o los hacían todos por primera vez. Ahora abrir un proyecto no inicia nada por sí solo. Los clips terminados se quedan como están, y un clip se hace cuando lo compartes.
+- **Ajustes podía ir lento** mientras corría una tarea, porque la página se redibujaba varias veces por segundo. Ahora se queda quieta.
+
+</details>
+
+<details><summary>Português</summary>
+
+<!-- lang:pt -->
+O SharkyClips agora é mais simples: solte um vídeo, confira seus clipes e compartilhe. Removemos extras que atrapalhavam e corrigimos problemas com títulos, status de compartilhamento e projetos antigos.
+
+### Melhorias
+- **Uma barra superior mais limpa:** em cima ficam só Criar, Biblioteca e Configurações. O histórico de envios, a apresentação de fotos, as atualizações e o idioma estão no pequeno menu "…". O seu histórico de envios também é uma aba da Biblioteca.
+- **Uma tela inicial mais calma:** sem o botão "Encontrar clipes" (um link começa com Enter ou com a setinha), sem a faixa amarela do Instagram e sem o selo de "envios aguardando". A escolha do tipo de conteúdo agora tem um nome claro.
+- **Cartões de clipes:** um selo de status pequeno, um único botão Compartilhar claro e o título completo ao passar o mouse.
+- **Descrições com a sua voz:** são escritas em primeira pessoa, como "ganhei a última rodada", e não "o streamer ganhou".
+- **Palavras simples:** menos termos técnicos nas telas normais.
+- **Removido: o minijogo de espera.** Era um brinquedo que não tinha nada a ver com fazer clipes e carregava em todas as telas.
+- **Removido: o teste de aberturas com os números de visualização do YouTube.** Poucas pessoas usavam, e ele pedia uma permissão extra do Google. Agora o SharkyClips pede ao Google só a permissão para gerenciar os seus envios. A melhor abertura continua sendo escolhida para cada clipe.
+- **Removida: a fila de publicação.** Era uma segunda fila ao lado de Compartilhar, com limites diários próprios. As publicações dela foram para o seu histórico de envios, então nada se perdeu.
+- **Removidos: o contador diário compartilhado e a página de cota do dono.** Mostravam números técnicos que não ajudavam a compartilhar.
+- **Menos temas:** Clássico, Oceano e Alto contraste, cada um com a sua cor de destaque. Se você usava Shark Sign, agora vê o Clássico. As suas cores detalhadas próprias foram removidas.
+
+### Correções
+- **Palavrões nos títulos:** agora também ficam escondidos em títulos, descrições e hashtags, até em clipes feitos antes desta atualização.
+- **Palavras em inglês estranhas em títulos em turco:** palavras como "KILL" não viram mais "KİL'L" ou "KİLLERİ". Agora você vê "KILL" e "KILL'LERİ".
+- **Status de compartilhamento:** um clipe que você já compartilhou a partir de outro projeto do mesmo vídeo agora aparece como compartilhado.
+- **O SharkyClips não tem mais limites diários:** sumiram todos os limites de "publicações por dia" e as mensagens de "passado para o dia seguinte". Só vale o limite de envios do próprio YouTube.
+- **Projetos antigos começavam a trabalhar ao serem abertos:** refaziam os clipes ou faziam todos pela primeira vez. Agora abrir um projeto não inicia nada sozinho. Os clipes prontos ficam como estão, e um clipe é feito quando você o compartilha.
+- **As Configurações podiam ficar lentas** durante uma tarefa, porque a página se redesenhava várias vezes por segundo. Agora ela fica parada.
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+SharkyClips ist jetzt einfacher: Video ablegen, Clips prüfen, teilen. Wir haben störende Extras entfernt und Probleme mit Titeln, dem Teilen-Status und alten Projekten behoben.
+
+### Verbessert
+- **Eine aufgeräumte obere Leiste:** oben bleiben nur Erstellen, Bibliothek und Einstellungen. Upload-Verlauf, Foto-Diashow, Updates und die App-Sprache sind im kleinen Menü "…". Dein Upload-Verlauf ist außerdem ein Tab in der Bibliothek.
+- **Ein ruhigerer Startbildschirm:** kein Knopf "Clips finden" mehr (ein Link startet mit Enter oder dem kleinen Pfeil), kein gelber Instagram-Streifen und kein Abzeichen "Uploads warten". Die Wahl der Inhaltsart hat jetzt einen klaren Namen.
+- **Clip-Karten:** ein kleines Status-Abzeichen, ein klarer Teilen-Knopf und der ganze Titel, wenn du darauf zeigst.
+- **Beschreibungen klingen nach dir:** sie sind in der Ich-Form geschrieben, etwa "ich habe die letzte Runde geholt", nicht "der Streamer hat ...".
+- **Einfache Wörter:** weniger Fachbegriffe auf den normalen Bildschirmen.
+- **Entfernt: das Warte-Minispiel.** Es war ein Spielzeug ohne Bezug zum Clip-Machen und wurde auf jedem Bildschirm geladen.
+- **Entfernt: der Einstiegstest mit den YouTube-Zuschauerzahlen.** Wenige haben ihn genutzt, und er brauchte eine zusätzliche Google-Berechtigung. SharkyClips fragt Google jetzt nur noch nach der Erlaubnis, deine Uploads zu verwalten. Der beste Einstieg wird weiter für jeden Clip gewählt.
+- **Entfernt: die Veröffentlichungs-Warteschlange.** Sie war eine zweite Warteschlange neben Teilen, mit eigenen Tageslimits. Ihre Beiträge wurden in deinen Upload-Verlauf übernommen, es geht nichts verloren.
+- **Entfernt: der gemeinsame Tageszähler und die Kontingent-Seite für den Besitzer.** Sie zeigten technische Zahlen, die beim Teilen nicht halfen.
+- **Weniger Designs:** Klassisch, Ozean und Hoher Kontrast, jeweils mit deiner eigenen Akzentfarbe. Wer Shark Sign genutzt hat, sieht jetzt Klassisch. Die eigenen Detailfarben wurden entfernt.
+
+### Behoben
+- **Schimpfwörter in Titeln:** sie werden jetzt auch in Titeln, Beschreibungen und Hashtags verdeckt, auch bei Clips von vor diesem Update.
+- **Seltsame englische Wörter in türkischen Titeln:** Wörter wie "KILL" werden nicht mehr zu "KİL'L" oder "KİLLERİ". Du siehst jetzt "KILL" und "KILL'LERİ".
+- **Teilen-Status:** ein Clip, den du schon aus einem anderen Projekt desselben Videos geteilt hast, wird jetzt als geteilt angezeigt.
+- **Keine Tageslimits mehr von SharkyClips:** alle Limits "Beiträge pro Tag" und Meldungen "auf den nächsten Tag verschoben" sind weg. Nur das eigene Upload-Limit von YouTube gilt noch.
+- **Alte Projekte fingen beim Öffnen an zu arbeiten:** sie haben ihre Clips neu erstellt oder alle zum ersten Mal gemacht. Jetzt startet das Öffnen eines Projekts nichts von selbst. Fertige Clips bleiben, wie sie sind, und ein Clip wird gemacht, wenn du ihn teilst.
+- **Die Einstellungen konnten langsam sein,** während eine Aufgabe lief, weil sich die Seite mehrmals pro Sekunde neu gezeichnet hat. Jetzt bleibt sie ruhig.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+SharkyClips est plus simple : dépose une vidéo, vérifie tes clips, partage-les. Nous avons retiré des extras qui gênaient et corrigé des problèmes de titres, d'état de partage et d'anciens projets.
+
+### Améliorations
+- **Une barre du haut plus nette :** il ne reste en haut que Créer, Bibliothèque et Réglages. L'historique des envois, le diaporama photo, les mises à jour et la langue sont dans le petit menu "…". Ton historique des envois est aussi un onglet de la Bibliothèque.
+- **Un écran d'accueil plus calme :** plus de bouton "Trouver des clips" (un lien démarre avec Entrée ou la petite flèche), plus de bande jaune Instagram ni de badge "envois en attente". Le choix du type de contenu a maintenant un nom clair.
+- **Cartes de clips :** un petit badge d'état, un seul bouton Partager bien visible et le titre complet au survol.
+- **Des descriptions à ta façon :** elles sont écrites à la première personne, comme "j'ai gagné la dernière manche", et non "le streamer a gagné".
+- **Des mots simples :** moins de termes techniques sur les écrans habituels.
+- **Retiré : le mini-jeu d'attente.** C'était un jouet sans rapport avec les clips, chargé sur chaque écran.
+- **Retiré : le test d'accroche avec les chiffres de visionnage YouTube.** Peu de gens l'utilisaient et il demandait une autorisation Google en plus. SharkyClips ne demande plus à Google que la permission de gérer tes envois. La meilleure accroche est toujours choisie pour chaque clip.
+- **Retirée : la file de publication.** C'était une deuxième file à côté de Partager, avec ses propres limites par jour. Ses publications ont été déplacées dans ton historique des envois : rien n'est perdu.
+- **Retirés : le compteur quotidien partagé et la page de quota du propriétaire.** Ils montraient des chiffres techniques qui n'aidaient pas à partager.
+- **Moins de thèmes :** Classique, Océan et Contraste élevé, chacun avec ta couleur d'accent. Si tu utilisais Shark Sign, tu vois maintenant Classique. Tes couleurs détaillées personnelles ont été retirées.
+
+### Corrections
+- **Gros mots dans les titres :** ils sont maintenant masqués aussi dans les titres, les descriptions et les hashtags, même pour les clips faits avant cette mise à jour.
+- **Mots anglais bizarres dans les titres en turc :** des mots comme "KILL" ne deviennent plus "KİL'L" ou "KİLLERİ". Tu vois maintenant "KILL" et "KILL'LERİ".
+- **État de partage :** un clip déjà partagé depuis un autre projet de la même vidéo apparaît maintenant comme partagé.
+- **Plus de limites par jour venant de SharkyClips :** toutes les limites de "publications par jour" et les messages "reporté au lendemain" ont disparu. Seule la limite d'envoi de YouTube s'applique encore.
+- **Les anciens projets se mettaient au travail à l'ouverture :** ils refaisaient leurs clips ou les faisaient tous pour la première fois. Maintenant, ouvrir un projet ne lance rien tout seul. Les clips terminés restent tels quels, et un clip est fait quand tu le partages.
+- **Les Réglages pouvaient être lents** pendant une tâche, car la page se redessinait plusieurs fois par seconde. Elle reste maintenant immobile.
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+A SharkyClips most egyszerűbb: dobj be egy videót, nézd át a klipeket, oszd meg őket. Kivettük a zavaró extrákat, és javítottuk a címek, a megosztási állapot és a régi projektek hibáit.
+
+### Fejlesztések
+- **Letisztultabb felső sáv:** fent csak a Létrehozás, a Könyvtár és a Beállítások maradt. A feltöltési előzmények, a fotós diavetítés, a frissítések és az alkalmazás nyelve a kis "…" menüben vannak. A feltöltési előzmények a Könyvtárban is megvannak egy fülön.
+- **Nyugodtabb kezdőképernyő:** nincs többé "Klipek keresése" gomb (egy link Enterrel vagy a kis nyíllal indul), nincs sárga Instagram-sáv és "várakozó feltöltések" jelvény. A tartalomtípus választásának most világos neve van.
+- **Klipkártyák:** kicsi állapotjelvény, egyetlen jól látható Megosztás gomb, és a teljes cím, ha fölé viszed az egeret.
+- **A leírások a te hangodon szólnak:** első személyben íródnak, például "megnyertem az utolsó kört", nem "a streamer megnyerte".
+- **Egyszerű szavak:** kevesebb szakkifejezés a szokásos képernyőkön.
+- **Eltávolítva: a várakozós minijáték.** Játékszer volt, semmi köze a klipkészítéshez, és minden képernyőn betöltődött.
+- **Eltávolítva: a nyitásteszt a YouTube nézettségi számaival.** Kevesen használták, és külön Google-engedélyt kért. A SharkyClips mostantól csak a feltöltéseid kezelésére kér engedélyt a Google-tól. A legjobb nyitást továbbra is minden klipnél kiválasztja.
+- **Eltávolítva: a közzétételi sor.** Egy második sor volt a Megosztás mellett, saját napi korlátokkal. A bejegyzései átkerültek a feltöltési előzményekbe, így semmi sem veszett el.
+- **Eltávolítva: a közös napi számláló és a tulajdonosi kvótaoldal.** Technikai számokat mutattak, amelyek nem segítettek a megosztásban.
+- **Kevesebb téma:** Klasszikus, Óceán és Nagy kontraszt, mindegyik a saját kiemelőszíneddel. Ha a Shark Signt használtad, most a Klasszikust látod. A saját részletes színeid megszűntek.
+
+### Javítások
+- **Csúnya szavak a címekben:** mostantól a címekben, leírásokban és hashtagekben is el vannak takarva, a frissítés előtt készült klipeknél is.
+- **Furcsa angol szavak a török címekben:** az olyan szavakból, mint a "KILL", már nem lesz "KİL'L" vagy "KİLLERİ". Most "KILL" és "KILL'LERİ" látszik.
+- **Megosztási állapot:** egy klip, amelyet már megosztottál ugyanannak a videónak egy másik projektjéből, most megosztottként jelenik meg.
+- **Nincs több napi korlát a SharkyClipstől:** eltűnt minden "napi bejegyzés" korlát és "áttéve másnapra" üzenet. Csak a YouTube saját feltöltési korlátja érvényes.
+- **A régi projektek megnyitáskor dolgozni kezdtek:** újra elkészítették a klipjeiket, vagy először készítették el mindet. Most egy projekt megnyitása magától semmit sem indít el. A kész klipek maradnak, ahogy vannak, és egy klip akkor készül el, amikor megosztod.
+- **A Beállítások lassú lehetett** egy futó feladat közben, mert az oldal másodpercenként többször újrarajzolta magát. Most nyugton marad.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+SharkyClips стал проще: перетащите видео, проверьте клипы и поделитесь ими. Мы убрали мешавшие лишние функции и исправили проблемы с заголовками, статусом публикации и старыми проектами.
+
+### Улучшения
+- **Аккуратная верхняя панель:** наверху остались только «Создать», «Библиотека» и «Настройки». История загрузок, фотослайд-шоу, обновления и язык приложения — в маленьком меню «…». История загрузок также есть вкладкой в Библиотеке.
+- **Спокойный главный экран:** больше нет кнопки «Найти клипы» (ссылка запускается клавишей Enter или маленькой стрелкой), жёлтой полосы Instagram и значка «загрузки ждут». У выбора типа контента теперь понятное название.
+- **Карточки клипов:** маленький значок статуса, одна понятная кнопка «Поделиться» и полный заголовок при наведении.
+- **Описания вашими словами:** они пишутся от первого лица, например «я выиграл последний раунд», а не «стример выиграл».
+- **Простые слова:** меньше технических терминов на обычных экранах.
+- **Убрано: мини-игра во время ожидания.** Это была игрушка, не связанная с клипами, и она загружалась на каждом экране.
+- **Убрано: тест начала клипа по цифрам просмотров YouTube.** Им мало кто пользовался, и ему нужно было дополнительное разрешение Google. Теперь SharkyClips просит у Google только разрешение управлять вашими загрузками. Лучшее начало по-прежнему выбирается для каждого клипа.
+- **Убрано: очередь публикаций.** Это была вторая очередь рядом с «Поделиться», со своими дневными лимитами. Её записи перенесены в историю загрузок, ничего не потеряно.
+- **Убраны: общий дневной счётчик и страница квоты владельца.** Они показывали технические цифры, которые не помогали делиться.
+- **Меньше тем:** Классическая, Океан и Высокий контраст, каждая со своим цветом акцента. Если вы использовали Shark Sign, теперь вы видите Классическую. Собственные подробные цвета убраны.
+
+### Исправления
+- **Ругательства в заголовках:** теперь они скрываются и в заголовках, описаниях и хештегах, в том числе в клипах, сделанных до этого обновления.
+- **Странные английские слова в турецких заголовках:** слова вроде «KILL» больше не превращаются в «KİL'L» или «KİLLERİ». Теперь вы видите «KILL» и «KILL'LERİ».
+- **Статус публикации:** клип, которым вы уже поделились из другого проекта того же видео, теперь отмечен как опубликованный.
+- **Больше никаких дневных лимитов от SharkyClips:** исчезли все лимиты «постов в день» и сообщения «перенесено на следующий день». Действует только собственный лимит загрузок YouTube.
+- **Старые проекты начинали работать при открытии:** они заново делали клипы или впервые делали их все. Теперь открытие проекта само по себе ничего не запускает. Готовые клипы остаются как есть, а клип делается, когда вы им делитесь.
+- **Настройки могли тормозить** во время задачи, потому что страница перерисовывалась несколько раз в секунду. Теперь она не дёргается.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+أصبح SharkyClips أبسط: أفلت فيديو، وراجع مقاطعك، وشاركها. أزلنا الإضافات التي كانت تعيق الطريق، وأصلحنا مشاكل في العناوين وحالة المشاركة والمشاريع القديمة.
+
+### التحسينات
+- **شريط علوي أنظف:** بقي في الأعلى فقط إنشاء والمكتبة والإعدادات. سجل الرفع وعرض الصور والتحديثات ولغة التطبيق موجودة في القائمة الصغيرة "…". وسجل الرفع موجود أيضًا كتبويب في المكتبة.
+- **شاشة رئيسية أهدأ:** لم يعد هناك زر "ابحث عن مقاطع" (يبدأ الرابط بزر Enter أو بالسهم الصغير)، ولا شريط Instagram الأصفر، ولا شارة "عمليات رفع تنتظر". واختيار نوع المحتوى له الآن اسم واضح.
+- **بطاقات المقاطع:** شارة حالة صغيرة، وزر مشاركة واحد واضح، والعنوان كاملًا عند الإشارة إليه.
+- **أوصاف بصوتك:** تُكتب بصيغة المتكلم، مثل "فزت بالجولة الأخيرة"، وليس "فاز صانع البث".
+- **كلمات بسيطة:** مصطلحات تقنية أقل في الشاشات العادية.
+- **أُزيلت: لعبة الانتظار الصغيرة.** كانت لعبة لا علاقة لها بصنع المقاطع، وكانت تُحمَّل في كل شاشة.
+- **أُزيل: اختبار البدايات بأرقام المشاهدة من YouTube.** قلة استخدموه، وكان يحتاج إلى إذن إضافي من Google. يطلب SharkyClips الآن من Google إذن إدارة ما ترفعه فقط. وما زالت أفضل بداية تُختار لكل مقطع.
+- **أُزيلت: قائمة انتظار النشر.** كانت قائمة ثانية بجانب المشاركة، لها حدودها اليومية الخاصة. نُقلت منشوراتها إلى سجل الرفع، فلم يضِع شيء.
+- **أُزيل: العداد اليومي المشترك وصفحة حصة المالك.** كانا يعرضان أرقامًا تقنية لا تساعدك على المشاركة.
+- **سمات أقل:** الكلاسيكية والمحيط والتباين العالي، ولكل منها لون التمييز الذي تختاره. إذا كنت تستخدم Shark Sign فسترى الآن الكلاسيكية. أُزيلت ألوانك التفصيلية الخاصة.
+
+### الإصلاحات
+- **الشتائم في العناوين:** أصبحت تُخفى أيضًا في العناوين والأوصاف والوسوم، حتى في المقاطع المصنوعة قبل هذا التحديث.
+- **كلمات إنجليزية غريبة في العناوين التركية:** كلمات مثل "KILL" لم تعد تتحول إلى "KİL'L" أو "KİLLERİ". أصبحت ترى "KILL" و"KILL'LERİ".
+- **حالة المشاركة:** المقطع الذي شاركته من مشروع آخر للفيديو نفسه يظهر الآن على أنه تمت مشاركته.
+- **لا حدود يومية من SharkyClips بعد الآن:** اختفت كل حدود "عدد المنشورات في اليوم" ورسائل "نُقل إلى اليوم التالي". يبقى فقط حد الرفع الخاص بـ YouTube.
+- **كانت المشاريع القديمة تبدأ العمل عند فتحها:** كانت تعيد صنع مقاطعها أو تصنعها كلها لأول مرة. الآن لا يبدأ فتح المشروع أي شيء من تلقاء نفسه. تبقى المقاطع الجاهزة كما هي، ويُصنع المقطع عندما تشاركه.
+- **كانت الإعدادات قد تصبح بطيئة** أثناء تشغيل مهمة، لأن الصفحة كانت تعيد رسم نفسها عدة مرات في الثانية. الآن تبقى ثابتة.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+SharkyClips 现在更简单了：拖入视频，检查片段，然后分享。我们移除了碍事的附加功能，并修复了标题、分享状态和旧项目的问题。
+
+### 改进
+- **更清爽的顶部栏：** 顶部只保留"创建"、"库"和"设置"。上传记录、照片幻灯片、更新和应用语言都放在小小的"…"菜单里。上传记录也是"库"里的一个标签页。
+- **更安静的主页：** 不再有"查找片段"按钮（链接按回车或点小箭头即可开始），没有黄色的 Instagram 横条，也没有"等待上传"徽章。内容类型的选择现在有清楚的名称。
+- **片段卡片：** 小小的状态徽章，一个清楚的分享按钮，鼠标指向时显示完整标题。
+- **描述像你自己说的话：** 用第一人称写，比如"我拿下了最后一局"，而不是"主播拿下了"。
+- **简单的用词：** 普通界面上的技术术语更少了。
+- **已移除：等待时的小游戏。** 它只是个玩具，和做片段无关，而且每个页面都会加载它。
+- **已移除：用 YouTube 观看数据做的开头测试。** 用的人很少，而且它需要额外的 Google 权限。现在 SharkyClips 只向 Google 申请管理你上传内容的权限。每个片段仍会选出最好的开头。
+- **已移除：发布队列。** 它是"分享"旁边的第二个队列，有自己的每日限制。其中的帖子已移到你的上传记录中，什么都没有丢。
+- **已移除：共享的每日计数器和所有者配额页面。** 它们显示的技术数字对分享没有帮助。
+- **主题更少：** 经典、海洋和高对比度，每个都可以用你自己的强调色。如果你用的是 Shark Sign，现在会看到经典主题。你自己设置的详细颜色已移除。
+
+### 修复
+- **标题中的脏话：** 现在标题、描述和话题标签中的脏话也会被遮住，包括这次更新之前做好的片段。
+- **土耳其语标题中奇怪的英语单词：** 像"KILL"这样的词不会再变成"KİL'L"或"KİLLERİ"。现在你看到的是"KILL"和"KILL'LERİ"。
+- **分享状态：** 你已经从同一视频的另一个项目中分享过的片段，现在会显示为已分享。
+- **SharkyClips 不再设每日限制：** 所有"每天发多少帖"的限制和"已移到第二天"的消息都没有了。只有 YouTube 自己的上传限制仍然有效。
+- **旧项目一打开就开始工作：** 会重新制作片段，或者第一次把所有片段都做出来。现在打开项目不会自动开始任何工作。已完成的片段保持原样，片段会在你分享时制作。
+- **任务运行时"设置"可能变慢，** 因为页面每秒要重画好几次。现在它会保持稳定。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+SharkyClips がシンプルになりました。動画をドロップして、クリップを確認し、シェアするだけです。邪魔になっていた追加機能を取り除き、タイトル、シェア状況、古いプロジェクトの問題を直しました。
+
+### 改善
+- **すっきりした上部バー：** 上に残るのは「作成」「ライブラリ」「設定」だけです。アップロード履歴、写真スライドショー、アップデート、アプリの言語は小さな「…」メニューにあります。アップロード履歴はライブラリのタブにもあります。
+- **落ち着いたホーム画面：** 「クリップを探す」ボタンはなくなりました（リンクは Enter か小さな矢印で始まります）。黄色の Instagram バーと「アップロード待ち」バッジもありません。コンテンツの種類の選択には分かりやすい名前が付きました。
+- **クリップカード：** 小さな状態バッジ、分かりやすいシェアボタンが 1 つ、カーソルを合わせるとタイトル全体が見えます。
+- **あなたらしい説明文：** 「配信者が最終ラウンドを取った」ではなく「最終ラウンドを取った」のように一人称で書かれます。
+- **やさしい言葉：** 通常の画面で専門用語が減りました。
+- **削除：待ち時間のミニゲーム。** クリップ作りとは関係のないおもちゃで、すべての画面で読み込まれていました。
+- **削除：YouTube の視聴データを使った冒頭テスト。** 使う人が少なく、Google の追加の許可が必要でした。SharkyClips が Google に求める許可は、アップロードの管理だけになりました。いちばん良い冒頭は今までどおりクリップごとに選ばれます。
+- **削除：公開キュー。** 「シェア」の横にあった 2 つ目のキューで、独自の 1 日の上限がありました。その投稿はアップロード履歴に移したので、何も失われていません。
+- **削除：共有の 1 日カウンターとオーナー用の割り当てページ。** シェアの役に立たない技術的な数字を表示していました。
+- **テーマを減らしました：** クラシック、オーシャン、ハイコントラストの 3 つで、どれも好きなアクセントカラーを使えます。Shark Sign を使っていた場合はクラシックになります。細かい独自の色設定はなくなりました。
+
+### 修正
+- **タイトルの汚い言葉：** タイトル、説明、ハッシュタグでも隠されるようになりました。このアップデート前に作ったクリップも同じです。
+- **トルコ語タイトルの変な英単語：** 「KILL」のような単語が「KİL'L」や「KİLLERİ」にならなくなりました。「KILL」「KILL'LERİ」と表示されます。
+- **シェア状況：** 同じ動画の別のプロジェクトからすでにシェアしたクリップが、シェア済みと表示されるようになりました。
+- **SharkyClips 独自の 1 日の上限はなくなりました：** 「1 日の投稿数」の上限と「翌日に移動しました」というメッセージはすべてなくなりました。YouTube 自身のアップロード上限だけが残ります。
+- **古いプロジェクトを開くと処理が始まっていました：** クリップを作り直したり、初めて全部作ったりしていました。今はプロジェクトを開いても何も自動で始まりません。完成したクリップはそのまま残り、クリップはシェアするときに作られます。
+- **タスクの実行中に設定画面が重くなることがありました。** ページが 1 秒に何度も描き直されていたためです。今は落ち着いて表示されます。
+
+</details>
+
 ## [1.2.80] - 2026-12-03
 Dropping a video in Easy mode works again: your project now opens right away and shows its progress. Before, the video could disappear without any message.
 

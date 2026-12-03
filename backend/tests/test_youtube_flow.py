@@ -189,7 +189,7 @@ def test_upload_refuses_without_quota(http, tmp_path):
     assert fake.calls == []
 
 
-def test_stats_and_retention_parse_google_answers(http):
+def test_stats_parse_google_answers(http):
     _connect(http)
     http(Res(200, {"items": [{"id": "V1", "statistics": {"viewCount": "120", "likeCount": "7"},
                               "status": {"privacyStatus": "public", "uploadStatus": "processed"},
@@ -197,12 +197,5 @@ def test_stats_and_retention_parse_google_answers(http):
     st = youtube.video_stats(["V1"])
     assert st["V1"] == {"views": 120, "likes": 7, "privacy": "public", "published_at": "2026-10-01T10:00:00Z",
                         "upload_status": "processed"}
-    fake = http(Res(200, {"columnHeaders": [{"name": "video"}, {"name": "views"}, {"name": "averageViewDuration"},
-                                            {"name": "averageViewPercentage"}],
-                          "rows": [["V1", 120, 21.5, 73.2]]}))
-    r = youtube.retention(["V1"], "2026-10-01", "2026-10-03")
-    assert r["V1"]["avg_view_percentage"] == 73.2
-    assert fake.calls[0][2]["params"]["ids"] == "channel==MINE"
-    http(Res(403, {"error": {"message": "no"}}))
-    with pytest.raises(SharkyClipsError, match="no"):
-        youtube.retention(["V1"], "2026-10-01")
+    assert not hasattr(youtube, "retention")  # 1.2.81: no YouTube Analytics (hook test removed)
+    assert not any("analytics" in s for s in youtube.SCOPES)

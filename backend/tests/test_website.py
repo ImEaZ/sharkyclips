@@ -64,7 +64,7 @@ def test_privacy_and_terms_keep_the_reviewed_text_and_urls(site):
     tr = (out / "tr" / "privacy.html").read_text(encoding="utf-8")
     assert '<div lang="en">' in tr and GOOGLE_REVIEWED[1] in tr  # the binding English text, below a summary
     home = (out / "index.html").read_text(encoding="utf-8")
-    assert "How SharkyClips uses YouTube" in home and "yt-analytics.readonly" in home
+    assert "How SharkyClips uses YouTube" in home and "yt-analytics.readonly" not in home  # scope dropped in 1.2.81
 
 
 def test_no_external_fonts_scripts_or_trackers(site):
@@ -156,7 +156,7 @@ def test_youtube_section_stays_on_the_home_page_collapsed(site):
     mod, out = site
     home = (out / "index.html").read_text(encoding="utf-8")
     sec = home[home.index('<section id="youtube"'):home.index("</section>", home.index('<section id="youtube"'))]
-    assert "How SharkyClips uses YouTube" in sec and "yt-analytics.readonly" in sec
+    assert "How SharkyClips uses YouTube" in sec and "<code>youtube</code>" in sec and "yt-analytics.readonly" not in sec
     assert '<details class="more" id="youtube-details">' in sec and "<details class=\"more\" id=\"youtube-details\" open" not in sec
     assert "Your look" not in home and "Themes and colours" in home
     assert "Edge, Chrome, Opera and Brave" in home

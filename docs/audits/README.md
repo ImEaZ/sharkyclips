@@ -21,7 +21,8 @@ it (effective 10 Nov 2026).
    dosyası yöntemi: dosyayı `docs/site/` içine koy, `bash docs/publish-site.sh "verify"` çalıştır).
 2. [ ] Cloud Console → Google Auth Platform → Branding: ad **SharkyClips**, destek e-postası,
    ana sayfa / gizlilik / şartlar linkleri, yetkili alan `utkualsir.github.io`, logo **boş**.
-3. [ ] Data access: yalnızca `youtube` ve `yt-analytics.readonly` kapsamları.
+3. [ ] Data access: yalnızca `youtube` kapsamı (1.2.81'den beri; `yt-analytics.readonly` kanca testiyle kaldırıldı,
+   aşağıdaki eski metinlerde geçen hook test / analytics kısımlarını atla).
 4. [ ] Demo videoyu çek ([demo-videos.md](demo-videos.md), bölüm A), YouTube'a **liste dışı** yükle.
 5. [ ] Verification Center → formu [google-oauth-verification.md](google-oauth-verification.md)
    metinleriyle doldur, video linkini ekle, gönder.

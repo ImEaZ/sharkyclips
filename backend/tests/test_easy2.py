@@ -222,7 +222,7 @@ def test_easy2_project_is_shaped_then_rendered_and_nudged():
     WE.install(A.jobs)  # what the server's startup does: the shape job's end queues the renders
     config.update(easy_banner=None, easy_speedup=None)
     project = _project("easy2-flow", 2)
-    E.save(project, easy=True, v2=True)
+    E.save(project, easy=True, v2=True, created_at="2026-12-01T00:00:00+00:00")  # made by an Easy import
     with _client() as c:
         v = c.post(f"/api/easy/projects/{project.id}/prepare").json()
         assert v["smart"] is True

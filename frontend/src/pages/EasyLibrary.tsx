@@ -1,3 +1,4 @@
+import { LibrarySwitch } from "../components/LibrarySwitch";
 import { useCallback, useEffect, useState } from "react";
 import { easyApi, urls, type EasyLibRow } from "../api";
 import { Icon } from "../components/Icons";
@@ -39,6 +40,7 @@ export default function EasyLibrary() {
       <div className="ez-hero">
         <h1 className="display">{t("easy.library_title")}</h1>
       </div>
+      <LibrarySwitch />
       <WeeklyDigestCard />
       <div className="ez-tabs" role="tablist" aria-label={t("easy.library_title")}>
         {TABS.map((k) => (

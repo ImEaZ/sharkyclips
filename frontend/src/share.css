@@ -288,11 +288,11 @@
   align-self: flex-start;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
+  gap: 5px;
+  padding: 2px 8px;
   border-radius: var(--r-xs);
-  font-size: var(--fs-sm);
-  font-weight: 700;
+  font-size: var(--fs-xs);
+  font-weight: 600;
   border: 1px solid var(--border);
   background: var(--surface-2);
   color: var(--text);
@@ -380,6 +380,16 @@
 .sh-actions .btn {
   flex: 1 1 auto;
   height: 40px;
+}
+/* polish-1: one clear Share button; "Upload manually" is a small link under it */
+.sh-actions .sh-manual {
+  flex-basis: 100%;
+  justify-content: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  font-size: var(--fs-sm);
 }
 
 /* ------------------------------------------------ the selection bar */
@@ -1272,4 +1282,3 @@
 .ytc-cap { display: block; margin-top: 6px; }
 .ytc-cap-title { display: block; font-weight: 600; }
 .ytc-cap-steps { margin: 4px 0 8px; padding-inline-start: 20px; }
-.pq-cancel-all { margin-inline-start: auto; }

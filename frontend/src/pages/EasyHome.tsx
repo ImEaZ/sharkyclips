@@ -7,7 +7,6 @@ import { EasyProgress, ModeChip } from "../components/Easy";
 import { Icon } from "../components/Icons";
 import { ChannelSource, ConnectChannelCard } from "../components/Channels";
 import { DeleteDialog, useUndoToast } from "../components/Trash";
-import { SlideshowButton } from "../components/SlideshowButton";
 import { ProgressBar } from "../components/ui";
 import { ImportFix } from "../components/ImportFix";
 import { AlreadyShared, useSharedBefore } from "../components/SharedBefore";
@@ -280,6 +279,13 @@ export default function EasyHome() {
                       }
                     }}
                   />
+                  {/* polish-1: no big "Find clips" button any more; a link starts with Enter or this */}
+                  {link.trim().length > 3 && (
+                    <button type="submit" className="btn btn-primary btn-sm icon-btn ez-link-go" disabled={!can}
+                      aria-label={t("easy.find_clips")} title={t("easy.find_clips")}>
+                      {busy ? <span className="spinner" style={{ borderTopColor: "currentColor" }} /> : <Icon name="chevron-right" className="flip-rtl" />}
+                    </button>
+                  )}
                 </label>
                 <button type="button" className="link-btn ez-choose" onClick={() => input.current?.click()}>
                   {t("easy.choose_file")}
@@ -304,12 +310,8 @@ export default function EasyHome() {
               </button>
             </div>
           )}
-          <div className="ez-create-row">
-            <ModeChip value={mode} onChange={setMode} allowAuto />
-            <button type="submit" className="btn btn-primary btn-xl" disabled={!can} data-tour="find">
-              {busy ? <span className="spinner" style={{ borderTopColor: "currentColor" }} /> : <Icon name="sparkles" />}
-              {t("easy.find_clips")}
-            </button>
+          <div className="ez-create-row" data-tour="find">
+            <ModeChip value={mode} onChange={setMode} allowAuto showLabel />
           </div>
           {error && (
             <div className="notice notice-danger" role="alert">
@@ -323,8 +325,6 @@ export default function EasyHome() {
           )}
         </form>
       )}
-
-      {!working && <SlideshowButton />}
 
       <ConnectChannelCard />
 

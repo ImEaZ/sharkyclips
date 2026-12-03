@@ -29,10 +29,12 @@ import {
   type RGB,
 } from "./themeMath";
 
-export type PresetId = "classic" | "ocean" | "sign" | "contrast";
+export type PresetId = "classic" | "ocean" | "contrast";
 export type ModeSetting = "dark" | "light" | "system";
 export type Mode = "dark" | "light";
-export const PRESETS: PresetId[] = ["classic", "ocean", "sign", "contrast"];
+export const PRESETS: PresetId[] = ["classic", "ocean", "contrast"];
+/** polish-1 (1.2.81): a saved "Shark Sign" look becomes Classic; own colours are gone (accent stays). */
+const OLD_PRESETS: Record<string, PresetId> = { sign: "classic" };
 export const COLOR_KEYS = [
   "bg",
   "surface",
@@ -151,15 +153,11 @@ interface Stored {
 /** A theme setting or a theme file, checked (only known keys, colours only as #rrggbb). */
 export function clean(v: unknown): Personal | null {
   if (!v || typeof v !== "object") return null;
-  const o = v as Record<string, unknown>;
+  const o = { ...(v as Record<string, unknown>) };
+  if (typeof o.preset === "string" && OLD_PRESETS[o.preset]) o.preset = OLD_PRESETS[o.preset];
   if (!PRESETS.includes(o.preset as PresetId)) return null;
   if (!["dark", "light", "system"].includes(o.mode as string)) return null;
-  const raw = (o.colors && typeof o.colors === "object" ? o.colors : {}) as Record<string, unknown>;
   const colors = { dark: {}, light: {} } as Personal["colors"];
-  for (const m of ["dark", "light"] as Mode[]) {
-    const row = (raw[m] && typeof raw[m] === "object" ? raw[m] : {}) as Record<string, unknown>;
-    for (const k of COLOR_KEYS) if (isHex6(row[k])) colors[m][k] = (row[k] as string).toLowerCase();
-  }
   return {
     v: 1,
     preset: o.preset as PresetId,

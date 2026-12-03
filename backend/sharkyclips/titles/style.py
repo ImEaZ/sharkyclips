@@ -572,23 +572,71 @@ def is_swear(word: str, lang: str) -> bool:
         return False
     if lang == "tr" and lexicon.lower(w, lang).startswith(("şikay", "şikây")):
         return False
+    w = lexicon.lower(w, lang)  # polish-1: "SIKTIM" is "sıktım" (I shot), not "siktim"
     hit = swearlex.classify(w, lang)
-    return bool((hit and hit[0] == "sure") or has_profanity(w) or lexicon.lower(w, lang) in ("bok", "boktan"))
+    return bool((hit and hit[0] == "sure") or has_profanity(w) or w in ("bok", "boktan"))
+
+
+# polish-1: words never shown in a public title / description / hashtag (slurs the bleep list
+# doesn't treat as swears); masked like a swear
+TITLE_BLOCK = {"tr": ("zenci",), "en": ("nigg", "fagg", "retard")}
+
+
+def _blocked(word: str, lang: str) -> bool:
+    low = lexicon.lower(word, lang).replace("ı", "i")
+    return any(low.startswith(b) for b in TITLE_BLOCK.get(lang, ()) + TITLE_BLOCK["en"])
+
+
+def _detected(tokens: list[str], lang: str) -> set[int]:
+    """Indexes of the tokens the bleep detector would bleep in a clip (list words, spellings that
+    sound the same, two-word swears like "amına koydum"): text is public, so "maybe" counts too."""
+    try:
+        from ..edit import swears
+
+        words = [{"start": float(i), "end": i + 0.8, "word": t} for i, t in enumerate(tokens)]
+        hits = swears.detect(words, lang, learned={})
+    except Exception:  # noqa: BLE001 - the word list / lexicon not readable: the plain check still runs
+        return set()
+    return {h["i"] for h in hits if h.get("i") is not None
+            and (h["status"] == "sure" or (h["status"] == "maybe" and float(h.get("score") or 0) >= 0.45))}
 
 
 def censor(text: str, lang: str) -> tuple[str, int]:
+    """Swears (the bleep list) and slurs masked: 'SİKTİR' -> 'S*KTİR', "AMMINA KOYDUM" -> "AMM*NA K*YDUM"."""
     n = 0
+    rx = re.compile(r"[^\W\d_]+(?:['’][^\W\d_]+)?")
+    toks = list(rx.finditer(text or ""))
+    flagged = _detected([m.group(0) for m in toks], lang) if toks else set()
 
-    def sub(m: re.Match) -> str:
+    def masked(i: int, w: str) -> str:
         nonlocal n
-        w = m.group(0)
         base = re.split(r"['’]", w)[0]
-        if is_swear(base, lang):
+        if i in flagged or is_swear(base, lang) or _blocked(base, lang):
+            if "*" in base:
+                return w
             n += 1
             return censor_word(base) + w[len(base):]
         return w
 
-    return re.sub(r"[^\W\d_]+(?:['’][^\W\d_]+)?", sub, text), n
+    out, last = [], 0
+    for i, m in enumerate(toks):
+        out.append(text[last:m.start()])
+        out.append(masked(i, m.group(0)))
+        last = m.end()
+    out.append((text or "")[last:])
+    return "".join(out), n
+
+
+def clean_public_text(text: str, lang: str | None) -> str:
+    """polish-1: a title / description / hashtag line as it may go public: swears masked, words
+    split by a wrong apostrophe joined again. Idempotent (masked words stay masked)."""
+    if not text:
+        return text
+    lang = lang or "en"
+    if lang == "tr":
+        text = fix_caps_terms(fix_bad_apostrophes(text, lang))
+    out, _n = censor(text, lang)
+    return out
 
 
 def _norm_quotes(text: str) -> str:
@@ -612,9 +660,70 @@ APOS_TERMS = ("kill", "revive", "clutch", "headshot", "outplay", "pentakill", "a
 APOS_RE = re.compile(r"(?<![\w'])(" + "|".join(APOS_TERMS) + r")(l[ae]|[ıiuü]|[ae]|[dt][ae]|[dt][ae]n|l[ae]r[ıi]?|[ıi]n)(?![\w'])", re.I)
 
 
+def _tr_word(word: str) -> bool:
+    """A common Turkish word that only looks like term + ending ("acele" is not "ace'le")."""
+    return lexicon.zipf(lexicon.lower(word, "tr"), "tr") >= 3.0
+
+
 def fix_apostrophes(text: str) -> str:
-    """English gaming words take Turkish suffixes after an apostrophe: "killle" -> "kill'le"."""
-    return APOS_RE.sub(lambda m: f"{m.group(1)}'{m.group(2)}", text)
+    """English gaming words take Turkish suffixes after an apostrophe: "killle" -> "kill'le".
+    Never inside a word in CAPITALS (polish-1: the Turkish rules don't touch ALL-CAPS words; see
+    fix_caps_terms) and never inside a real Turkish word ("acele")."""
+    return APOS_RE.sub(lambda m: m.group(0) if m.group(0).isupper() or _tr_word(m.group(0))
+                       else f"{m.group(1)}'{m.group(2)}", text)
+
+
+CAPS_TERMS_RE = re.compile(
+    r"(?<![\w'’])(" + "|".join(sorted((t.upper().replace("I", "[Iİ]") for t in APOS_TERMS), key=len, reverse=True))
+    + r")(L[AE]|[IİUÜ]|[AE]|[DT][AE]N?|L[AE]R[Iİ]?|[Iİ]N|(?<=LL)ER[Iİ]|(?<=LL)ERD[AE]N?)?(?![\w'’])")
+
+
+def fix_caps_terms(text: str) -> str:
+    """polish-1: an English gaming word in CAPITALS keeps its plain I and gets its Turkish ending after
+    an apostrophe: "KİLLERİ" -> "KILL'LERİ", "KİLL" -> "KILL", "KILLER" stays (Turkish upper-casing made the dotted
+    İ). A real Turkish word stays as it is ("ACELE")."""
+    def sub(m: re.Match) -> str:
+        stem, suf = m.group(1), m.group(2) or ""
+        if suf and _tr_word(m.group(0)):
+            return m.group(0)
+        if suf.startswith("ER"):  # "KİLLERİ": the plural "-LERİ" merged into the double L
+            suf = "L" + suf
+        return stem.replace("İ", "I") + (f"'{suf}" if suf else "")
+
+    return CAPS_TERMS_RE.sub(sub, text)
+
+
+# Real Turkish endings after an apostrophe (case, possessive, plural, copula; with buffer letters)
+TR_APOS_SUFFIX = re.compile(
+    r"^(?:y?[ıiuü]|y?[ae]|[dt][ae]n?|[dt][ae]ki|n?[ıiuü]n|y?l[ae]|l[ae]r(?:[ıi]n?|[ae]|[dt][ae]n?)?|s?[ıiuü]n?|"
+    r"[ıiuü]m(?:[ıiuü]z)?|[ıiuü]n[ıiuü]z|[ıiuü]n[ae]|n[ae]|n[dt][ae]n?|[dt][ıiuü]r|y?[dt][ıiuü]|c[ıiuü]|y[ıiuü]m|"
+    r"[ıiuü]yd[ıiuü]|[ıiuü]yla|[ıiuü]yle|ç[ıiuü])$")
+
+
+def fix_bad_apostrophes(text: str, lang: str, names: set[str] | None = None) -> str:
+    """polish-1: undo an apostrophe that splits a word ("VİK'TOR" -> "VİKTOR", "KİL'L" -> "KILL").
+    An apostrophe stays only when a real Turkish ending follows it and the joined word isn't a
+    known word by itself (a name, an English gaming word, a dictionary word)."""
+    if "'" not in text and "’" not in text:
+        return text
+    known = ascii_words() | {n.lower() for n in (names or set())}
+
+    def sub(m: re.Match) -> str:
+        stem, suf = m.group(1), m.group(3)
+        low_stem, low_suf = lexicon.lower(stem, "tr"), lexicon.lower(suf, "tr")
+        joined = low_stem + low_suf
+        ascii_joined = joined.replace("ı", "i")
+        common_stem = lexicon.zipf(low_stem, "tr") >= 4.2 and low_stem.replace("ı", "i") not in known
+        bad = (not TR_APOS_SUFFIX.match(low_suf) or ascii_joined in known or common_stem
+               or (len(joined) >= 4 and lexicon.zipf(joined, "tr") >= 3.5 and lexicon.zipf(low_stem, "tr") < 2.0))
+        if not bad:
+            return m.group(0)
+        word = stem + suf
+        if ascii_joined in ascii_words():  # an English word: "KİLL" -> "KILL" (plain I)
+            return ascii_joined.upper() if word.isupper() else ascii_joined
+        return word
+
+    return re.sub(r"([^\W\d_]+)(['’])([^\W\d_]+)", sub, text)
 
 
 def fix_title(text: str, lang: str, moment: str | None = None, sounds: dict[str, str] | None = None,
@@ -626,6 +735,8 @@ def fix_title(text: str, lang: str, moment: str | None = None, sounds: dict[str,
     r = {"case": "upper", "emoji_lo": 2, "emoji_hi": 2, "punct": True, **(rules or {})}
     body, paren, em = split_title(text)
     if lang == "tr":
+        body = fix_bad_apostrophes(body, lang, names)
+        paren = fix_bad_apostrophes(paren, lang, names)
         body = fix_apostrophes(body)
         body, _f = proofread_tr(body, sounds)
         paren, _f = proofread_tr(paren, sounds)
@@ -647,6 +758,7 @@ def fix_title(text: str, lang: str, moment: str | None = None, sounds: dict[str,
     if lang == "tr":
         body, _f = fix_tr_suffixes(body, sounds)
         paren, _f = fix_tr_suffixes(paren, sounds)
+        body, paren = fix_caps_terms(body), fix_caps_terms(paren)
     body = body.rstrip(" ,;:")
     if r["punct"]:
         body = re.sub(r'\?"$', '?!"', body)
@@ -842,6 +954,31 @@ def copied_sentences(text: str, p: dict) -> list[str]:
     return out
 
 
+# polish-1 (1.2.81): descriptions are written by the creator ("Viktor geçtim, penta attım, arkadaşım
+# K/D/A'ma laf soktu"), never about "the streamer". Other players may still be "he" / "o".
+THIRD_PERSON = {
+    "tr": re.compile(r"\b(?:yayıncı|yayinci|streamer|kendisi|içerik üreticisi)\w*", re.I),
+    "en": re.compile(r"\b(?:the streamer|the creator|the youtuber|streamer's|creator's)\b", re.I),
+}
+# Turkish first person: geçtim / attık / yapıyorum / yapacağım / ben, biz
+TR_FIRST = re.compile(r"\w+(?:[dt][ıiuü][mk]|[ıiuü]?yor(?:um|uz)|[ae]c[ae]ğ[ıi][mz]|m[ıiuü]ş[ıiuü][mz])\b"
+                      r"|\b(?:ben|biz|bana|beni|bize|bizi|benim|bizim)\b", re.I)
+PERSON_HINT = ("write in the first person, what I did (like \"Viktor geçtim, penta attım, arkadaşım K/D/A'ma laf "
+               "soktu\"), never about \"the streamer\" or in the third person")
+
+
+def person_problem(text: str, lang: str, require_first: bool = True) -> str | None:
+    """The description talks about the creator in the third person (or, in Turkish, never says
+    what *I* did; not asked for the creator's own template, whose fixed lines may have no verb of mine)."""
+    body = strip_emojis(text or "")
+    pat = THIRD_PERSON.get(lang)
+    if pat and pat.search(body):
+        return PERSON_HINT
+    if require_first and lang == "tr" and len(body.split()) >= 6 and not TR_FIRST.search(body):
+        return PERSON_HINT
+    return None
+
+
 def _common_desc_problems(text: str, lang: str, forbidden=None) -> list[str]:
     from ..analyze import has_profanity, has_timestamp
 
@@ -854,6 +991,8 @@ def _common_desc_problems(text: str, lang: str, forbidden=None) -> list[str]:
         errs.append('never mention the clip times like "+7s"')
     if HASHTAG_RE.search(text) or "http" in text:
         errs.append("no hashtags or links (they are added later)")
+    if (pp := person_problem(text, lang, require_first=False)) is not None:
+        errs.append(pp)
     return errs
 
 
@@ -1048,7 +1187,8 @@ def description_task(p: dict, *, fmt: str, gid: str | None, game_name: str, what
     ex = [e for e in examples_for(p, gid, fmt, n=8) if e["format"] == fmt and _desc_body_of(e)]
     ex = sorted(ex, key=lambda e: 0 if e["game"] == (gid or "") else 1)[:2]
     parts = [f"TASK: write the YouTube {'Shorts' if fmt == 'short' else 'long video'} description in {lang_label}, "
-             "in the creator's own voice (first person: I / we).",
+             "in the creator's own voice (first person: I / we): what I did, like \"Viktor geçtim, penta attım, "
+             "arkadaşım K/D/A'ma laf soktu\". Never about \"the streamer\" / \"the player\" in the third person.",
              f"What happens: {what_happens}", f"Game: {game_name or 'unknown (never name a game)'}"]
     if facts:
         parts.append(f"Facts (reliable): {facts}")

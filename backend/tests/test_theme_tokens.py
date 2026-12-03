@@ -26,7 +26,6 @@ ALLOWED = {
     "components/Flags.tsx": "national flags of the language switcher",
     "components/PlatformIcons.tsx": "YouTube / TikTok / Instagram / Google logos (their brand rules)",
     "exportLook.ts": "the colours burnt into the video, which the 9:16 preview must match",
-    "minigame/art.ts": "the mini game's fish, sharks and power-ups (sprites, not UI)",
     "themeMath.ts": "colour maths: builds rgba() strings from colours read from the theme",
 }
 
@@ -141,7 +140,7 @@ def ratio(a, b) -> float:
     return (la + 0.05) / (lb + 0.05)
 
 
-PRESETS = ["classic", "ocean", "sign", "contrast"]
+PRESETS = ["classic", "ocean", "contrast"]
 TEXT_PAIRS = [  # (foreground, background): 4.5:1
     ("text", "bg"), ("text", "surface"), ("text", "surface-2"), ("strong", "surface"),
     ("muted", "bg"), ("muted", "surface"), ("muted", "surface-2"),
@@ -166,7 +165,7 @@ def colour(t: dict[str, str], name: str, under=None):
 @pytest.mark.parametrize("preset", PRESETS)
 def test_every_preset_is_readable(preset, mode):
     t = resolve(preset, mode)
-    for k in ("bg", "surface", "text", "muted", "gold", "primary-bg", "link", "bleep", "mark", "l-bg", "mg-water-a"):
+    for k in ("bg", "surface", "text", "muted", "gold", "primary-bg", "link", "bleep", "mark", "l-bg"):
         assert k in t, (preset, mode, k)
     bad = []
     for pairs, need in ((TEXT_PAIRS, 4.5), (UI_PAIRS, 3.0)):
@@ -189,7 +188,7 @@ def test_light_block_repeats_the_dark_colours(preset):
         if s == dark_sel:
             dark.update(d)
     light = next(d for s, d in blocks if s.split(",")[0].strip() == light_sel)
-    missing = [k for k in dark if k not in light and k not in same_in_both and not k.startswith("--mg-")]
+    missing = [k for k in dark if k not in light and k not in same_in_both]
     if preset == "classic":  # the first :root block holds the fixed tokens
         fixed = next(d for s, d in blocks if s == ":root")
         missing = [k for k in missing if k not in fixed and k != "--page-glow"]

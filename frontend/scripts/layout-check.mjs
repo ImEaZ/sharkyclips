@@ -50,7 +50,7 @@ const THEMES = ["light", "dark"];
 // 1.2.69 Personalization: every preset in light and dark. Classic (the default) gets every size and
 // language; the other presets change colours and corners, not sizes, so they get a smaller set
 // (Turkish + Arabic, 3 sizes) unless LAYOUT_PRESETS_FULL=1. LAYOUT_PRESETS=classic: only one.
-const PRESETS = process.env.LAYOUT_PRESETS ? process.env.LAYOUT_PRESETS.split(",") : ["classic", "ocean", "sign", "contrast"];
+const PRESETS = process.env.LAYOUT_PRESETS ? process.env.LAYOUT_PRESETS.split(",") : ["classic", "ocean", "contrast"];
 const SMALL_SIZES = [[1024, 700], [1366, 768], [390, 844]];
 const personal = (preset, t) =>
   JSON.stringify({ p: { v: 1, preset, mode: t, accent: null, titlebar: false, autofix: true, colors: { dark: {}, light: {} }, at: 0 } });
@@ -84,8 +84,6 @@ const SCREENS = [
   { name: "studio-games", mode: "pro", hash: "#/studio/games", ready: ".games-json" },
   { name: "settings", mode: "pro", hash: "#/settings", ready: "main" },
   { name: "stats", mode: "pro", hash: "#/stats", ready: "main" },
-  { name: "pubqueue", mode: "pro", hash: "#/publish-queue", ready: ".pq-actions" },
-  { name: "easy-pubqueue", mode: "easy", hash: "#/publish-queue", ready: ".pq-actions" },
   { name: "trash", mode: "pro", hash: "#/trash", ready: ".trash-usage" },
   { name: "easy-trash", mode: "easy", hash: "#/trash", ready: ".trash-usage" },
   { name: "updates", mode: "pro", hash: "#/updates", ready: ".updates-item" },

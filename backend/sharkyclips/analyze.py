@@ -468,7 +468,8 @@ DESCRIPTION_QUESTIONS = {
 def _description_prompt(meta: dict, mode: str, c: dict, transcript: dict, out_lang: str, j: dict,
                         title: str, terms: list[str], game: dict | None = None, facts: dict | None = None) -> str:
     names = ", ".join(terms[:20]) or "none"
-    tone = {"tr": " Use casual spoken Turkish (\"indirdim\", \"bakın ne oldu\", \"chat çıldırdı\"), never news style like \"-mektedir\" or \"-mıştır\"."}
+    tone = {"tr": " Use casual spoken Turkish in the first person, what I did (\"Viktor geçtim, penta attım, arkadaşım "
+                  "K/D/A'ma laf soktu\", \"indirdim\", \"bakın ne oldu\"), never news style like \"-mektedir\" or \"-mıştır\"."}
     gaming = mode == "gaming"
     if gaming:
         where = (f"Write it like a streamer who plays {game['name']}: use the game's own words where they fit "
@@ -508,6 +509,8 @@ def _description_soft_checker(out_lang: str, channel: list[str], question: bool 
             errs.append("don't name the channel/creator: write in the first person (I / we)")
         if out_lang == "tr" and TR_FORMAL.search(text):
             errs.append("write casual spoken Turkish, not news style (-mektedir / -mıştır)")
+        if (pp := style_mod.person_problem(text, out_lang)) is not None:  # polish-1: never the third person
+            errs.append(pp)
         if question and not text.rstrip().endswith(titles_mod.QUESTION_END):
             errs.append("end with a short question to the viewers (the last sentence ends with '?')")
         return errs

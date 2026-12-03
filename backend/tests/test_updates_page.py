@@ -117,7 +117,8 @@ def test_api_and_new_badge(home):
 def test_ui_has_the_page_the_menu_item_and_the_about_link():
     src = ROOT / "frontend" / "src"
     app = (src / "App.tsx").read_text(encoding="utf-8")
-    assert app.count("<UpdatesNavLink") == 2  # Easy + Pro top bars
+    assert app.count("<MoreMenu") == 2  # Easy + Pro top bars: Updates lives in the "..." menu since 1.2.81
+    assert "href.updates" in (src / "components" / "MoreMenu.tsx").read_text(encoding="utf-8")
     assert 'route.name === "updates" && <Updates />' in app
     assert 'updates: "#/updates"' in (src / "router.ts").read_text(encoding="utf-8")
     assert "href.updates" in (src / "components" / "Licenses.tsx").read_text(encoding="utf-8")  # Settings > About
@@ -130,6 +131,6 @@ def test_updates_link_name_matches_its_visible_text():
     "Updates New" (axe label-content-name-mismatch on every screen, first visit after an update)."""
     from pathlib import Path
 
-    src = (Path(__file__).resolve().parents[2] / "frontend" / "src" / "App.tsx").read_text(encoding="utf-8")
-    link = src.split("function UpdatesNavLink", 1)[1].split("\n}\n", 1)[0]
+    menu = Path(__file__).resolve().parents[2] / "frontend" / "src" / "components" / "MoreMenu.tsx"
+    link = menu.read_text(encoding="utf-8").split("<a href={it.href}", 1)[1].split("</a>", 1)[0]  # 1.2.81: "..." menu
     assert "aria-label" not in link and 'aria-hidden="true"' not in link and "nav-new" in link

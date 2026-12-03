@@ -31,13 +31,9 @@ The user picks a clip, sets the details and uploads it as private. This uses the
 Scheduled clips can be moved or cancelled. The app only changes or deletes videos it uploaded itself.
 
 9
-00:02:20,000 --> 00:02:35,000
-For the optional hook test, 48 hours after publishing, the app reads the average view percentage of that one video. This uses yt-analytics.readonly.
-
-10
-00:02:35,000 --> 00:02:55,000
+00:02:20,000 --> 00:02:55,000
 To stop access, the user clicks Disconnect. The app revokes the token and deletes the YouTube data it stored. Access can also be removed on the Google account permissions page.
 
-11
+10
 00:02:55,000 --> 00:03:00,000
 All data stays on the user's computer. Privacy policy: utkualsir.github.io/sharkyclips-site/privacy.html

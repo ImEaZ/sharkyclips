@@ -545,7 +545,7 @@ function Tile({
       </div>
 
       <div className="sh-body">
-        <h2 className="sh-title" id={titleId} dir="auto">
+        <h2 className="sh-title" id={titleId} dir="auto" title={c.title}>
           {c.title}
         </h2>
         <div className={`sh-badge badge-${kind}`}>
@@ -653,7 +653,7 @@ function Tile({
           {kind !== "working" && kind !== "failed" && hasVideo && (
             <button
               type="button"
-              className={`btn${kind === "not_shared" ? " btn-primary" : ""}`}
+              className="btn btn-primary"
               onClick={onShare}
               aria-describedby={titleId}
             >
@@ -661,8 +661,8 @@ function Tile({
             </button>
           )}
           {hasVideo && (
-            <button type="button" className="btn btn-ghost" onClick={onManual} aria-describedby={titleId}>
-              <Icon name="download" /> {t("share.manual")}
+            <button type="button" className="link-btn sh-manual" onClick={onManual} aria-describedby={titleId}>
+              <Icon name="download" size={13} /> {t("share.manual")}
             </button>
           )}
         </div>

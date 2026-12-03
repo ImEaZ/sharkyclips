@@ -785,3 +785,7 @@
 .ez-video-box:fullscreen { background: var(--media-bg); grid-template-rows: 1fr auto; padding: 12px; }
 .ez-video-box:fullscreen .ez-video { max-height: none; height: calc(100vh - 80px); margin: 0 auto; }
 .ez-video-box:fullscreen .clipbar { color: var(--on-media); }
+
+/* polish-1: the visible "Content type" label of the home chip and the small start arrow of a link */
+.ez-chip-label { font-size: var(--fs-sm); color: var(--muted); white-space: nowrap; }
+.ez-link-go { flex: none; }

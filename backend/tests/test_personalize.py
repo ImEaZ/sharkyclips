@@ -66,7 +66,9 @@ def test_the_setting_is_checked_and_kept():
             "colors": {"dark": {"bg": "#061423", "text": "#e2eef7", "nope": "#ffffff", "link": "red"},
                        "light": {"button": "#0b4f7a;}body{display:none"}}, "at": 1764160000000}
     c = personal.clean(good)
-    assert c["accent"] == "#3fd0c9" and c["colors"] == {"dark": {"bg": "#061423", "text": "#e2eef7"}, "light": {}}
+    # polish-1 (1.2.81): no own colours any more (old ones are dropped), Shark Sign becomes Classic
+    assert c["accent"] == "#3fd0c9" and c["colors"] == {"dark": {}, "light": {}}
+    assert personal.clean({"preset": "sign", "mode": "dark"})["preset"] == "classic"
     assert personal.clean({"preset": "neon", "mode": "dark"}) is None
     assert personal.clean({"preset": "classic", "mode": "dusk"}) is None
     assert personal.clean("classic") is None
@@ -77,7 +79,7 @@ def test_the_setting_is_checked_and_kept():
         assert r.status_code == 200, r.text
         got = client.get("/api/settings").json()["ui_personal"]
         assert got["preset"] == "ocean" and got["mode"] == "system" and got["titlebar"] is True
-        assert got["colors"]["dark"] == {"bg": "#061423", "text": "#e2eef7"}
+        assert got["colors"]["dark"] == {}
         bad = client.put("/api/settings", json={"ui_personal": {"preset": "x", "mode": "dark"}})
         assert bad.status_code >= 400
         assert client.get("/api/settings").json()["ui_personal"]["preset"] == "ocean"  # unchanged

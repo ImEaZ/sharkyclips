@@ -31,8 +31,8 @@ Time needed: about 10 minutes. Cost: free (no billing account needed).
 ## 2. Turn on the YouTube Data API v3
 
 1. Menu → **APIs & Services → Library**.
-2. Search **YouTube Data API v3** → open it → **Enable**.
-3. Optional (only for the hook test's retention numbers): also enable **YouTube Analytics API**.
+2. Search **YouTube Data API v3** → open it → **Enable**. (Since 1.2.81 the YouTube Analytics API is
+   not needed: the hook test that used it was removed.)
 
 ## 3. OAuth consent screen: External, then Publish
 
@@ -42,8 +42,7 @@ Time needed: about 10 minutes. Cost: free (no billing account needed).
 3. Audience: **External** → Next.
 4. Contact information: your email → Next → agree to the policy → **Create**.
 5. **Data access** → **Add or remove scopes** → add
-   - `https://www.googleapis.com/auth/youtube`
-   - `https://www.googleapis.com/auth/yt-analytics.readonly` (optional, for retention)
+   - `https://www.googleapis.com/auth/youtube` (the only scope since 1.2.81)
 
    → **Update** → **Save**.
 6. **Audience** → *Publishing status: Testing* → **Publish app** → **Confirm**.
@@ -82,9 +81,8 @@ encrypted with Windows DPAPI and only ever sent to Google.
 - Do **not** delete or change the shared project, its OAuth client, or the
   `google_client.json` that SharkyClips uses for other users. Your own client simply wins on your PC.
 - Your uploads no longer use the shared pool, so other users get more of it.
-- Owner view (optional): Settings → Advanced → **Owner view** → *Show the owner link* adds a link
-  to the shared project's quota page in Cloud Console (the real usage of everybody). It is only a
-  link: SharkyClips stores no owner password or key.
+- The shared project's real usage is visible only in Cloud Console (the in-app "Owner view" was
+  removed in 1.2.81).
 
 ## Going back
 
@@ -96,5 +94,5 @@ Settings → YouTube → own project → **Remove** (or **Disconnect**, then con
 |---|---|
 | "Access blocked: app has not completed verification" / "only test users" | Step 3.6: the app is still in *Testing*. Publish it, or add yourself under Audience → Test users. |
 | "YouTube Data API v3 has not been used in project … or it is disabled" | Step 2 was done in the wrong project. Enable the API in `sharkyclips-personal`. |
-| Counter still says "Shared daily pool" | You are still signed in with the built-in client: Disconnect, then connect again (step 5.2). |
+| Counter still says "Built-in YouTube connection" | You are still signed in with the built-in client: Disconnect, then connect again (step 5.2). |
 | "Today's YouTube uploads are used up (100 a day)" | Your own 100 are used. Upload by hand in YouTube Studio, or wait for 00:00 Pacific Time. More quota: Cloud Console → IAM & Admin → Quotas → YouTube Data API v3 → *Edit quota* (Google reviews the request). |

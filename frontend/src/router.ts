@@ -6,7 +6,6 @@ export type Route =
   | { name: "library" }
   | { name: "project"; id: string }
   | { name: "bestof"; id: string }
-  | { name: "game"; id: string }
   | { name: "stories"; id: string }
   | { name: "share"; id: string }
   | { name: "settings" }
@@ -15,7 +14,6 @@ export type Route =
   | { name: "stats" }
   | { name: "publish"; view: "list" | "calendar" }
   | { name: "approve" }
-  | { name: "pubqueue" }
   | { name: "trash" }
   | { name: "updates" }
   | { name: "history" }
@@ -26,7 +24,6 @@ function parse(): Route {
   const h = window.location.hash.replace(/^#\/?/, "");
   const [a, b, c] = h.split("/");
   if (a === "p" && b && c === "bestof") return { name: "bestof", id: decodeURIComponent(b) };
-  if (a === "p" && b && c === "game") return { name: "game", id: decodeURIComponent(b) };
   if (a === "p" && b && c === "stories") return { name: "stories", id: decodeURIComponent(b) };
   if (a === "p" && b && c === "share") return { name: "share", id: decodeURIComponent(b) };
   if (a === "p" && b) return { name: "project", id: decodeURIComponent(b) };
@@ -35,7 +32,6 @@ function parse(): Route {
   if (a === "studio") return { name: "studio", tab: b === "brand" || b === "words" || b === "games" ? b : "music" };
   if (a === "queue") return { name: "queue" };
   if (a === "stats") return { name: "stats" };
-  if (a === "publish-queue") return { name: "pubqueue" };
   if (a === "trash") return { name: "trash" };
   if (a === "updates") return { name: "updates" };
   if (a === "history") return { name: "history" };
@@ -65,7 +61,6 @@ export const href = {
   queue: "#/queue",
   stats: "#/stats",
   approve: "#/approve",
-  pubqueue: "#/publish-queue",
   trash: "#/trash",
   updates: "#/updates",
   history: "#/history",
@@ -75,7 +70,6 @@ export const href = {
   // 1.2.72: a slideshow's id starts with "slideshow_" (stream ids never have an underscore)
   project: (id: string) => (id.startsWith("slideshow_") ? `#/slideshow/${encodeURIComponent(id)}` : `#/p/${encodeURIComponent(id)}`),
   bestof: (id: string) => `#/p/${encodeURIComponent(id)}/bestof`,
-  game: (id: string) => `#/p/${encodeURIComponent(id)}/game`,
   stories: (id: string) => `#/p/${encodeURIComponent(id)}/stories`,
   share: (id: string) => `#/p/${encodeURIComponent(id)}/share`,
 };

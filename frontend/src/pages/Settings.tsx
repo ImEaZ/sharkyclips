@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { YoutubeLinksCard } from "../components/ImportFix";
 import { CaptionWordsCard } from "../components/CaptionWords";
-import { MiniGameSetting } from "../components/MiniGameSetting";
 import { MyTemplateCard } from "../components/MyTemplate";
 import { useAppState } from "../appstate";
 import {
@@ -41,7 +40,6 @@ import { DeviceSettings } from "../components/SpeedSettings";
 import { TrashCard } from "../components/Trash";
 import { StorageCard } from "../components/Storage";
 import { Personalization } from "../components/Personalization";
-import { QuotaOwnerSettings } from "../components/YouTubeQuota";
 
 function SpeedCompare({ info, fast }: { info: LlmInfo; fast: boolean }) {
   const { t, num } = useI18n();
@@ -554,6 +552,16 @@ function PerformanceCard({
   );
 }
 
+/** polish-1 (A6): only this tiny part listens to the live job list. The page itself no longer
+ * re-renders on every job / resource update (up to 4 a second while clips are made). */
+function BenchmarkWatcher({ onDone }: { onDone: () => void }) {
+  const { finishedTick, lastFinished } = useJobs();
+  useEffect(() => {
+    if (lastFinished?.kind === "benchmark") onDone();
+  }, [finishedTick]); // eslint-disable-line react-hooks/exhaustive-deps
+  return null;
+}
+
 export default function Settings() {
   const { t, lang, setLang } = useI18n();
   const meta = useMeta();
@@ -564,15 +572,6 @@ export default function Settings() {
   const [savingTriggers, setSavingTriggers] = useState(false);
   const [llmInfo, setLlmInfo] = useState<LlmInfo | null>(null);
   const [glossary, setGlossary] = useState("");
-  const { finishedTick, lastFinished } = useJobs();
-
-  useEffect(() => {
-    if (lastFinished?.kind === "benchmark")
-      api
-        .llm()
-        .then(setLlmInfo)
-        .catch(() => {});
-  }, [finishedTick]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     api.settings().then((s) => {
@@ -626,6 +625,7 @@ export default function Settings() {
 
   return (
     <main className="page page-narrow">
+      <BenchmarkWatcher onDone={() => api.llm().then(setLlmInfo).catch(() => {})} />
       <div className="page-head">
         <div>
           <h1 className="display">{t("settings.title")}</h1>
@@ -752,7 +752,6 @@ export default function Settings() {
             className="settings-advanced"
             id="settings-advanced"
           >
-            <QuotaOwnerSettings />
             <section className="card setting" id="ai">
               <div>
                 <h2>{t("settings.ai")}</h2>
@@ -876,14 +875,6 @@ export default function Settings() {
                   </div>
                 </div>
               </div>
-            </section>
-
-            <section className="card setting" id="minigame-card">
-              <div>
-                <h2>{t("mg.title")}</h2>
-                <p>{t("mg.tagline")}</p>
-              </div>
-              <MiniGameSetting />
             </section>
 
             <TrashCard />
