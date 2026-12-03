@@ -121,3 +121,28 @@ def test_the_sample_project_is_never_shared(share, monkeypatch):  # noqa: F811
     monkeypatch.setattr(sample, "is_sample", lambda p: p.id == project.id)
     r = _client().post(f"/api/share/{project.id}/publish", json={"clips": ["c01"], "platforms": ["tiktok"], "undo_s": 10})
     assert r.status_code == 400 and r.json().get("code") == "sample"
+
+
+def test_sharing_again_after_skip_really_starts_the_post(share):  # noqa: F811
+    """1.2.80 (docs/core-flow-fix.md): the batch runs on its own thread, which lost the "asked for
+    by the user" mark, so the earlier Skip (a cancel) blocked the new post job: the clip said
+    "Preparing" and failed a minute later with "Preparing this post stopped"."""
+    from sharkyclips.web import app as A, share as S
+
+    project = _project("pub-sheet-again", 1)
+    _rendered(project, "c01")
+    c = _client()
+    assert c.post(f"/api/share/{project.id}/publish", json={"clips": ["c01"], "platforms": ["tiktok"]}).status_code == 200
+    S.wait_batch(project.id, 30)
+    _wait(_idle, 60)
+    first = next(j for j in A.jobs._jobs.values() if j.key == f"post:{project.id}:c01:tiktok")
+    # the user pressed Skip on it: the job is cancelled for good (tombstone) and the post too
+    with A.jobs._lock:
+        A.jobs._tomb(first)
+    PF.record(project, "c01", "tiktok", status="cancelled")
+    assert c.post(f"/api/share/{project.id}/publish", json={"clips": ["c01"], "platforms": ["tiktok"]}).status_code == 200
+    S.wait_batch(project.id, 30)
+    _wait(_idle, 60)
+    again = [j for j in A.jobs._jobs.values() if j.key == f"post:{project.id}:c01:tiktok" and j.id != first.id]
+    assert again and again[-1].status == "done", [(j.id, j.kind, j.status) for j in A.jobs._jobs.values()]
+    assert _states(project, ["c01"]) == {"c01": "ready"}

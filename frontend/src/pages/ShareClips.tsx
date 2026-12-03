@@ -600,7 +600,7 @@ function Tile({
         {!pending &&
           s.waits.map((w) => (
             <p key={`w-${w.platform}`} className="sh-wait" dir="auto">
-              <Icon name="clock" size={13} /> <b>{TARGET_NAME[w.platform]}:</b> {w.message}
+              <Icon name="clock" size={13} /> <b>{TARGET_NAME[w.platform]}:</b> {w.code === "queued" ? t("share.wait_queued") : w.message}
               {w.hint && <span className="muted"> {w.hint}</span>}
             </p>
           ))}

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LanguageSwitcher } from "../components/LanguageSwitcher";
 import { ConnectionPill } from "../components/EasyAuto";
-import { ApiError, easyApi, uploadEasyFile, urls, type EasyProjectRow, type Mode } from "../api";
+import { api, ApiError, easyApi, uploadEasyFile, urls, type EasyProjectRow, type Mode } from "../api";
+import { clientLog, fileInfo, onDroppedVideo } from "../importFlow";
 import { EasyProgress, ModeChip } from "../components/Easy";
 import { Icon } from "../components/Icons";
 import { ChannelSource, ConnectChannelCard } from "../components/Channels";
@@ -62,69 +63,98 @@ export default function EasyHome() {
   }, []);
   useEffect(load, [load, finishedTick]);
 
-  // Dropping a video anywhere on this screen works too.
+  // Dragging a video over any part of this screen lights up the drop zone. The drop itself is
+  // taken by the zone, or by the app-wide guard (App.tsx), which hands it over here.
   useEffect(() => {
-    const over = (e: DragEvent) => {
-      if (e.dataTransfer?.types.includes("Files")) {
-        e.preventDefault();
-        setDrag(true);
-      }
-    };
-    const drop = (e: DragEvent) => {
-      if (!e.dataTransfer?.files?.length) return;
-      e.preventDefault();
-      setDrag(false);
-      pick(e.dataTransfer.files[0]);
-    };
+    const over = (e: DragEvent) => e.dataTransfer?.types.includes("Files") && setDrag(true);
     const leave = (e: DragEvent) => !e.relatedTarget && setDrag(false);
+    const end = () => setDrag(false);
     window.addEventListener("dragover", over);
-    window.addEventListener("drop", drop);
     window.addEventListener("dragleave", leave);
+    window.addEventListener("drop", end);
     return () => {
       window.removeEventListener("dragover", over);
-      window.removeEventListener("drop", drop);
       window.removeEventListener("dragleave", leave);
+      window.removeEventListener("drop", end);
     };
   }, []);
 
   const job = pending ? jobs.find((j) => j.id === pending) : undefined;
-  // The import finished: its project opens by itself.
-  useEffect(() => {
-    if (!job) return;
-    if (job.status === "done" && job.project_id) {
+  const finish = useCallback((j: { id: string; status: string; project_id: string | null; error?: { message: string; hint: string | null; code?: string | null } | null }) => {
+    if (j.status === "done" && j.project_id) {
+      clientLog("import.open_project", { job: j.id, project: j.project_id });
       writePending(null);
-      go(href.project(job.project_id));
-    } else if (job.status === "error" || job.status === "cancelled") {
-      writePending(null);
-      setPending(null);
-      if (job.error) setError(new ApiError(job.error.message, job.error.hint, 400, job.error.code ?? null));
-    }
-  }, [job]);
-  // A reload after the job left the list: forget it.
-  useEffect(() => {
-    if (pending && jobs.length && !job) {
+      go(href.project(j.project_id));
+    } else if (j.status === "done" || j.status === "error" || j.status === "cancelled") {
       writePending(null);
       setPending(null);
+      const err = j.error
+        ? new ApiError(j.error.message, j.error.hint, 400, j.error.code ?? null)
+        : j.status === "cancelled"
+          ? new ApiError(t("easy.import_cancelled"), null, 0)
+          : new ApiError(t("easy.import_no_project"), t("easy.import_lost_hint"), 0);
+      clientLog("import.failed", { job: j.id, status: j.status, message: err.message }, "error");
+      setError(err);
     }
-  }, [pending, jobs, job]);
+  }, [t]);
+  // The import finished: its project opens by itself (or its error shows here).
+  useEffect(() => {
+    if (job) finish(job);
+  }, [job, finish]);
+  // 1.2.80 (docs/core-flow-fix.md): the upload's answer arrives before the live job list has the
+  // new job. Until 1.2.79 this screen took "not in the list" as "gone" and silently dropped the
+  // job: the video vanished and nothing seemed to happen. Now it asks the server for that one job
+  // until the list has it, and only a job the server really doesn't know ends with a message.
+  useEffect(() => {
+    if (!pending || job) return;
+    const id = pending;
+    let stop = false;
+    const check = () =>
+      api.job(id).then((j) => {
+        if (!stop) finish(j);
+      }).catch((e) => {
+        if (stop || !(e instanceof ApiError) || e.status !== 404) return; // offline: try again
+        stop = true;
+        writePending(null);
+        setPending(null);
+        clientLog("import.lost", { job: id }, "error");
+        setError(new ApiError(t("easy.import_lost"), t("easy.import_lost_hint"), 404));
+      });
+    const timer = window.setInterval(check, 2500);
+    const first = window.setTimeout(check, 800);
+    return () => {
+      stop = true;
+      window.clearInterval(timer);
+      window.clearTimeout(first);
+    };
+  }, [pending, job, finish, t]);
 
+  const startRef = useRef<(f?: File) => void>(() => {});
+  /** 1.2.80: a dropped / chosen video starts at once (no second click). */
   const pick = (f: File | null | undefined) => {
     if (!f) return;
+    clientLog("import.picked", fileInfo(f));
     setFile(f);
     setLink("");
     setError(null);
+    startRef.current(f);
   };
+  useEffect(() => onDroppedVideo((f) => pick(f)), []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const lastLink = useRef("");
-  const start = async (retryLink?: string) => {
+  const start = async (retryLink?: string, picked?: File) => {
+    const f = picked ?? file;
     setBusy(true);
     setError(null);
     try {
       let j;
-      if (file && retryLink == null) {
-        const up = uploadEasyFile(file, mode, setUpload);
+      if (f && retryLink == null) {
+        clientLog("import.upload_start", fileInfo(f));
+        const up = uploadEasyFile(f, mode, setUpload);
         abortRef.current = up.abort;
         j = await up.promise;
+        clientLog("import.upload_done", { job: j?.id, name: f.name });
+        if (!j?.id) throw new ApiError(t("easy.import_no_job"), t("easy.import_lost_hint"), 0);
       } else {
         const v = (retryLink ?? link).trim();
         lastLink.current = v;
@@ -137,11 +167,17 @@ export default function EasyHome() {
       setLink("");
     } catch (e) {
       if (e instanceof ApiError && e.message === "aborted") return;
-      setError(e instanceof ApiError ? e : new ApiError(String(e), null, 0));
+      const err = e instanceof ApiError ? e : new ApiError(String(e), null, 0);
+      clientLog("import.start_failed", { name: f?.name ?? null, status: err.status, message: err.message }, "error");
+      setError(err);
     } finally {
       setBusy(false);
       setUpload(null);
     }
+  };
+  startRef.current = (f?: File) => {
+    if (busy) return; // one upload at a time: the picked file stays shown with its Find clips button
+    void start(undefined, f);
   };
 
   // 1.2.78: the built-in sample project (no video of your own needed, a result in under a minute)

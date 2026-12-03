@@ -9,6 +9,220 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## [1.2.80] - 2026-12-03
+Dropping a video in Easy mode works again: your project now opens right away and shows its progress. Before, the video could disappear without any message.
+
+### Improved
+- **One step less:** in Easy mode, the video starts as soon as you drop or choose it. You don't need to press "Find clips" first.
+- **In Pro mode,** a video dropped next to the box still opens the "New project" window with your video in it.
+- **Clearer log for help requests:** every step of a new video now writes one clear line, and harmless network messages no longer fill the log.
+
+### Fixed
+- **A dropped video disappeared:** in Easy mode, the video you dropped or chose could vanish, and the screen went back to empty. SharkyClips was still working on it in the background, but you couldn't see it. Now the project opens at once and shows its progress.
+- **Dropping a video in the wrong place** made the browser play the video and hide SharkyClips. Now you can drop a video anywhere in the app: it always starts a new project.
+- **Silent problems:** if reading the video, making captions or finding the moments fails, you now always see a message, on every page, with a button to open the video.
+- **Sharing that seemed stuck:** when a clip had to wait because SharkyClips was still busy with another video, the card only said "Preparing". Now it says that the clip is waiting for its turn, and how many tasks are before it.
+- **Sharing again after Skip:** if you skipped a clip for TikTok or Instagram and then shared it again, nothing happened, and a minute later it said "Preparing this post stopped". Now it starts at once.
+- **Recording folder:** the "Never skip" choice for short recordings now works. Before, short recordings were still skipped.
+
+<!-- lang:tr -->
+**Türkçe**
+
+Kolay modda video bırakmak yeniden çalışıyor: projen artık hemen açılıyor ve ilerlemesini gösteriyor. Önceden video hiçbir mesaj olmadan kaybolabiliyordu.
+
+### İyileştirmeler
+- **Bir adım daha az:** Kolay modda video, bırakır bırakmaz ya da seçer seçmez başlıyor. Önce "Klipleri bul"a basman gerekmiyor.
+- **Pro modda** kutunun yanına bırakılan bir video da "Yeni proje" penceresini videonla birlikte açıyor.
+- **Yardım istemek için daha net kayıt:** yeni bir videonun her adımı artık tek, net bir satır yazıyor ve zararsız ağ mesajları kaydı artık doldurmuyor.
+
+### Düzeltmeler
+- **Bırakılan video kayboluyordu:** Kolay modda bıraktığın ya da seçtiğin video kaybolabiliyor ve ekran yeniden boşalıyordu. SharkyClips arka planda üzerinde çalışmaya devam ediyordu ama sen göremiyordun. Artık proje hemen açılıyor ve ilerlemesini gösteriyor.
+- **Videoyu yanlış yere bırakmak** tarayıcının videoyu oynatmasına ve SharkyClips'i gizlemesine yol açıyordu. Artık videoyu uygulamada istediğin yere bırakabilirsin: her zaman yeni bir proje başlar.
+- **Sessiz sorunlar:** videoyu okumak, altyazı yapmak ya da anları bulmak başarısız olursa artık her sayfada, videoyu açan bir düğmeyle birlikte her zaman bir mesaj görüyorsun.
+- **Takılmış gibi görünen paylaşım:** SharkyClips başka bir videoyla meşgul olduğu için bir klip beklemek zorunda kaldığında kart sadece "Hazırlanıyor" diyordu. Artık klibin sırasını beklediğini ve önünde kaç iş olduğunu söylüyor.
+- **Atla'dan sonra yeniden paylaşmak:** bir klibi TikTok ya da Instagram için atlayıp sonra yeniden paylaştığında hiçbir şey olmuyor, bir dakika sonra "Bu gönderinin hazırlanması durdu" yazıyordu. Artık hemen başlıyor.
+- **Kayıt klasörü:** kısa kayıtlar için "Hiç atlama" seçeneği artık çalışıyor. Önceden kısa kayıtlar yine de atlanıyordu.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+Soltar un video en el modo Fácil vuelve a funcionar: tu proyecto ahora se abre enseguida y muestra su progreso. Antes, el video podía desaparecer sin ningún mensaje.
+
+### Mejoras
+- **Un paso menos:** en el modo Fácil, el video empieza en cuanto lo sueltas o lo eliges. Ya no tienes que pulsar antes "Buscar clips".
+- **En el modo Pro,** un video soltado junto a la caja también abre la ventana "Nuevo proyecto" con tu video dentro.
+- **Un registro más claro para pedir ayuda:** cada paso de un video nuevo escribe ahora una línea clara, y los mensajes de red sin importancia ya no llenan el registro.
+
+### Correcciones
+- **Un video soltado desaparecía:** en el modo Fácil, el video que soltabas o elegías podía desaparecer y la pantalla volvía a quedar vacía. SharkyClips seguía trabajando en él en segundo plano, pero no lo veías. Ahora el proyecto se abre al momento y muestra su progreso.
+- **Soltar un video en el lugar equivocado** hacía que el navegador reprodujera el video y ocultara SharkyClips. Ahora puedes soltar un video en cualquier parte de la app: siempre empieza un proyecto nuevo.
+- **Problemas silenciosos:** si falla leer el video, crear los subtítulos o encontrar los momentos, ahora siempre ves un mensaje, en cada página, con un botón para abrir el video.
+- **Compartir que parecía atascado:** cuando un clip tenía que esperar porque SharkyClips seguía ocupado con otro video, la tarjeta solo decía "Preparando". Ahora dice que el clip espera su turno y cuántas tareas hay antes.
+- **Volver a compartir después de Omitir:** si omitías un clip para TikTok o Instagram y luego lo volvías a compartir, no pasaba nada, y un minuto después decía que la preparación se había detenido. Ahora empieza al momento.
+- **Carpeta de grabaciones:** la opción "Nunca saltar" para grabaciones cortas ahora funciona. Antes, las grabaciones cortas se seguían omitiendo.
+
+</details>
+
+<details><summary>Português</summary>
+
+<!-- lang:pt -->
+Soltar um vídeo no modo Fácil voltou a funcionar: agora o seu projeto abre na hora e mostra o progresso. Antes, o vídeo podia sumir sem nenhuma mensagem.
+
+### Melhorias
+- **Um passo a menos:** no modo Fácil, o vídeo começa assim que você o solta ou escolhe. Não é mais preciso apertar "Encontrar clipes" antes.
+- **No modo Pro,** um vídeo solto ao lado da caixa também abre a janela "Novo projeto" com o seu vídeo.
+- **Registro mais claro para pedir ajuda:** cada passo de um vídeo novo agora escreve uma linha clara, e mensagens de rede sem importância não enchem mais o registro.
+
+### Correções
+- **Um vídeo solto sumia:** no modo Fácil, o vídeo que você soltava ou escolhia podia sumir, e a tela voltava a ficar vazia. O SharkyClips continuava trabalhando nele em segundo plano, mas você não via. Agora o projeto abre na hora e mostra o progresso.
+- **Soltar um vídeo no lugar errado** fazia o navegador tocar o vídeo e esconder o SharkyClips. Agora você pode soltar um vídeo em qualquer lugar do app: sempre começa um projeto novo.
+- **Problemas silenciosos:** se ler o vídeo, fazer as legendas ou encontrar os momentos falhar, agora você sempre vê uma mensagem, em todas as páginas, com um botão para abrir o vídeo.
+- **Compartilhamento que parecia travado:** quando um clipe precisava esperar porque o SharkyClips ainda estava ocupado com outro vídeo, o cartão só dizia "Preparando". Agora ele diz que o clipe está esperando a vez e quantas tarefas vêm antes.
+- **Compartilhar de novo depois de Pular:** se você pulava um clipe no TikTok ou no Instagram e depois o compartilhava de novo, nada acontecia, e um minuto depois aparecia que a preparação tinha parado. Agora começa na hora.
+- **Pasta de gravações:** a opção "Nunca pular" para gravações curtas agora funciona. Antes, gravações curtas ainda eram puladas.
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+Ein Video im Einfach-Modus abzulegen funktioniert wieder: Dein Projekt öffnet sich jetzt sofort und zeigt seinen Fortschritt. Vorher konnte das Video ohne jede Meldung verschwinden.
+
+### Verbessert
+- **Ein Schritt weniger:** Im Einfach-Modus startet das Video, sobald du es ablegst oder wählst. Du musst nicht erst auf "Clips finden" drücken.
+- **Im Pro-Modus** öffnet ein Video, das neben dem Feld abgelegt wird, ebenfalls das Fenster "Neues Projekt" mit deinem Video.
+- **Klareres Protokoll für Hilfeanfragen:** Jeder Schritt eines neuen Videos schreibt jetzt eine klare Zeile, und harmlose Netzwerkmeldungen füllen das Protokoll nicht mehr.
+
+### Behoben
+- **Ein abgelegtes Video verschwand:** Im Einfach-Modus konnte das Video, das du abgelegt oder gewählt hattest, verschwinden, und die Seite war wieder leer. SharkyClips arbeitete im Hintergrund weiter daran, aber du konntest es nicht sehen. Jetzt öffnet sich das Projekt sofort und zeigt seinen Fortschritt.
+- **Ein Video an der falschen Stelle abzulegen** ließ den Browser das Video abspielen und SharkyClips verdecken. Jetzt kannst du ein Video überall in der App ablegen: Es startet immer ein neues Projekt.
+- **Stille Probleme:** Wenn das Lesen des Videos, die Untertitel oder die Suche nach den Momenten scheitert, siehst du jetzt immer eine Meldung, auf jeder Seite, mit einem Knopf zum Öffnen des Videos.
+- **Teilen, das festzuhängen schien:** Wenn ein Clip warten musste, weil SharkyClips noch mit einem anderen Video beschäftigt war, stand auf der Karte nur "Wird vorbereitet". Jetzt steht dort, dass der Clip auf seine Reihe wartet und wie viele Aufgaben davor sind.
+- **Erneut teilen nach Überspringen:** Wenn du einen Clip für TikTok oder Instagram übersprungen und dann erneut geteilt hast, passierte nichts, und eine Minute später hieß es, die Vorbereitung sei gestoppt. Jetzt startet es sofort.
+- **Aufnahmeordner:** Die Wahl "Nie überspringen" für kurze Aufnahmen funktioniert jetzt. Vorher wurden kurze Aufnahmen trotzdem übersprungen.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+Déposer une vidéo en mode Facile fonctionne de nouveau : ton projet s'ouvre maintenant tout de suite et montre sa progression. Avant, la vidéo pouvait disparaître sans aucun message.
+
+### Améliorations
+- **Une étape de moins :** en mode Facile, la vidéo démarre dès que tu la déposes ou la choisis. Plus besoin d'appuyer d'abord sur "Trouver des clips".
+- **En mode Pro,** une vidéo déposée à côté de la zone ouvre aussi la fenêtre "Nouveau projet" avec ta vidéo.
+- **Un journal plus clair pour demander de l'aide :** chaque étape d'une nouvelle vidéo écrit maintenant une ligne claire, et les messages réseau sans importance ne remplissent plus le journal.
+
+### Corrections
+- **Une vidéo déposée disparaissait :** en mode Facile, la vidéo que tu déposais ou choisissais pouvait disparaître, et l'écran redevenait vide. SharkyClips continuait à travailler dessus en arrière-plan, mais tu ne le voyais pas. Maintenant, le projet s'ouvre tout de suite et montre sa progression.
+- **Déposer une vidéo au mauvais endroit** faisait lire la vidéo par le navigateur et cachait SharkyClips. Maintenant, tu peux déposer une vidéo n'importe où dans l'appli : un nouveau projet commence toujours.
+- **Problèmes silencieux :** si la lecture de la vidéo, la création des sous-titres ou la recherche des moments échoue, tu vois maintenant toujours un message, sur chaque page, avec un bouton pour ouvrir la vidéo.
+- **Un partage qui semblait bloqué :** quand un clip devait attendre parce que SharkyClips était encore occupé avec une autre vidéo, la carte disait seulement "Préparation". Maintenant, elle dit que le clip attend son tour, et combien de tâches passent avant.
+- **Repartager après Ignorer :** si tu ignorais un clip pour TikTok ou Instagram puis le partageais de nouveau, rien ne se passait, et une minute plus tard la préparation était indiquée comme arrêtée. Maintenant, ça démarre tout de suite.
+- **Dossier des enregistrements :** le choix "Jamais sauter" pour les enregistrements courts fonctionne maintenant. Avant, les enregistrements courts étaient quand même ignorés.
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+A videó behúzása Egyszerű módban újra működik: a projekted most azonnal megnyílik, és mutatja, hol tart. Korábban a videó minden üzenet nélkül eltűnhetett.
+
+### Fejlesztések
+- **Eggyel kevesebb lépés:** Egyszerű módban a videó azonnal elindul, amint behúzod vagy kiválasztod. Nem kell előbb a "Klipek keresése" gombra kattintanod.
+- **Pro módban** a mező mellé húzott videó is megnyitja az "Új projekt" ablakot a videóddal.
+- **Világosabb napló a segítségkéréshez:** egy új videó minden lépése most egy világos sort ír, és az ártalmatlan hálózati üzenetek már nem töltik meg a naplót.
+
+### Javítások
+- **Eltűnt a behúzott videó:** Egyszerű módban a behúzott vagy kiválasztott videó eltűnhetett, és a képernyő újra üres lett. A SharkyClips a háttérben tovább dolgozott rajta, de nem láthattad. Most a projekt azonnal megnyílik, és mutatja, hol tart.
+- **Ha rossz helyre húztad a videót,** a böngésző lejátszotta, és eltakarta a SharkyClipset. Most az alkalmazásban bárhová behúzhatsz egy videót: mindig új projekt indul.
+- **Csendes hibák:** ha a videó beolvasása, a feliratok készítése vagy a pillanatok keresése nem sikerül, most mindig látsz egy üzenetet, minden oldalon, egy gombbal, amely megnyitja a videót.
+- **Elakadtnak tűnő megosztás:** amikor egy klipnek várnia kellett, mert a SharkyClips még egy másik videóval dolgozott, a kártyán csak az állt, hogy "Előkészítés". Most kiírja, hogy a klip a sorára vár, és hány feladat van előtte.
+- **Újramegosztás kihagyás után:** ha egy klipet kihagytál TikTokra vagy Instagramra, majd újra megosztottad, semmi sem történt, és egy perc múlva azt írta, hogy az előkészítés leállt. Most azonnal elindul.
+- **Felvételek mappája:** a rövid felvételeknél a "Soha" beállítás most már működik. Korábban a rövid felvételeket mégis kihagyta.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+Перетаскивание видео в простом режиме снова работает: проект теперь сразу открывается и показывает ход работы. Раньше видео могло пропасть без всякого сообщения.
+
+### Улучшения
+- **На один шаг меньше:** в простом режиме видео начинает обрабатываться сразу, как только вы его перетащили или выбрали. Больше не нужно сначала нажимать «Найти клипы».
+- **В режиме Pro** видео, брошенное рядом с полем, тоже открывает окно «Новый проект» с вашим видео.
+- **Понятный журнал для обращения за помощью:** каждый шаг нового видео теперь записывает одну понятную строку, а безвредные сетевые сообщения больше не засоряют журнал.
+
+### Исправления
+- **Перетащенное видео пропадало:** в простом режиме видео, которое вы перетащили или выбрали, могло исчезнуть, и экран снова становился пустым. SharkyClips продолжал работать с ним в фоне, но вы этого не видели. Теперь проект сразу открывается и показывает ход работы.
+- **Видео, брошенное не туда,** запускалось в браузере и закрывало SharkyClips. Теперь видео можно бросить в любое место приложения: всегда начинается новый проект.
+- **Тихие ошибки:** если не удалось прочитать видео, сделать субтитры или найти моменты, теперь вы всегда видите сообщение, на любой странице, с кнопкой, чтобы открыть видео.
+- **Публикация, которая казалась зависшей:** когда клипу приходилось ждать, потому что SharkyClips был занят другим видео, на карточке было только «Подготовка». Теперь там написано, что клип ждёт своей очереди и сколько задач перед ним.
+- **Повторная публикация после «Пропустить»:** если вы пропустили клип для TikTok или Instagram, а потом снова его опубликовали, ничего не происходило, а через минуту появлялось сообщение, что подготовка остановилась. Теперь всё начинается сразу.
+- **Папка записей:** вариант «Не пропускать» для коротких записей теперь работает. Раньше короткие записи всё равно пропускались.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+عاد سحب الفيديو وإفلاته في الوضع السهل يعمل من جديد: يُفتح مشروعك الآن فورًا ويعرض تقدّمه. في السابق كان الفيديو قد يختفي دون أي رسالة.
+
+### التحسينات
+- **خطوة أقل:** في الوضع السهل يبدأ الفيديو بمجرد إفلاته أو اختياره. لم تعد بحاجة إلى الضغط على "ابحث عن المقاطع" أولًا.
+- **في وضع Pro** يفتح الفيديو المُفلَت بجانب المربع نافذة "مشروع جديد" وفيها الفيديو أيضًا.
+- **سجل أوضح لطلب المساعدة:** كل خطوة لفيديو جديد تكتب الآن سطرًا واضحًا واحدًا، ولم تعد رسائل الشبكة غير المؤذية تملأ السجل.
+
+### الإصلاحات
+- **كان الفيديو المُفلَت يختفي:** في الوضع السهل كان الفيديو الذي أفلتّه أو اخترته قد يختفي وتعود الشاشة فارغة. كان SharkyClips يواصل العمل عليه في الخلفية، لكنك لم تكن تراه. الآن يُفتح المشروع فورًا ويعرض تقدّمه.
+- **إفلات الفيديو في المكان الخطأ** كان يجعل المتصفح يشغّل الفيديو ويُخفي SharkyClips. الآن يمكنك إفلات الفيديو في أي مكان في التطبيق: يبدأ مشروع جديد دائمًا.
+- **مشكلات صامتة:** إذا فشلت قراءة الفيديو أو إنشاء الترجمة أو العثور على اللحظات، ترى الآن رسالة دائمًا، في كل صفحة، مع زر لفتح الفيديو.
+- **مشاركة بدت عالقة:** عندما كان على مقطع أن ينتظر لأن SharkyClips مشغول بفيديو آخر، كانت البطاقة تقول "جارٍ التجهيز" فقط. الآن تقول إن المقطع ينتظر دوره وكم مهمة قبله.
+- **المشاركة من جديد بعد التخطّي:** إذا تخطّيت مقطعًا على TikTok أو Instagram ثم شاركته من جديد، لم يكن يحدث شيء، وبعد دقيقة تظهر رسالة بأن التجهيز توقّف. الآن تبدأ المشاركة فورًا.
+- **مجلد التسجيلات:** خيار "لا تتخطَّ أبدًا" للتسجيلات القصيرة يعمل الآن. في السابق كانت التسجيلات القصيرة تُتخطّى رغم ذلك.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+在简单模式下拖入视频又能正常使用了：项目现在会立刻打开并显示进度。以前视频可能会消失，而且没有任何提示。
+
+### 改进
+- **少一步：** 在简单模式下，视频一拖入或选中就开始处理，不用再先点“查找片段”。
+- **在专业模式下，** 拖到框旁边的视频也会打开带着这个视频的“新项目”窗口。
+- **求助时日志更清楚：** 新视频的每一步现在都会写一行清楚的记录，无害的网络消息也不会再塞满日志。
+
+### 修复
+- **拖入的视频会消失：** 在简单模式下，你拖入或选择的视频可能会消失，页面又变回空白。SharkyClips 其实还在后台处理，但你看不到。现在项目会立刻打开并显示进度。
+- **把视频拖到错误的位置**会让浏览器直接播放视频，把 SharkyClips 挡住。现在你可以把视频拖到应用的任何位置：总会开始一个新项目。
+- **无声的问题：** 如果读取视频、生成字幕或寻找精彩时刻失败，现在每个页面都会显示提示，并带有打开该视频的按钮。
+- **看起来卡住的分享：** 当 SharkyClips 还在忙另一个视频、片段只能等待时，卡片上只显示“准备中”。现在会说明这个片段正在排队，以及前面还有几个任务。
+- **跳过后再次分享：** 如果你在 TikTok 或 Instagram 上跳过了一个片段，之后再分享它，什么都不会发生，一分钟后还会提示准备已停止。现在会立刻开始。
+- **录像文件夹：** 短录像的“从不跳过”选项现在生效了。以前短录像仍然会被跳过。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+かんたんモードで動画をドロップする機能が、また使えるようになりました。今はプロジェクトがすぐに開き、進み具合が表示されます（以前は動画が何のメッセージもなく消えることがありました）。
+
+### 改善
+- **手順がひとつ減りました：** かんたんモードでは、動画をドロップするか選んだ瞬間に始まります。先に「クリップを探す」を押す必要はありません。
+- **プロモードでは、** 枠の横にドロップした動画でも、その動画が入った「新しいプロジェクト」画面が開きます。
+- **サポート用のログがわかりやすく：** 新しい動画の各ステップが、わかりやすい1行を書くようになり、害のないネットワークのメッセージでログが埋まらなくなりました。
+
+### 修正
+- **ドロップした動画が消えていました：** かんたんモードでドロップまたは選んだ動画が消え、画面が空に戻ることがありました。SharkyClips は裏で作業を続けていましたが、見えませんでした。今はプロジェクトがすぐに開き、進み具合が表示されます。
+- **動画を違う場所にドロップすると、** ブラウザが動画を再生して SharkyClips が隠れていました。今はアプリのどこにドロップしても、必ず新しいプロジェクトが始まります。
+- **気づけない問題：** 動画の読み込み、字幕づくり、見どころ探しに失敗したとき、どのページでも必ずメッセージと、その動画を開くボタンが表示されます。
+- **止まって見えた共有：** SharkyClips が別の動画の作業中でクリップが待つ必要があったとき、カードには「準備中」としか出ていませんでした。今は順番待ちであることと、前にいくつ作業があるかが表示されます。
+- **スキップ後にもう一度共有：** TikTok や Instagram でクリップをスキップしたあと、もう一度共有しても何も起きず、1分後に「準備が止まりました」と表示されていました。今はすぐに始まります。
+- **録画フォルダー：** 短い録画の「決してスキップしない」設定が効くようになりました。以前は短い録画がスキップされていました。
+
+</details>
+
 ## [1.2.79] - 2026-12-02
 Sharing is now one calm screen: you see your clip, pick where it goes and press one button that says exactly what will happen, with 10 seconds to undo. This update also fixes several problems you told us about.
 

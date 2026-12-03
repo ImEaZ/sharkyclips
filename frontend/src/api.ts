@@ -1920,6 +1920,7 @@ export const api = {
   setSwearLabel: (id: string, key: string, label: "yes" | "no" | "unsure" | null, note?: string) =>
     req<SwearLabels>("PUT", `${P(id)}/swearscan/labels`, { key, label, note }),
   jobs: () => req<Job[]>("GET", "/api/jobs"),
+  job: (id: string) => req<Job>("GET", `/api/jobs/${encodeURIComponent(id)}`), // 1.2.80
   // stories, A/B hooks (1.2.5)
   stories: (id: string) => req<StoriesView>("GET", `${P(id)}/stories`),
   proposeStories: (id: string, lang?: string) => req<Job>("POST", `${P(id)}/stories`, { lang }),

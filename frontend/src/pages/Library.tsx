@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type JSX } from "react";
 import { api, ApiError, uploadFile, urls, type Job, type Mode, type ProjectSummary } from "../api";
+import { clientLog, fileInfo, onDroppedVideo } from "../importFlow";
 import { AlreadyShared, useSharedBefore } from "../components/SharedBefore";
 import { Icon } from "../components/Icons";
 import { LanguageSwitcher } from "../components/LanguageSwitcher";
@@ -120,13 +121,13 @@ function PendingImportCard({ job }: { job: Job }) {
   );
 }
 
-export function NewProjectModal({ onClose }: { onClose: () => void }) {
+export function NewProjectModal({ onClose, initialFile = null }: { onClose: () => void; initialFile?: File | null }) {
   const { t, num } = useI18n();
   const meta = useMeta();
   const toast = useToast();
-  const [tab, setTab] = useState<"link" | "file">("link");
+  const [tab, setTab] = useState<"link" | "file">(initialFile ? "file" : "link");
   const [url, setUrl] = useState("");
-  const [file, setFile] = useState<File | null>(null);
+  const [file, setFile] = useState<File | null>(initialFile);
   const [mode, setMode] = useState<Mode>("gaming");
   const [language, setLanguage] = useState("auto");
   const [fullUpload, setFullUpload] = useState(true);
@@ -166,15 +167,19 @@ export function NewProjectModal({ onClose }: { onClose: () => void }) {
         const full_upload = fullUpload;
         await api.create(isUrl ? { url: v, mode, language, full_upload } : { path: v, mode, language, full_upload });
       } else if (file) {
+        clientLog("import.upload_start", { ...fileInfo(file), pro: true });
         const up = uploadFile(file, mode, language, setUpload, fullUpload);
         abortRef.current = up.abort;
-        await up.promise;
+        const j = await up.promise;
+        clientLog("import.upload_done", { job: j?.id, name: file.name, pro: true });
       }
       toast({ kind: "ok", text: t("new.pipeline_note") });
       onClose();
     } catch (e) {
       if (e instanceof ApiError && e.message === "aborted") return;
-      setError(e instanceof ApiError ? e : new ApiError(String(e), null, 0));
+      const err = e instanceof ApiError ? e : new ApiError(String(e), null, 0);
+      clientLog("import.start_failed", { status: err.status, message: err.message, pro: true }, "error");
+      setError(err);
     } finally {
       setBusy(false);
       setUpload(null);
@@ -354,6 +359,14 @@ export default function Library() {
 
   useEffect(load, [load, finishedTick]);
 
+  // 1.2.80: a video dropped outside the dialog's drop zone (or on another page) lands here, never lost
+  const [droppedFile, setDroppedFile] = useState<File | null>(null);
+  useEffect(() => onDroppedVideo((f) => {
+    setDroppedFile(f);
+    setShowNew(false);
+    window.setTimeout(() => setShowNew(true), 0); // a fresh dialog with this file
+  }), []);
+
   // Global drop: dropping a video anywhere on the library opens the dialog.
   useEffect(() => {
     const over = (e: DragEvent) => {
@@ -448,7 +461,7 @@ export default function Library() {
           </button>
         </div>
       )}
-      {showNew && <NewProjectModal onClose={() => setShowNew(false)} />}
+      {showNew && <NewProjectModal initialFile={droppedFile} onClose={() => { setShowNew(false); setDroppedFile(null); }} />}
       {deleting && (
         <DeleteDialog
           projectId={deleting}

@@ -372,6 +372,15 @@ def _youtube_state(project: Project, cid: str) -> dict:
         elif item.get("error"):
             wait = {"code": (item["error"] or {}).get("fix") or "retry", "message": item["error"].get("message"),
                     "hint": item["error"].get("hint"), "next_try_at": item.get("next_try_at")}
+        else:  # 1.2.80: its export / upload waits in line behind other work (was a silent "Preparing")
+            queued = next((j for j in js if j.status == "queued"), None)
+            if queued is not None:
+                from . import app as A
+
+                order = [j.id for j in A.jobs.lane_order(queued.lane)]
+                ahead = order.index(queued.id) if queued.id in order else 0
+                wait = {"code": "queued", "ahead": ahead,
+                        "message": f"Waiting for its turn: SharkyClips finishes {ahead} other task(s) first."}
     vid = (live or {}).get("video_id")
     private = bool(live) and (live or {}).get("privacy") == "private" and         (live or {}).get("requested_privacy") in ("public", "unlisted") and not (live or {}).get("publish_at")
     return {"platform": "youtube", "status": status, "wait": wait,

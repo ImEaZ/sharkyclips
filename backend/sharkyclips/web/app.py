@@ -261,18 +261,30 @@ def submit_proxy(project_id: str) -> Job:
     return jobs.submit("proxy", "gpu", project_id, {}, run)
 
 
+def import_log(text: str) -> None:
+    """1.2.80: one clear line per import step in the app log (received, queued, project, error)."""
+    from rich.markup import escape
+
+    from ..ui import console
+
+    console.print(f"[cyan]Import:[/] {escape(text)}", soft_wrap=True)
+
+
 def submit_import(source: str, mode: str, language: str, title: str,
                   cleanup: Path | None = None, extra: dict | None = None) -> Job:
     def run(job: Job):
         from ..ingest import ingest
 
         jobs.update(job, stage="starting", progress=None)
+        import_log(f"job {job.id} started: {title}")
         try:
             project = ingest(source, mode=mode)
         finally:
             if cleanup is not None:
                 cleanup.unlink(missing_ok=True)  # the project keeps its own (hard-linked) copy
         job.project_id = project.id
+        dur = float(project.load_meta().get("duration") or 0)
+        import_log(f"job {job.id}: project {project.id} ready ({dur / 60:.1f} min)")
         expect = (extra or {}).get("expect_duration")
         if expect:  # 1.2.57 channel VODs: a download much shorter than the stream is incomplete
             from .. import channels, trash
@@ -303,9 +315,11 @@ def submit_import(source: str, mode: str, language: str, title: str,
         elif not (project.dir / "highlights.json").is_file():
             submit_highlights(pid)
 
-    return jobs.submit("import", "io", None,
-                       {"source": source, "title": title, "mode": mode, "language": language, **(extra or {})},
-                       run, then, dedupe=False)
+    job = jobs.submit("import", "io", None,
+                      {"source": source, "title": title, "mode": mode, "language": language, **(extra or {})},
+                      run, then, dedupe=False)
+    import_log(f"job {job.id} queued: {title} (mode {mode}{', Easy' if (extra or {}).get('easy') else ''})")
+    return job
 
 
 def submit_render_clip(project_id: str, cid: str, options: dict, hook: str = "",
@@ -1430,6 +1444,40 @@ def api_jobs() -> list[dict]:
     return out
 
 
+@app.get("/api/jobs/{job_id}")
+def api_job(job_id: str) -> dict:
+    """1.2.80: one job (the Easy screen asks for the import it waits on while the live list catches up)."""
+    job = jobs.get(job_id)
+    if job is None:
+        raise HTTPException(404, "This task is no longer known.")
+    return job.to_dict()
+
+
+_client_log_times: list[float] = []
+
+
+@app.post("/api/client-log")
+def api_client_log(body: dict) -> dict:
+    """1.2.80: the browser reports import steps and errors here, so a failure in the page
+    (upload error, lost task, script error) is in the app log too. Short, rate-limited lines."""
+    from rich.markup import escape
+
+    from ..redact import redact
+    from ..ui import console
+
+    now = time.time()
+    _client_log_times[:] = [t for t in _client_log_times if now - t < 60]
+    if len(_client_log_times) >= 60:
+        return {"ok": False}
+    _client_log_times.append(now)
+    event = re.sub(r"[^a-z0-9_.-]", "", str(body.get("event") or "")[:40].lower()) or "event"
+    detail = body.get("detail")
+    text = json.dumps(detail, ensure_ascii=False) if isinstance(detail, (dict, list)) else str(detail or "")
+    level = "red" if body.get("level") == "error" else "cyan"
+    console.print(f"[{level}]Page:[/] {event} {escape(redact(text)[:400])}", soft_wrap=True)
+    return {"ok": True}
+
+
 @app.post("/api/jobs/{job_id}/cancel")
 def api_job_cancel(job_id: str) -> dict:
     job = jobs.cancel(job_id)
@@ -1733,6 +1781,7 @@ async def api_upload(request: Request, filename: str = Query(...), mode: str = Q
     if declared and shutil.disk_usage(up_dir).free - declared < keep_free:
         raise SharkyClipsError("Not enough free disk space for this video.",
                                "Free some space (Settings > Storage) and try again.")
+    import_log(f"receiving {name} ({declared / 1024**2:.0f} MB)" if declared else f"receiving {name}")
     try:
         with open(part, "wb") as f:
             async for chunk in request.stream():
@@ -1741,13 +1790,16 @@ async def api_upload(request: Request, filename: str = Query(...), mode: str = Q
                 if size % (256 * 1024**2) < len(chunk) and shutil.disk_usage(up_dir).free < keep_free:
                     raise SharkyClipsError("The disk is almost full, so the upload stopped.",
                                            "Free some space (Settings > Storage) and try again.")
-    except BaseException:
+    except BaseException as exc:
         part.unlink(missing_ok=True)
+        import_log(f"upload of {name} stopped after {size / 1024**2:.0f} MB: {getattr(exc, 'message', None) or type(exc).__name__}")
         raise
     if size == 0:
         part.unlink(missing_ok=True)
+        import_log(f"upload of {name} was empty")
         raise SharkyClipsError("The uploaded file is empty.")
     part.replace(dest)
+    import_log(f"received {name} ({size / 1024**2:.0f} MB)")
     extra = {"easy": True, "mode_auto": mode_auto} if easy else {}
     if full_upload is not None:
         extra["full_upload"] = bool(full_upload)
@@ -2804,6 +2856,14 @@ def _cleanup_uploads() -> None:
 
 
 _cleanup_uploads()
+
+
+@app.on_event("startup")
+async def _quiet_log() -> None:
+    """1.2.80: no traceback in the log when a browser tab drops its connection (WinError 10054)."""
+    from . import quietlog
+
+    quietlog.install()
 
 
 @app.on_event("startup")

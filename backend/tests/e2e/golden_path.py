@@ -1,0 +1,239 @@
+"""Golden path (1.2.80, docs/core-flow-fix.md): the app's main job, end to end, on the real app.
+
+    python backend/tests/e2e/golden_path.py [--port 8191] [--model base] [--timeout 1500]
+
+Starts the real SharkyClips server (cli.py serve) on a throwaway settings folder whose job list
+already holds a finished job (as every real install's does: that is what broke the Easy drop in
+1.2.16-1.2.79), a fake YouTube server with a connected channel, and then drives a real browser
+(frontend/scripts/golden-path.mjs):
+
+  drop the sample video (Turkish letters + spaces in its name) on Easy mode's drop zone
+  -> the project page opens at once and shows progress
+  -> transcription (real Whisper) -> highlights -> titles -> rendered 9:16 clips with bleep checks
+  -> the clips are on the page
+  -> one clip is shared to (fake) YouTube through the share sheet's API and arrives there.
+
+Every step has a time limit; any failure exits non-zero with the server log. CI job "Golden path"
+(windows-latest) runs it on every push and the release workflow waits for it.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+BACKEND = HERE.parents[1]
+REPO = BACKEND.parent
+sys.path.insert(0, str(BACKEND / "tests"))
+sys.path.insert(0, str(BACKEND))
+
+SAMPLE = BACKEND / "sharkyclips" / "assets" / "sample" / "sharkyclips-sample.mp4"
+DROP_NAME = "Yayın testi ğüşİ çö.mp4"
+PIPE_FAIL = 2
+
+
+def log(msg: str) -> None:
+    print(f"[golden {time.strftime('%H:%M:%S')}] {msg}", flush=True)
+
+
+def env_for(home: Path, google: str) -> dict:
+    return {**os.environ, "SHARKYCLIPS_HOME": str(home), "SHARKYCLIPS_NO_MIGRATE": "1",
+            "SHARKYCLIPS_DOWNLOADS": str(home / "downloads"), "SHARKYCLIPS_QUEUE_HOME": str(home / "queue"),
+            "SHARKYCLIPS_YT_ENDPOINT": google, "SHARKYCLIPS_NO_BROWSER": "1", "SHARKYCLIPS_NO_KEYCHAIN": "1",
+            "SHARKYCLIPS_NO_GOVERNOR": "1", "SHARKYCLIPS_SUPERVISED": "1", "PYTHONUNBUFFERED": "1",
+            "PYTHONIOENCODING": "utf-8"}
+
+
+def connect_channel() -> None:
+    """Child process (--connect): the real OAuth code against the fake server, on this home."""
+    from sharkyclips import youtube
+
+    import requests
+
+    youtube.set_client({"installed": {"client_id": "1.apps.googleusercontent.com", "client_secret": "s"}})
+    url = youtube.auth_url("http://127.0.0.1:8123/")
+    loc = requests.get(url, allow_redirects=False, timeout=10).headers["Location"]
+    q = dict(__import__("urllib.parse").parse.parse_qsl(loc.split("?", 1)[1]))
+    st = youtube.finish_auth(q["code"], q["state"])
+    assert st["connected"], st
+    print("connected", st["channel"]["title"], flush=True)
+
+
+def get(app: str, path: str, token: str | None = None, body: dict | None = None, method: str | None = None):
+    data = json.dumps(body).encode() if body is not None else None
+    req = urllib.request.Request(app + path, data=data, method=method or ("POST" if data else "GET"))
+    if data:
+        req.add_header("Content-Type", "application/json")
+    if token:
+        req.add_header("X-SharkyClips-Token", token)
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+
+def wait_for(what: str, fn, timeout: float, every: float = 2.0):
+    end = time.time() + timeout
+    last = None
+    while time.time() < end:
+        try:
+            last = fn()
+            if last:
+                return last
+        except (urllib.error.URLError, OSError, ValueError) as exc:
+            last = exc
+        time.sleep(every)
+    raise TimeoutError(f"{what}: not reached in {timeout:.0f} s (last: {str(last)[:300]})")
+
+
+def main() -> int:
+    for stream in (sys.stdout, sys.stderr):  # titles carry emoji: a cp1252 / cp1254 console must not fail the run
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--port", type=int, default=8191)
+    ap.add_argument("--model", default=os.environ.get("GOLDEN_MODEL", "small"),
+                    help="Whisper size (one of the app's choices; CI: small on the CPU)")
+    ap.add_argument("--timeout", type=float, default=float(os.environ.get("GOLDEN_TIMEOUT", "1500")),
+                    help="the whole run, seconds (hard limit)")
+    ap.add_argument("--connect", action="store_true", help=argparse.SUPPRESS)
+    ap.add_argument("--keep", action="store_true", help="keep the throwaway folder")
+    args = ap.parse_args()
+    if args.connect:
+        connect_channel()
+        return 0
+
+    from fake_youtube import FakeYouTube
+    from safe_delete import safe_rmtree
+
+    t0 = time.time()
+    budget = lambda: max(10.0, args.timeout - (time.time() - t0))  # noqa: E731
+    root = Path(tempfile.mkdtemp(prefix="sharkyclips-golden-"))
+    home, ws, shots = root / "home", root / "workspace", root / "shots"
+    for d in (home, ws, shots, root / "in"):
+        d.mkdir(parents=True)
+    version = (REPO / "VERSION").read_text(encoding="utf-8").strip()
+    (home / "config.json").write_text(json.dumps({
+        "workspace_dir": str(ws), "onboarding_done": True, "llm_enabled": False, "ui_mode": "easy",
+        "ui_language": "en", "seen_version": version, "updates_seen": [version], "easy_tour_done": True,
+        "transcribe_model": args.model, "performance_mode": "balanced",
+        # the extra "strict" swear pass (a second, bigger Whisper) takes many minutes on a CPU-only CI
+        # runner; the normal bleep check at render time still runs and is checked below
+        "easy_swear_strict": os.environ.get("GOLDEN_STRICT_SWEARS", "1") != "0"}), encoding="utf-8")
+    # an old finished job in the history: the condition that made Easy forget every drop until 1.2.79
+    (ws / "_queue.json").write_text(json.dumps({"version": 1, "paused": False, "jobs": [{
+        "id": "j1", "kind": "render", "lane": "gpu", "project_id": "old-project", "params": {}, "status": "done",
+        "stage": "rendering", "progress": 1.0, "created": time.time() - 7200, "started": time.time() - 7200,
+        "finished": time.time() - 7100, "persist": True}]}), encoding="utf-8")
+    video = root / "in" / DROP_NAME
+    shutil.copyfile(SAMPLE, video)
+
+    fake = FakeYouTube()
+    google = fake.start()
+    env = env_for(home, google)
+    proc = None
+    server_log = root / "server.log"
+    ok = False
+    try:
+        r = subprocess.run([sys.executable, str(Path(__file__).resolve()), "--connect"], env=env, cwd=str(BACKEND),
+                           capture_output=True, text=True, encoding="utf-8", timeout=120)
+        if r.returncode != 0:
+            raise RuntimeError(f"connecting the fake channel failed:\n{r.stdout}\n{r.stderr}")
+        log(r.stdout.strip())
+
+        out = open(server_log, "w", encoding="utf-8")  # noqa: SIM115 - closed in finally via the process end
+        flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+        proc = subprocess.Popen([sys.executable, str(BACKEND / "cli.py"), "serve", "--no-browser", "--port", str(args.port)],
+                                env=env, cwd=str(BACKEND), stdout=out, stderr=subprocess.STDOUT, creationflags=flags)
+        app = f"http://127.0.0.1:{args.port}"
+        wait_for("server up", lambda: get(app, "/api/app").get("version"), 120, 0.5)
+        log(f"server {proc.pid} up at {app} (version {version}, Whisper {args.model})")
+        html = urllib.request.urlopen(app + "/", timeout=10).read().decode("utf-8")
+        token = html.split('name="sharkyclips-token" content="', 1)[1].split('"', 1)[0]
+
+        # 1-3: the browser part (drop -> project page with progress -> clips on the page)
+        node = subprocess.run(["node", str(REPO / "frontend/scripts/golden-path.mjs"), app, str(video), str(shots),
+                               str(int(budget() - 120))], cwd=str(REPO / "frontend"), capture_output=True, text=True,
+                              encoding="utf-8", timeout=budget())
+        print(node.stdout[-6000:], flush=True)
+        if node.returncode != 0:
+            print(node.stderr[-3000:], flush=True)
+            raise RuntimeError("browser part failed (see above)")
+        result = json.loads(node.stdout.strip().splitlines()[-1])
+        pid = result["project_id"]
+
+        # 4: what the page showed is really there
+        view = get(app, f"/api/easy/projects/{pid}")
+        ready = [c for c in view["clips"] if c["render"]["has_video"]]
+        assert ready, "no rendered clip"
+        assert all((c.get("publish") or {}).get("title") or c.get("title") for c in ready), "a clip has no title"
+        checked = [c for c in ready if c["render"].get("bleeps") is not None]
+        assert checked, "no clip went through the bleep check"
+        audible = [c["id"] for c in checked if (c["render"]["bleeps"] or {}).get("audible")]
+        assert not audible, f"swears still audible in {audible}"
+        log(f"{len(ready)} clips rendered with titles, {len(checked)} bleep-checked, none audible")
+
+        # 5: share one clip to (fake) YouTube, the share sheet's own call
+        cid = ready[0]["id"]
+        get(app, f"/api/share/{pid}/publish", token, {"clips": [cid], "platforms": ["youtube"], "undo_s": 0})
+
+        def shared():
+            board = get(app, f"/api/share/{pid}")
+            card = next(c for c in board["clips"] if c["id"] == cid)
+            kind = (card.get("status") or {}).get("kind")
+            if kind == "failed":
+                raise AssertionError(f"upload failed: {json.dumps(card)[:600]}")
+            return card if kind == "shared" and fake.videos else None
+
+        wait_for("clip on YouTube", shared, min(300, budget()), 2)
+        v = next(iter(fake.videos.values()))
+        log(f"uploaded to fake YouTube: {(v.get('snippet') or {}).get('title')!r} ({(v.get('status') or {}).get('privacyStatus')})")
+
+        # no step failed anywhere along the way
+        jobs = get(app, "/api/jobs")
+        failed = [f"{j['kind']} {j['id']}: {(j.get('error') or {}).get('message')}" for j in jobs if j["status"] == "error"]
+        assert not failed, f"failed jobs: {failed}"
+        text = server_log.read_text(encoding="utf-8", errors="replace")
+        for line in ("Import: received", "Import: job", "ready (", "Job done: transcribe", "Job done: highlights"):
+            assert line in text, f"missing log line {line!r}"
+        assert "WinError 10054" not in text, "connection-reset noise is back in the log"
+        ok = True
+        log(f"PASS in {time.time() - t0:.0f} s")
+        return 0
+    except Exception as exc:  # noqa: BLE001
+        log(f"FAIL: {exc}")
+        return PIPE_FAIL
+    finally:
+        if proc is not None:
+            if proc.poll() is None:  # our own server, by its PID
+                if os.name == "nt":
+                    subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"], capture_output=True)
+                else:
+                    proc.kill()
+            proc.wait(timeout=30)
+        fake.stop()
+        if not ok:
+            try:
+                print("----- server log (tail) -----\n" + server_log.read_text(encoding="utf-8", errors="replace")[-8000:])
+            except OSError:
+                pass
+            dest = os.environ.get("GOLDEN_ARTIFACTS")
+            if dest:
+                shutil.copytree(shots, Path(dest) / "shots", dirs_exist_ok=True)
+                shutil.copy(server_log, Path(dest) / "server.log")
+        if not args.keep:
+            safe_rmtree(root)
+        else:
+            log(f"kept {root}")
+
+
+if __name__ == "__main__":
+    sys.exit(main())

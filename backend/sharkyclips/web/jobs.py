@@ -57,6 +57,28 @@ STAGES = {
 }
 
 ACTIVE = ("queued", "running")
+# 1.2.80: steps of "video in -> clips out" that get a line in the app log when they end
+PIPELINE_KINDS = {"import", "proxy", "transcribe", "highlights", "analyze", "voices", "swearscan", "shape",
+                  "render", "chat"}
+
+
+def _log_finished(job: "Job") -> None:
+    """Every failed job, and every finished step of the core flow, leaves one line in the log
+    (before 1.2.80 an error the UI showed was missing from the log, so it looked silent)."""
+    try:
+        from rich.markup import escape
+
+        where = f"{job.kind} {job.id}" + (f" ({job.project_id})" if job.project_id else "")
+        took = f" in {job.finished - job.started:.0f} s" if job.started and job.finished else ""
+        if job.status == "error":
+            msg = (job.error or {}).get("message") or "unknown error"
+            console.print(f"[red]Job failed:[/] {escape(where)}: {escape(str(msg))}", soft_wrap=True)
+        elif job.kind in PIPELINE_KINDS and job.status in ("done", "cancelled"):
+            console.print(f"[dim]Job {job.status}:[/] {escape(where)}{took}", soft_wrap=True)
+    except Exception:  # noqa: BLE001 - logging never breaks the queue
+        pass
+
+
 HISTORY_KEEP = 40  # finished persistent jobs kept in _queue.json (the Queue screen's history)
 # Tombstones of these kinds expire (periodic background work may run again later); the rest
 # stay until the user starts the job again.
@@ -584,6 +606,7 @@ class JobManager:
                     job.finished = time.time()
                     self._remove_from_lane(job)
                     self._changed(job)
+            _log_finished(job)
             if job.status == "done" and job.kind in ("transcribe", "highlights", "analyze") and job.project_id:
                 _learn_speed(job)
             if job.status == "done" and job.then:

@@ -61,6 +61,23 @@ jobs:
       - name: Tests that start real browsers / servers (serial)
         run: python -m pytest -m serial
 
+  golden-path:
+    # 1.2.80 (docs/core-flow-fix.md): the app's main job end to end on the real app, Windows. Drop
+    # the sample video in Easy mode -> project page with progress -> real Whisper -> highlights ->
+    # rendered clips with titles and bleep checks -> one clip shared to a fake YouTube. The release
+    # workflow (installer.yml) runs the same check and stops the release when it fails.
+    name: Golden path (drop -> clips -> share, Windows)
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/golden-path
+
   backend-macos:
     # macOS runners are free for public repositories but cost 10x minutes on private ones, so
     # this job only runs while the repository is public. Required since 1.2.37.

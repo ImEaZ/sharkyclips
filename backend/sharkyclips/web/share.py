@@ -435,6 +435,17 @@ def publish(project: Project, body: dict) -> dict:
 
 
 def _run_batch(project_id: str, batch_id: str, consent: bool) -> None:
+    """The batch runs on its own thread, which does not inherit the request's "asked for by the
+    user" mark (jobs.explicit). A batch is always the user's Share press, so its jobs may start
+    again after a cancel / Skip. 1.2.80: without this, sharing a clip again after Skip was
+    blocked by the cancel and failed a minute later with "Preparing this post stopped"."""
+    from .jobs import explicit
+
+    with explicit():
+        _run_batch_inner(project_id, batch_id, consent)
+
+
+def _run_batch_inner(project_id: str, batch_id: str, consent: bool) -> None:
     A = _app()
     try:
         project = A.get_project(project_id)

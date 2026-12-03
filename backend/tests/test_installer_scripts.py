@@ -47,7 +47,13 @@ def test_every_release_gets_install_sh():
     # the jobs are the 2-space-indented keys under `jobs:`
     jobs = dict(re.findall(r"(?m)^  ([\w-]+):\n((?:(?:    .*)?\n)+)", flow.split("\njobs:\n", 1)[1]))
     job = jobs["macos-script"]
-    assert "needs:" not in job and "contents: write" in job
+    # 1.2.80: it waits only for the golden path (no release while the core flow is broken), never
+    # for the Windows installer build
+    needs = re.search(r"needs: \[([^\]]*)\]", job)
+    assert needs is None or needs.group(1).strip() == "golden-path", needs
+    assert "build-test-release" not in job and "contents: write" in job
+    gate = jobs["build-test-release"]
+    assert re.search(r"needs: \[golden-path\]", gate), "the installer must wait for the golden path"
     assert 'gh release upload "v$v" install.sh install.sh.sha256' in job
 
 

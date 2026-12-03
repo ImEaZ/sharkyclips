@@ -204,3 +204,21 @@ def test_googles_user_cap_points_to_the_own_project_guide(monkeypatch):
     ytconnect._handle(flow, {"error": "access_denied", "error_description": "This app has reached its user cap"})
     assert flow["status"] == "blocked" and flow["reason"] == "user_cap"
     assert "100 users" in flow["hint"] and "Google project" in flow["hint"] and "Publish app" in flow["hint"]
+
+
+def test_a_share_waiting_behind_other_work_says_so_not_a_silent_preparing(env, monkeypatch):
+    """1.2.80 (docs/core-flow-fix.md): the clip's export waited in line behind a long video's AI
+    analysis for 15 minutes and the card only said "Preparing"."""
+    from types import SimpleNamespace as NS
+
+    from sharkyclips.web import app as A, multipost as M, publishing as WP
+
+    p = _project("pub-stuck-queued", 2)
+    key = P.key_of(p.id, "c01")
+    P.put({**WP._item_for(p, "c01"), "now": True})
+    mine = NS(id="jx2", kind="export", status="queued", lane="gpu")
+    monkeypatch.setattr(WP, "_plan_jobs", lambda: {key: [mine]})
+    monkeypatch.setattr(A.jobs, "lane_order", lambda lane: [NS(id="jx0"), NS(id="jx1"), mine])
+    st = M.clip_states(p, "c01")["youtube"]
+    assert st["status"] == "preparing"
+    assert st["wait"]["code"] == "queued" and st["wait"]["ahead"] == 2 and "2 other" in st["wait"]["message"]

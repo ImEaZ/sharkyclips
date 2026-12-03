@@ -89,7 +89,8 @@ def settings() -> dict:
             "render_top": int(top) if isinstance(top, int) and 1 <= top <= 30 else DEFAULT_TOP,
             "publish": pub if pub in PUBLISH else "off",
             "publish_top": int(config.get("watch_publish_top") or 3),
-            "min_minutes": float(config.get("watch_min_minutes") or 2)}
+            # 1.2.80: 0 = "Never skip" (it was read as `or 2`, so short recordings were skipped anyway)
+            "min_minutes": float(2 if config.get("watch_min_minutes") is None else config.get("watch_min_minutes"))}
 
 
 def enable(on: bool) -> None:

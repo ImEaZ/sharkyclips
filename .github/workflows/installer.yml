@@ -16,10 +16,23 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  golden-path:
+    # 1.2.80 (docs/core-flow-fix.md): no release while the app's main job is broken. The same
+    # end-to-end check as CI (drop -> clips -> share on the real app); every job below waits for it.
+    name: Golden path (drop -> clips -> share)
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/golden-path
+
   macos-script:
     # issue #20: the README's macOS steps download install.sh from the latest release, but no
     # release had it. Its own job, so a failed Windows build never holds the Mac script back.
     name: Attach install.sh (macOS)
+    needs: [golden-path]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -79,6 +92,7 @@ jobs:
 
   build-test-release:
     name: Build, install, smoke test, uninstall
+    needs: [golden-path]
     runs-on: windows-latest
     timeout-minutes: 75
     permissions:

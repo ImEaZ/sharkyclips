@@ -26,6 +26,7 @@ import { EasyTour, ProSwitch } from "./components/Easy";
 import { useUiMode } from "./uimode";
 import { HandoffHost } from "./components/Handoff";
 import { GameDock } from "./components/GameDock";
+import { CoreFlowGuard } from "./components/CoreFlowGuard";
 const EasyProject = lazy(() => import("./pages/EasyProject"));
 const EasyLibrary = lazy(() => import("./pages/EasyLibrary"));
 const EasySettings = lazy(() => import("./pages/EasySettings"));
@@ -355,6 +356,7 @@ export default function App() {
   }
   return (
     <>
+      <CoreFlowGuard />
       {easy ? <EasyTopBar /> : <TopBar />}
       <StaleServerBar />
       <DevBanner />
