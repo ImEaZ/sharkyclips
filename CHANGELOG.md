@@ -20,6 +20,7 @@ This update fixes problems with Kick links, with links that seemed to do nothing
 - **An ad instead of the video:** if a site sends a short video (for example a 30-second ad) instead of a long stream, SharkyClips now stops and tells you. Before, it made clips from the ad.
 - **"Nothing happens" after you paste a link:** SharkyClips pauses its work while you watch a video, play a game or your PC is busy. In Easy mode you couldn't see this, so it looked like nothing happened. Now the progress card says that the work is paused and why, with a "Resume anyway" button.
 - **The app closed on some older PCs** when it started to write down what's said. SharkyClips now tests this safely first. If the test fails, it uses a smaller speech model or shows a clear message, and the app stays open.
+- **A rare error on Windows:** the project page could show an error for a moment while SharkyClips was saving the project. Now it waits a moment and opens normally.
 
 <!-- lang:tr -->
 **Türkçe**
@@ -34,6 +35,7 @@ Bu güncelleme Kick bağlantılarındaki sorunları, hiçbir şey yapmıyormuş 
 - **Video yerine reklam:** bir site uzun yayın yerine kısa bir video (örneğin 30 saniyelik bir reklam) gönderirse SharkyClips artık durup sana söylüyor. Önceden reklamdan klip yapıyordu.
 - **Bağlantıyı yapıştırınca "hiçbir şey olmuyor":** SharkyClips sen video izlerken, oyun oynarken ya da bilgisayarın meşgulken işini duraklatır. Kolay modda bunu göremiyordun, bu yüzden hiçbir şey olmuyormuş gibi görünüyordu. Artık ilerleme kartı işin duraklatıldığını ve nedenini söylüyor; yanında "Yine de devam et" düğmesi var.
 - **Bazı eski bilgisayarlarda uygulama kapanıyordu:** söylenenleri yazmaya başlarken. SharkyClips artık bunu önce güvenli şekilde deniyor. Deneme başarısız olursa daha küçük bir konuşma modeli kullanıyor ya da net bir mesaj gösteriyor; uygulama açık kalıyor.
+- **Windows'ta nadir bir hata:** SharkyClips projeyi kaydederken proje sayfası kısa bir an hata gösterebiliyordu. Artık bir an bekleyip normal açılıyor.
 
 <details><summary>Español</summary>
 
@@ -48,6 +50,7 @@ Esta actualización corrige problemas con los enlaces de Kick, con enlaces que p
 - **Un anuncio en lugar del video:** si un sitio envía un video corto (por ejemplo, un anuncio de 30 segundos) en lugar de una transmisión larga, SharkyClips ahora se detiene y te avisa. Antes hacía clips del anuncio.
 - **"No pasa nada" después de pegar un enlace:** SharkyClips pausa su trabajo mientras ves un video, juegas o tu PC está ocupado. En el modo Fácil no podías verlo, así que parecía que no pasaba nada. Ahora la tarjeta de progreso dice que el trabajo está en pausa y por qué, con un botón "Reanudar de todos modos".
 - **La app se cerraba en algunos PC antiguos** al empezar a escribir lo que se dice. SharkyClips ahora lo prueba primero de forma segura. Si la prueba falla, usa un modelo de voz más pequeño o muestra un mensaje claro, y la app sigue abierta.
+- **Un error poco común en Windows:** la página del proyecto podía mostrar un error un momento mientras SharkyClips guardaba el proyecto. Ahora espera un instante y se abre con normalidad.
 
 </details>
 
@@ -64,6 +67,7 @@ Esta atualização corrige problemas com links do Kick, com links que pareciam n
 - **Um anúncio no lugar do vídeo:** se um site envia um vídeo curto (por exemplo, um anúncio de 30 segundos) no lugar de uma transmissão longa, o SharkyClips agora para e avisa você. Antes ele fazia clipes do anúncio.
 - **"Nada acontece" depois de colar um link:** o SharkyClips pausa o trabalho enquanto você assiste a um vídeo, joga ou o seu PC está ocupado. No modo Fácil você não via isso, então parecia que nada acontecia. Agora o cartão de progresso diz que o trabalho está pausado e por quê, com um botão "Continuar de qualquer forma".
 - **O app fechava em alguns PCs antigos** ao começar a escrever o que é dito. O SharkyClips agora testa isso primeiro de forma segura. Se o teste falhar, ele usa um modelo de fala menor ou mostra uma mensagem clara, e o app continua aberto.
+- **Um erro raro no Windows:** a página do projeto podia mostrar um erro por um instante enquanto o SharkyClips salvava o projeto. Agora ele espera um pouco e abre normalmente.
 
 </details>
 
@@ -80,6 +84,7 @@ Dieses Update behebt Probleme mit Kick-Links, mit Links, die scheinbar nichts ta
 - **Eine Werbung statt des Videos:** wenn eine Seite statt eines langen Streams ein kurzes Video schickt (zum Beispiel eine 30-Sekunden-Werbung), hält SharkyClips jetzt an und sagt es dir. Vorher machte es Clips aus der Werbung.
 - **"Nichts passiert" nach dem Einfügen eines Links:** SharkyClips pausiert seine Arbeit, während du ein Video schaust, spielst oder dein PC beschäftigt ist. Im Einfach-Modus konntest du das nicht sehen, also sah es so aus, als passiere nichts. Jetzt sagt die Fortschrittskarte, dass die Arbeit pausiert ist und warum, mit einem Knopf "Trotzdem fortsetzen".
 - **Die App schloss sich auf einigen älteren PCs,** als sie anfing aufzuschreiben, was gesagt wird. SharkyClips testet das jetzt zuerst auf sichere Weise. Schlägt der Test fehl, nimmt es ein kleineres Sprachmodell oder zeigt eine klare Meldung, und die App bleibt offen.
+- **Ein seltener Fehler unter Windows:** die Projektseite konnte kurz einen Fehler zeigen, während SharkyClips das Projekt speicherte. Jetzt wartet sie kurz und öffnet sich normal.
 
 </details>
 
@@ -96,6 +101,7 @@ Cette mise à jour corrige des problèmes avec les liens Kick, avec des liens qu
 - **Une pub au lieu de la vidéo :** si un site envoie une courte vidéo (par exemple une pub de 30 secondes) au lieu d'un long stream, SharkyClips s'arrête maintenant et te prévient. Avant, il faisait des clips à partir de la pub.
 - **« Rien ne se passe » après avoir collé un lien :** SharkyClips met son travail en pause pendant que tu regardes une vidéo, que tu joues ou que ton PC est occupé. En mode Facile, tu ne le voyais pas, donc on aurait dit que rien ne se passait. Maintenant, la carte de progression dit que le travail est en pause et pourquoi, avec un bouton « Reprendre quand même ».
 - **L'app se fermait sur certains PC anciens** au moment de commencer à écrire ce qui est dit. SharkyClips le teste maintenant d'abord sans risque. Si le test échoue, il utilise un modèle vocal plus petit ou affiche un message clair, et l'app reste ouverte.
+- **Une erreur rare sous Windows :** la page du projet pouvait afficher une erreur un instant pendant que SharkyClips enregistrait le projet. Maintenant, elle attend un peu et s'ouvre normalement.
 
 </details>
 
@@ -112,6 +118,7 @@ Ez a frissítés javítja a Kick-linkek hibáit, a látszólag semmit sem csiná
 - **Reklám a videó helyett:** ha egy oldal hosszú adás helyett rövid videót küld (például egy 30 másodperces reklámot), a SharkyClips most megáll és szól. Korábban a reklámból készített klipeket.
 - **„Nem történik semmi” egy link beillesztése után:** a SharkyClips szünetelteti a munkát, amíg videót nézel, játszol, vagy a géped foglalt. Egyszerű módban ezt nem láttad, ezért úgy tűnt, mintha semmi sem történne. Most a folyamatkártya kiírja, hogy a munka szünetel, és miért, egy „Folytatás mégis” gombbal.
 - **Az alkalmazás bezárult néhány régebbi gépen,** amikor elkezdte leírni, ami elhangzik. A SharkyClips ezt most először biztonságosan kipróbálja. Ha a próba nem sikerül, kisebb beszédmodellt használ vagy világos üzenetet mutat, és az alkalmazás nyitva marad.
+- **Ritka hiba Windowson:** a projektoldal egy pillanatra hibát mutathatott, amíg a SharkyClips mentette a projektet. Most vár egy kicsit, és rendesen megnyílik.
 
 </details>
 
@@ -128,6 +135,7 @@ Ez a frissítés javítja a Kick-linkek hibáit, a látszólag semmit sem csiná
 - **Реклама вместо видео:** если сайт присылает короткое видео (например, 30-секундную рекламу) вместо длинного стрима, SharkyClips теперь останавливается и сообщает об этом. Раньше он делал клипы из рекламы.
 - **«Ничего не происходит» после вставки ссылки:** SharkyClips ставит работу на паузу, пока вы смотрите видео, играете или ПК занят. В простом режиме этого не было видно, и казалось, что ничего не происходит. Теперь карточка прогресса пишет, что работа на паузе и почему, и есть кнопка «Всё равно продолжить».
 - **Приложение закрывалось на некоторых старых ПК,** когда начинало записывать сказанное. Теперь SharkyClips сначала безопасно проверяет это. Если проверка не проходит, он берёт модель речи поменьше или показывает понятное сообщение, а приложение остаётся открытым.
+- **Редкая ошибка в Windows:** страница проекта могла на миг показать ошибку, пока SharkyClips сохранял проект. Теперь она немного ждёт и открывается как обычно.
 
 </details>
 
@@ -144,6 +152,7 @@ Ez a frissítés javítja a Kick-linkek hibáit, a látszólag semmit sem csiná
 - **إعلان بدل الفيديو:** إذا أرسل موقع فيديو قصيرًا (مثل إعلان مدته 30 ثانية) بدل بث طويل، يتوقف SharkyClips الآن ويخبرك. من قبل كان يصنع مقاطع من الإعلان.
 - **«لا يحدث شيء» بعد لصق رابط:** يوقف SharkyClips عمله مؤقتًا بينما تشاهد فيديو أو تلعب أو يكون حاسوبك مشغولًا. في الوضع السهل لم تكن ترى ذلك، فبدا وكأن شيئًا لا يحدث. الآن تقول بطاقة التقدم إن العمل متوقف مؤقتًا ولماذا، مع زر «متابعة رغم ذلك».
 - **كان التطبيق يُغلق على بعض الحواسيب القديمة** عندما يبدأ كتابة ما يُقال. يختبر SharkyClips ذلك الآن أولًا بأمان. إذا فشل الاختبار، يستخدم نموذج كلام أصغر أو يعرض رسالة واضحة، ويبقى التطبيق مفتوحًا.
+- **خطأ نادر في Windows:** كانت صفحة المشروع قد تعرض خطأ للحظة أثناء حفظ SharkyClips للمشروع. الآن تنتظر لحظة ثم تفتح بشكل طبيعي.
 
 </details>
 
@@ -160,6 +169,7 @@ Ez a frissítés javítja a Kick-linkek hibáit, a látszólag semmit sem csiná
 - **下载到广告而不是视频：** 如果网站发来的是一段短视频（例如 30 秒的广告）而不是长直播，SharkyClips 现在会停下来告诉你。以前它会用广告做剪辑。
 - **粘贴链接后"什么都没发生"：** 当你看视频、玩游戏或电脑很忙时，SharkyClips 会暂停工作。在简单模式下你看不到这一点，所以看起来像是没有反应。现在进度卡片会说明工作已暂停以及原因，并提供"仍然继续"按钮。
 - **应用在一些旧电脑上会关闭：** 发生在开始写下所说内容的时候。SharkyClips 现在会先安全地测试。如果测试失败，它会改用更小的语音模型或显示清楚的提示，应用保持打开。
+- **Windows 上的少见错误：** SharkyClips 保存项目时，项目页面可能会短暂显示错误。现在它会稍等片刻，然后正常打开。
 
 </details>
 
@@ -176,6 +186,7 @@ Ez a frissítés javítja a Kick-linkek hibáit, a látszólag semmit sem csiná
 - **動画ではなく広告:** サイトが長い配信の代わりに短い動画（たとえば 30 秒の広告）を送ってきた場合、SharkyClips は止まって知らせるようになりました。以前は広告からクリップを作っていました。
 - **リンクを貼っても「何も起きない」:** 動画を見ているとき、ゲーム中、または PC が忙しいとき、SharkyClips は作業を一時停止します。かんたんモードではそれが見えず、何も起きていないように見えました。今は進行カードに一時停止中であることと理由が表示され、「強制的に再開」ボタンがあります。
 - **一部の古い PC でアプリが閉じていました:** 話している内容の書き起こしを始めるときです。SharkyClips はまず安全にテストするようになりました。テストに失敗した場合は、小さい音声モデルを使うか、わかりやすいメッセージを表示し、アプリは開いたままです。
+- **Windows でのまれなエラー:** SharkyClips がプロジェクトを保存している間、プロジェクトページに一瞬エラーが出ることがありました。今は少し待ってから普通に開きます。
 
 </details>
 

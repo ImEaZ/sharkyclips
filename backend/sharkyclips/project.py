@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 import re
+import time
 import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
@@ -69,8 +70,18 @@ def replace_retry(src: Path, dest: Path, seconds: float = 15.0) -> None:
 
 
 def read_json(path: Path) -> Any:
-    with open(path, encoding="utf-8") as f:
-        return json.load(f)
+    """1.2.83: on Windows, opening a file fails for a moment while write_json_atomic replaces it
+    (PermissionError). Wait that out (up to 2 s) instead of failing the request: a meta.json read
+    during a rewrite gave the Easy project page a 500 (golden path, phase 11 test)."""
+    end = time.monotonic() + 2.0
+    while True:
+        try:
+            with open(path, encoding="utf-8") as f:
+                return json.load(f)
+        except PermissionError:
+            if time.monotonic() >= end:
+                raise
+            time.sleep(0.02)
 
 
 def read_json_shared(path: Path, default: Any = None, seconds: float = 2.0) -> Any:
