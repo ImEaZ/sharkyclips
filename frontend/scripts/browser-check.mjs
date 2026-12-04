@@ -101,6 +101,28 @@ for (const name of wanted) {
   await page.locator(".shs-more-btn").click();
   await page.waitForSelector(".shs-more");
   const modal = page.locator(".modal").last();
+  // 1.2.84 (#39 flake "426 -> 382"): More options keeps loading for about a second after it opens (the
+  // caption fixer's 60 px placeholder, the texts). Scrolled to the bottom before that, the content can
+  // get SHORTER (no captions: placeholder -> one line) and the browser clamps scrollTop: not a jump.
+  // So: wait until nothing loads and the height stayed the same for 1 s, then scroll; and judge the
+  // result against the bottom as it is now (a real jump = the window re-rendered / scrolled to the top).
+  await page
+    .waitForFunction(
+      () => {
+        const el = [...document.querySelectorAll(".modal")].pop();
+        if (!el || el.querySelector(".shs-more .skeleton, .shs-more .spinner")) return false;
+        const w = window;
+        const now = performance.now();
+        if (w.__shsH !== el.scrollHeight) {
+          w.__shsH = el.scrollHeight;
+          w.__shsAt = now;
+        }
+        return now - w.__shsAt >= 1000;
+      },
+      null,
+      { timeout: 15000, polling: 100 },
+    )
+    .catch(() => fail(name, "More options never stopped loading (height kept changing for 15 s)"));
   const scrolled = await modal.evaluate((el) => {
     el.scrollTop = el.scrollHeight;
     return el.scrollTop;
@@ -108,8 +130,10 @@ for (const name of wanted) {
   await page.mouse.move(640, 400);
   await page.mouse.wheel(0, 300);
   await page.waitForTimeout(4500);
-  const after = await modal.evaluate((el) => el.scrollTop);
-  if (scrolled > 20 && after < scrolled - 40) fail(name, `the edit window jumped back up (${scrolled} -> ${after})`);
+  const end = await modal.evaluate((el) => ({ top: el.scrollTop, max: el.scrollHeight - el.clientHeight }));
+  const expected = Math.min(scrolled, end.max); // a later, shorter page can't keep the old scrollTop
+  if (scrolled > 20 && end.top < expected - 40)
+    fail(name, `the edit window jumped back up (${scrolled} -> ${end.top}, bottom now at ${end.max})`);
   await page.keyboard.press("Escape");
   await page.waitForTimeout(300);
   if (await page.locator(".modal").count()) fail(name, "Escape did not close the edit window");
