@@ -843,8 +843,9 @@ def _pct_s(x: float) -> str:
     return f"{round(x * 100)}%"
 
 
-def prompt_block(fmt: str, kind: str = "gaming", exclude: set[str] | None = None) -> str:
-    """The channel's habits for the local LLM ("" without a profile)."""
+def prompt_block(fmt: str, kind: str = "gaming", exclude: set[str] | None = None, no_quotes: bool = False) -> str:
+    """The channel's habits for the local LLM ("" without a profile). no_quotes (1.2.84): this clip
+    has no clearly heard line, so the "open with a quote" habit is left out."""
     p = active()
     if p is None:
         return ""
@@ -871,7 +872,7 @@ def prompt_block(fmt: str, kind: str = "gaming", exclude: set[str] | None = None
     ends = sorted(((k, v) for k, v in t["endings"].items() if k != "none" and v >= 0.1), key=lambda x: -x[1])
     if ends:
         lines.append("- endings the creator uses: " + ", ".join(f'"{k}" ({_pct_s(v)})' for k, v in ends))
-    if t["quote_rate"] >= 0.15:
+    if t["quote_rate"] >= 0.15 and not no_quotes:
         lines.append(f"- {_pct_s(t['quote_rate'])} open with a real quote in double quotes")
     if t["paren_rate"] >= 0.2 and t["paren_examples"]:
         lines.append("- often a (CONTEXT) at the end, like: " + ", ".join(f"({x})" for x in t["paren_examples"][:4]))

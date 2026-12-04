@@ -979,6 +979,7 @@ export interface Settings {
   glossary: string[];
   performance_mode: PerfMode;
   perf_idle_minutes: number;
+  perf_pause_games: boolean;
   perf_pause_fullscreen: boolean;
   perf_pause_video: boolean;
   perf_pause_busy: boolean;

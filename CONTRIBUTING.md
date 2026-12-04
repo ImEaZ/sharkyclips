@@ -1,6 +1,12 @@
 # Contributing to SharkyClips
 
-Thanks for helping! Bug reports, translations, title examples and pull requests are all welcome.
+Thanks for helping!
+
+> **Code contributions (pull requests) are not accepted.** SharkyClips is written and maintained by
+> one person, and every change has to fit the app's own rules and tests. **Bug reports and ideas
+> are very welcome**: open an [issue](https://github.com/utkualsir/sharkyclips/issues/new/choose).
+> Wrong translations or better title examples are welcome as issues too. Pull requests are closed
+> with thanks.
 
 ## Reporting bugs
 
@@ -26,7 +32,7 @@ python backend/cli.py serve                 # http://localhost:8000
 For UI work, `npm run dev` in `frontend/` serves the UI with live reload on port 5173 and talks to
 the backend on port 8000.
 
-## Before a pull request
+## Checks (for the maintainer, and for running it yourself)
 
 Run the same checks CI runs:
 
@@ -42,14 +48,12 @@ node scripts/check-i18n.mjs             # every key in all 7 languages
   as-is, so users don't need Node.js.
 - Tests run with a throwaway `SHARKYCLIPS_HOME` and never touch your real settings. Tests that
   encode video are marked `requires_ffmpeg` and are skipped when FFmpeg is missing.
-- Keep pull requests small and focused; describe what you tested by hand.
 
 ## House rules
 
 - **Version:** only in the `VERSION` file at the repo root. Everything else reads it. A release
   bumps the patch number and adds a `CHANGELOG.md` entry (English first, then Turkish after
-  `<!-- lang:tr -->`, then short summaries for de / hu / ru / ar / zh). Maintainers do this; you
-  don't need to bump the version in a pull request.
+  `<!-- lang:tr -->`, then es / pt / de / fr / hu / ru / ar / zh / ja).
 - **Translations:** the UI has 7 languages (en, tr, de, hu, ru, ar, zh) in
   `frontend/src/i18n/locales/`. A new key goes into all of them; `check-i18n.mjs` fails otherwise.
   Arabic is right-to-left: use logical CSS properties (`margin-inline-start`, not `margin-left`).

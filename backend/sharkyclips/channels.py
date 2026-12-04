@@ -128,7 +128,7 @@ def settings() -> dict:
     return {"pause_metered": config.get("channel_pause_metered") is not False,
             "min_free_gb": num("channel_min_free_gb", MIN_FREE_GB, 1, 500),
             "min_minutes": num("channel_min_minutes", DEFAULT_MIN_MINUTES, 0, 240),
-            "pause_games": config.get("channel_pause_games") is not False}
+            "pause_games": config.get("channel_pause_games") is True}
 
 
 # ===================================================================== HTTP (polite, IPv4 fallback)
@@ -955,7 +955,8 @@ def metered() -> bool | None:
 
 
 def game_running() -> str | None:
-    """A game from the governor's list is running (any window state). Only in the governor's
+    """A real match from the governor's list is running (any window state; a lobby / launcher is
+    not a game, governor.NOT_GAMES). Only in the governor's
     Silent mode (the default), like the governor's own pauses."""
     if os.environ.get("SHARKYCLIPS_GAME_RUNNING") is not None:
         return os.environ["SHARKYCLIPS_GAME_RUNNING"] or None
@@ -969,7 +970,7 @@ def game_running() -> str | None:
 
         for p in psutil.process_iter(["name"]):
             name = (p.info.get("name") or "").lower().removesuffix(".exe")
-            if name and governor._match(name, pats):
+            if name and governor.is_game(name, pats):
                 return name
     except Exception:  # noqa: BLE001
         return None

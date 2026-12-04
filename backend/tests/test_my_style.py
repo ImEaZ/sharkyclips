@@ -164,10 +164,10 @@ def test_hashtags_follow_the_creator_order_and_count():
     h = S.build_hashtags(p, fmt="short", gid="delta_force", game_name="Delta Force", facts=FACTS, moment="fail",
                          clip_text="of be tilt oldum", llm=["#MedicFail", "#Valorant", "#KomikAnlar"], lang="tr",
                          forbidden=analyze._forbidden("delta_force"))
-    assert 10 <= len(h) <= 12, h
-    assert h[:2] == ["#DeltaForce", "#DeltaForceTR"] and "#Stinger" in h and "#Uluru" in h
-    assert "#GamingShorts" in h and "#ShortsTR" in h and h[-2:] == ["#TestChannel", "#GamingTR"]
-    assert "#Valorant" not in h and "#Tilt" in h
+    # 1.2.84: Shorts get 3-5 tags of THIS clip: channel tag, game, operator, event; no generic set
+    assert 3 <= len(h) <= 5, h
+    assert h[:2] == ["#TestChannel", "#DeltaForce"] and "#Stinger" in h
+    assert not {"#gamingshorts", "#shortstr", "#gamingtr", "#komikanlar", "#valorant"} & {x.lower() for x in h}
     lg = S.build_hashtags(p, fmt="long", gid="lol", game_name="League of Legends", facts={"events": [], "terms": []},
                           moment="exciting", clip_text="", llm=[], lang="tr")
     assert lg[:2] == ["#LeagueOfLegends", "#LoLTR"] and "#LoLGameplay" in lg and "#GamingShorts" not in lg
@@ -271,7 +271,7 @@ class FakeLLM:
             listing = prompt.split("Titles:\n", 1)[1].split("\n\n", 1)[0]
             return {"titles": [{"i": int(i), "text": t, "keep": True} for i, t in re.findall(r"^(\d+)\. (.+)$", listing, re.M)]}
         if "lines" in props:
-            return {"lines": ["Delta Force'ta \"kardeşimi kurtarırım\" özgüveni... 💀",
+            return {"lines": ["Delta Force'ta kardeşimi kurtarırım özgüveni... 💀",  # 1.2.84: no unheard quotes
                               "Stinger ile koştum, revize edecektim, anında yere yattım! 😂"],
                     "question": "Siz de arkadaşınızı kurtarmaya giderken böyle oluyor musunuz?",
                     "mood_hashtags": ["#MedicFail", "#KomikAnlar", "#Valorant"],
@@ -315,13 +315,14 @@ def test_analysis_writes_shorts_metadata_in_the_creator_style(monkeypatch):
     for t in pub["titles"]:
         assert not S.check_title(t, lang="tr", fmt="short", clip_text=text, forbidden=analyze._forbidden("delta_force")), t
         assert "VALORANT" not in t and t != EXAMPLES[0]["title"]
-    assert S.quote_of(pub["titles"][0])  # Shorts: quote titles lead
+    # 1.2.84: this transcript has no Whisper word probabilities, so no line counts as clearly heard: no quotes
+    assert not any(S.quote_of(t) for t in pub["titles"])
     assert any("DOUBLE KILL" in t for t in pub["titles"]) and any("REVIVE" in t for t in pub["titles"])
     rej = pub["title_checks"]["rejected"]
     assert any("copies an example" in r["reason"] for r in rej) and any("really said" in r["reason"] for r in rej)
     body, tags = brand.split_tail_hashtags(pub["description"])
     assert body.endswith("👇") and "revive" in body and "revize" not in body
-    assert 10 <= len(pub["hashtags"]) <= 12 and pub["hashtags"][0] == "#DeltaForce" and "#Valorant" not in pub["hashtags"]
+    assert 3 <= len(pub["hashtags"]) <= 5 and "#DeltaForce" in pub["hashtags"] and "#Valorant" not in pub["hashtags"]
     assert 10 <= len(pub["tags"]) <= 15 and "Test Name Shorts" in pub["tags"]
     assert any("THIS creator's own titles" in x for x in fake.prompts)
     # the Library keeps the creator's hashtag order and the upload has no socials (Short)
@@ -329,9 +330,9 @@ def test_analysis_writes_shorts_metadata_in_the_creator_style(monkeypatch):
 
     c = read_json(p.dir / "highlights.json")["candidates"][0]
     meta = webpub.prefill(p, c)
-    assert meta["hashtags"][0] == "DeltaForce"
+    assert meta["hashtags"][:2] == ["TestChannel", "DeltaForce"]  # 1.2.84: channel tag first
     full = publishing.compose_description(meta["description"], meta["hashtags"], lang="tr", short=True)
-    assert "kick.com" not in full and "Hashtag'ler:\n#DeltaForce" in full
+    assert "kick.com" not in full and "Hashtag'ler:\n#TestChannel #DeltaForce" in full
 
 
 def test_long_video_metadata(monkeypatch):

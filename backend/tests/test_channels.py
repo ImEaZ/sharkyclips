@@ -257,7 +257,7 @@ def test_metered_connection_and_running_game_wait(fake, monkeypatch):
     monkeypatch.setenv("SHARKYCLIPS_METERED", "1")
     assert fake.mon.process(T0 + 4 * H) is None
     assert next(iter(vods().values()))["status"] == "waiting_metered"
-    config.update(channel_pause_metered=False)
+    config.update(channel_pause_metered=False, channel_pause_games=True)  # waiting for a match: opt-in (1.2.84)
     try:
         monkeypatch.setenv("SHARKYCLIPS_GAME_RUNNING", "deltaforceclient-win64-shipping")
         assert fake.mon.process(T0 + 4 * H) is None
@@ -266,7 +266,7 @@ def test_metered_connection_and_running_game_wait(fake, monkeypatch):
         monkeypatch.setenv("SHARKYCLIPS_GAME_RUNNING", "")
         assert fake.mon.process(T0 + 4 * H) is not None
     finally:
-        config.update(channel_pause_metered=None)
+        config.update(channel_pause_metered=None, channel_pause_games=None)
 
 
 def test_one_download_at_a_time_oldest_first(fake):

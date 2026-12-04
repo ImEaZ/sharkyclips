@@ -64,6 +64,7 @@ DEFAULTS: dict[str, Any] = {
     # speed when you're away), "balanced" (throttled, never pauses) or "turbo" (full speed).
     "performance_mode": "silent",
     "perf_idle_minutes": 3,  # no keyboard/mouse input this long (or a locked screen) = full speed
+    "perf_pause_games": False,  # 1.2.84: pause while a game's match runs - only when the user turns it on
     "perf_pause_fullscreen": True,
     "perf_pause_video": True,
     "perf_pause_busy": True,  # other apps keep the CPU / GPU busy
@@ -104,7 +105,7 @@ DEFAULTS: dict[str, Any] = {
     "watch_min_minutes": 2,  # shorter recordings are skipped
     # 1.2.57 channel monitoring (channels.py, web/channels_api.py; the channels in <settings>/channels.json)
     "channel_pause_metered": True,  # no VOD downloads on a metered connection
-    "channel_pause_games": True,  # a VOD download doesn't start while a game is running
+    "channel_pause_games": False,  # on: a VOD download doesn't start while a match runs (1.2.84: off by default)
     "channel_min_free_gb": 5,  # always left free on the projects drive
     "channel_min_minutes": 5,  # shorter streams / uploads are skipped
     "marker_hotkey": "ctrl+alt+c",

@@ -504,6 +504,37 @@ class LLM:
                                "Try again, or set a different `llm_model` in the config.")
 
 
+    def yes_prob(self, system: str, prompt: str, yes: tuple[str, ...], no: tuple[str, ...]) -> float | None:
+        """1.2.84: the model's probability of answering yes (one answer token, from Ollama's
+        logprobs) = a score from 0 to 1 instead of a hard yes / no. None when this Ollama gives
+        no logprobs (older than 0.12) or the answer token is neither."""
+        self._safe_point()
+        t0 = time.perf_counter()
+        body = {"model": self.model, "stream": False, "think": False, "keep_alive": BATCH_KEEP_ALIVE,
+                "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}],
+                "logprobs": True, "top_logprobs": 10,
+                "options": {"temperature": 0, "num_ctx": self.num_ctx, "num_predict": 1, **self.placement}}
+        try:
+            r = _http().post(f"{base_url()}/api/chat", json=body, timeout=request_timeout())
+        except _http().exceptions.RequestException:
+            return None
+        self.calls += 1
+        self.seconds += time.perf_counter() - t0
+        if not r.ok:
+            return None
+        lps = r.json().get("logprobs") or []
+        if not lps:
+            return None
+        top = lps[0].get("top_logprobs") or [lps[0]]
+        import math
+
+        def mass(words: tuple[str, ...]) -> float:
+            return sum(math.exp(float(t.get("logprob", -99))) for t in top
+                       if str(t.get("token") or "").strip().upper() in words)
+
+        y, n = mass(yes), mass(no)
+        return y / (y + n) if y + n > 0 else None
+
     def _safe_point(self) -> None:
         """Before every request: wait while the governor pauses (with the model unloaded, so
         the VRAM is free for the game), and step down to the small model when Silent mode
@@ -663,6 +694,9 @@ class LazyLLM:
 
     def json(self, *args, **kwargs) -> dict:
         return self._get().json(*args, **kwargs)
+
+    def yes_prob(self, *args, **kwargs) -> float | None:
+        return self._get().yes_prob(*args, **kwargs)
 
     def __getattr__(self, name: str):  # calls, retries, seconds, tokens_per_second, load_seconds
         if self._llm is None:

@@ -9,6 +9,231 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## [1.2.84] - 2026-12-04
+This update makes clip titles much better, especially in Turkish: they now make sense, use real words and tell what happened in the game. There are no new features.
+
+### Improved
+- **Titles that make sense:** SharkyClips now quotes something you said only when it heard it clearly. When the words are not clear, the title tells what happened in the game instead, for example "VIKTOR İLE PENTAKILL ATTIM!".
+- **Every word is checked:** each word in a title must be a real word, a game word (champion and item names, KILL, PENTA, ACE...) or one of your own words in Settings → Caption words. A Turkish spelling dictionary now comes with the app, so this also works offline.
+- **A safe title when the AI fails:** if the AI can't write a good title in three tries, you get a simple, correct title about the moment (a pentakill, a stolen Baron, a death or a win).
+- **An editor scores every title:** the AI writes several titles for each clip, and a strict Turkish editor gives each one a score. Only the best title with a high enough score is used. If none is good enough, you get a safe title instead. Safe titles are now different for each clip of a stream and follow your channel's style: capitals and emojis, sometimes in two parts, like "BARONU ÇALDIK! ORTALIĞI PATLATTIK! 💥😱". Titles are also shorter now (8 words at most), because long titles went wrong more often.
+- **Your channel's style:** the AI now looks at the most watched titles of your channel to learn your style. It takes only the style, never the words.
+- **Hashtags for each clip:** every clip gets 3 to 5 hashtags about its own game, champion and moment, after your channel tag. The same general set no longer appears on every clip.
+- **Descriptions follow the same rules** as titles.
+
+### Fixed
+- **Hidden swear words in titles:** titles like "ZAYR* ZAYR* ZAYR*" are gone. A title with a hidden (starred) word is never used.
+- **"New titles" brought the old ones back:** when you asked for new titles, the old bad titles could come back into the list. Now they don't.
+- **The game lobby counted as a game:** SharkyClips could pause its work while only the game's lobby was open (for example the League of Legends client). Now only a real match counts. Pausing while you play is now off by default; you can turn it on in Settings → Performance ("A game's match is running").
+
+<!-- lang:tr -->
+**Türkçe**
+
+Bu güncelleme klip başlıklarını, özellikle Türkçede, çok daha iyi yapıyor: başlıklar artık anlamlı, gerçek kelimelerle yazılıyor ve oyunda ne olduğunu anlatıyor. Yeni özellik yok.
+
+### İyileştirmeler
+- **Anlamlı başlıklar:** SharkyClips artık söylediğin bir sözü sadece net duyduysa alıntılıyor. Kelimeler net değilse başlık onun yerine oyunda ne olduğunu anlatıyor, örneğin "VIKTOR İLE PENTAKILL ATTIM!".
+- **Her kelime kontrol ediliyor:** başlıktaki her kelime gerçek bir kelime, bir oyun terimi (şampiyon ve eşya adları, KILL, PENTA, ACE...) ya da Ayarlar → Altyazı kelimeleri listendeki kendi kelimelerinden biri olmalı. Uygulamayla birlikte artık bir Türkçe yazım sözlüğü geliyor, yani bu internetsiz de çalışıyor.
+- **Yapay zekâ başaramazsa güvenli başlık:** yapay zekâ üç denemede iyi bir başlık yazamazsa ana dair basit ve doğru bir başlık alıyorsun (pentakill, çalınan Baron, ölüm ya da galibiyet).
+- **Her başlığı bir editör puanlıyor:** yapay zekâ her klip için birkaç başlık yazıyor, titiz bir Türkçe editör her birine puan veriyor. Sadece puanı yeterince yüksek olan en iyi başlık kullanılıyor. Hiçbiri yeterince iyi değilse onun yerine güvenli bir başlık geliyor. Güvenli başlıklar artık bir yayının her klibinde farklı ve kanalının tarzında: büyük harf ve emoji, bazen iki parça, örneğin "BARONU ÇALDIK! ORTALIĞI PATLATTIK! 💥😱". Başlıklar artık daha kısa (en fazla 8 kelime), çünkü uzun başlıklar daha sık bozuluyordu.
+- **Kanalının tarzı:** yapay zekâ artık tarzını öğrenmek için kanalının en çok izlenen başlıklarına bakıyor. Sadece tarzı alıyor, kelimeleri asla kopyalamıyor.
+- **Her klibe kendi hashtag'leri:** her klip, kanal etiketinden sonra kendi oyunu, şampiyonu ve anı hakkında 3-5 hashtag alıyor. Aynı genel set artık her klipte tekrar etmiyor.
+- **Açıklamalar da** başlıklarla aynı kurallardan geçiyor.
+
+### Düzeltmeler
+- **Başlıklarda gizli küfürler:** "ZAYR* ZAYR* ZAYR*" gibi başlıklar artık yok. Gizlenmiş (yıldızlı) kelime içeren bir başlık hiç kullanılmıyor.
+- **"Yeni başlıklar" eskileri geri getiriyordu:** yeni başlık istediğinde eski kötü başlıklar listeye geri dönebiliyordu. Artık dönmüyor.
+- **Oyun lobisi oyun sayılıyordu:** SharkyClips, sadece oyunun lobisi açıkken (örneğin League of Legends istemcisi) işini durdurabiliyordu. Artık sadece gerçek bir maç sayılıyor. Oyun oynarken durdurma artık varsayılan olarak kapalı; Ayarlar → Performans'tan ("Bir oyunun maçı açık") açabilirsin.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+Esta actualización mejora mucho los títulos de los clips, sobre todo en turco: ahora tienen sentido, usan palabras reales y cuentan lo que pasó en el juego. No hay funciones nuevas.
+
+### Mejoras
+- **Títulos con sentido:** SharkyClips ahora cita algo que dijiste solo cuando lo oyó con claridad. Si las palabras no se oyen bien, el título cuenta lo que pasó en el juego, por ejemplo "VIKTOR İLE PENTAKILL ATTIM!".
+- **Se revisa cada palabra:** cada palabra del título debe ser una palabra real, una palabra del juego (nombres de campeones y objetos, KILL, PENTA, ACE...) o una de tus propias palabras en Ajustes → Palabras de los subtítulos. Ahora la app incluye un diccionario ortográfico turco, así que también funciona sin conexión.
+- **Un título seguro si la IA falla:** si la IA no logra un buen título en tres intentos, recibes un título simple y correcto sobre el momento (un pentakill, un Barón robado, una muerte o una victoria).
+- **Un editor puntúa cada título:** la IA escribe varios títulos para cada clip y un editor de turco muy estricto le da una puntuación a cada uno. Solo se usa el mejor título con una puntuación suficiente. Si ninguno es lo bastante bueno, recibes un título seguro. Los títulos seguros ahora son distintos en cada clip de una transmisión y siguen el estilo de tu canal: mayúsculas y emojis, a veces en dos partes, como "BARONU ÇALDIK! ORTALIĞI PATLATTIK! 💥😱". Los títulos también son más cortos (8 palabras como máximo), porque los largos fallaban más a menudo.
+- **El estilo de tu canal:** la IA ahora mira los títulos más vistos de tu canal para aprender tu estilo. Solo toma el estilo, nunca las palabras.
+- **Hashtags para cada clip:** cada clip recibe de 3 a 5 hashtags sobre su propio juego, campeón y momento, después de la etiqueta de tu canal. El mismo grupo general ya no aparece en todos los clips.
+- **Las descripciones siguen las mismas reglas** que los títulos.
+
+### Correcciones
+- **Palabrotas ocultas en los títulos:** ya no hay títulos como "ZAYR* ZAYR* ZAYR*". Nunca se usa un título con una palabra oculta (con asteriscos).
+- **"Nuevos títulos" traía los antiguos:** al pedir títulos nuevos, los títulos malos antiguos podían volver a la lista. Ya no pasa.
+- **El lobby del juego contaba como juego:** SharkyClips podía pausar su trabajo cuando solo estaba abierto el lobby del juego (por ejemplo, el cliente de League of Legends). Ahora solo cuenta una partida real. Pausar mientras juegas ahora está apagado por defecto; puedes activarlo en Ajustes → Rendimiento.
+
+</details>
+
+<details><summary>Português</summary>
+
+<!-- lang:pt -->
+Esta atualização deixa os títulos dos clipes muito melhores, principalmente em turco: agora eles fazem sentido, usam palavras reais e contam o que aconteceu no jogo. Não há novos recursos.
+
+### Melhorias
+- **Títulos que fazem sentido:** o SharkyClips agora cita algo que você disse só quando ouviu com clareza. Se as palavras não estão claras, o título conta o que aconteceu no jogo, por exemplo "VIKTOR İLE PENTAKILL ATTIM!".
+- **Cada palavra é verificada:** cada palavra do título precisa ser uma palavra real, uma palavra do jogo (nomes de campeões e itens, KILL, PENTA, ACE...) ou uma das suas palavras em Configurações → Palavras das legendas. Agora o app vem com um dicionário ortográfico turco, então isso funciona também sem internet.
+- **Um título seguro quando a IA falha:** se a IA não conseguir um bom título em três tentativas, você recebe um título simples e correto sobre o momento (um pentakill, um Barão roubado, uma morte ou uma vitória).
+- **Um editor dá nota a cada título:** a IA escreve vários títulos para cada clipe, e um editor de turco bem rigoroso dá uma nota a cada um. Só o melhor título com nota suficiente é usado. Se nenhum for bom o bastante, você recebe um título seguro. Os títulos seguros agora são diferentes em cada clipe de uma live e seguem o estilo do seu canal: maiúsculas e emojis, às vezes em duas partes, como "BARONU ÇALDIK! ORTALIĞI PATLATTIK! 💥😱". Os títulos também estão mais curtos (no máximo 8 palavras), porque os longos davam errado com mais frequência.
+- **O estilo do seu canal:** a IA agora olha os títulos mais vistos do seu canal para aprender o seu estilo. Ela pega só o estilo, nunca as palavras.
+- **Hashtags para cada clipe:** cada clipe recebe de 3 a 5 hashtags sobre o próprio jogo, campeão e momento, depois da tag do seu canal. O mesmo conjunto geral não aparece mais em todos os clipes.
+- **As descrições seguem as mesmas regras** dos títulos.
+
+### Correções
+- **Palavrões escondidos nos títulos:** títulos como "ZAYR* ZAYR* ZAYR*" acabaram. Um título com uma palavra escondida (com asteriscos) nunca é usado.
+- **"Novos títulos" trazia os antigos de volta:** ao pedir novos títulos, os títulos ruins antigos podiam voltar para a lista. Agora não voltam.
+- **O lobby do jogo contava como jogo:** o SharkyClips podia pausar o trabalho quando só o lobby do jogo estava aberto (por exemplo, o cliente do League of Legends). Agora só uma partida de verdade conta. Pausar enquanto você joga agora vem desligado; você pode ligar em Configurações → Desempenho.
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+Dieses Update macht die Clip-Titel viel besser, vor allem auf Türkisch: sie ergeben jetzt Sinn, nutzen echte Wörter und erzählen, was im Spiel passiert ist. Es gibt keine neuen Funktionen.
+
+### Verbessert
+- **Titel mit Sinn:** SharkyClips zitiert jetzt nur dann etwas, das du gesagt hast, wenn es klar zu hören war. Sind die Wörter unklar, erzählt der Titel stattdessen, was im Spiel passiert ist, zum Beispiel "VIKTOR İLE PENTAKILL ATTIM!".
+- **Jedes Wort wird geprüft:** jedes Wort im Titel muss ein echtes Wort sein, ein Spielbegriff (Champion- und Item-Namen, KILL, PENTA, ACE...) oder eines deiner eigenen Wörter unter Einstellungen → Untertitel-Wörter. Ein türkisches Rechtschreibwörterbuch ist jetzt in der App, also klappt das auch offline.
+- **Ein sicherer Titel, wenn die KI scheitert:** schafft die KI in drei Versuchen keinen guten Titel, bekommst du einen einfachen, richtigen Titel über den Moment (ein Pentakill, ein gestohlener Baron, ein Tod oder ein Sieg).
+- **Ein Lektor bewertet jeden Titel:** die KI schreibt für jeden Clip mehrere Titel, und ein strenger Türkisch-Lektor gibt jedem eine Punktzahl. Nur der beste Titel mit genug Punkten wird verwendet. Ist keiner gut genug, bekommst du stattdessen einen sicheren Titel. Sichere Titel sind jetzt bei jedem Clip eines Streams anders und folgen dem Stil deines Kanals: Großbuchstaben und Emojis, manchmal in zwei Teilen, wie "BARONU ÇALDIK! ORTALIĞI PATLATTIK! 💥😱". Titel sind außerdem kürzer (höchstens 8 Wörter), weil lange Titel öfter schiefgingen.
+- **Der Stil deines Kanals:** die KI schaut sich jetzt die meistgesehenen Titel deines Kanals an, um deinen Stil zu lernen. Sie nimmt nur den Stil, nie die Wörter.
+- **Hashtags für jeden Clip:** jeder Clip bekommt nach deinem Kanal-Tag 3 bis 5 Hashtags zu seinem eigenen Spiel, Champion und Moment. Dieselbe allgemeine Gruppe steht nicht mehr unter jedem Clip.
+- **Beschreibungen folgen denselben Regeln** wie Titel.
+
+### Behoben
+- **Versteckte Schimpfwörter in Titeln:** Titel wie "ZAYR* ZAYR* ZAYR*" sind weg. Ein Titel mit einem versteckten Wort (mit Sternchen) wird nie benutzt.
+- **"Neue Titel" brachte die alten zurück:** wenn du neue Titel wolltest, konnten die alten schlechten Titel wieder in der Liste landen. Jetzt nicht mehr.
+- **Die Spiel-Lobby zählte als Spiel:** SharkyClips konnte seine Arbeit pausieren, wenn nur die Lobby des Spiels offen war (zum Beispiel der League-of-Legends-Client). Jetzt zählt nur eine echte Runde. Pausieren beim Spielen ist jetzt standardmäßig aus; du kannst es unter Einstellungen → Leistung einschalten.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+Cette mise à jour rend les titres des clips bien meilleurs, surtout en turc : ils ont maintenant du sens, utilisent de vrais mots et racontent ce qui s'est passé dans le jeu. Il n'y a pas de nouvelles fonctions.
+
+### Améliorations
+- **Des titres qui ont du sens :** SharkyClips ne cite maintenant ce que tu as dit que s'il l'a entendu clairement. Si les mots ne sont pas clairs, le titre raconte plutôt ce qui s'est passé dans le jeu, par exemple « VIKTOR İLE PENTAKILL ATTIM! ».
+- **Chaque mot est vérifié :** chaque mot du titre doit être un vrai mot, un mot du jeu (noms de champions et d'objets, KILL, PENTA, ACE...) ou un de tes propres mots dans Réglages → Mots des sous-titres. Un dictionnaire orthographique turc est maintenant inclus dans l'app, donc cela marche aussi hors ligne.
+- **Un titre sûr quand l'IA échoue :** si l'IA n'arrive pas à écrire un bon titre en trois essais, tu reçois un titre simple et correct sur le moment (un pentakill, un Baron volé, une mort ou une victoire).
+- **Un correcteur note chaque titre :** l'IA écrit plusieurs titres pour chaque clip, et un correcteur de turc très strict donne une note à chacun. Seul le meilleur titre avec une note suffisante est utilisé. Si aucun n'est assez bon, tu reçois un titre sûr à la place. Les titres sûrs sont maintenant différents pour chaque clip d'un live et suivent le style de ta chaîne : majuscules et emojis, parfois en deux parties, comme "BARONU ÇALDIK! ORTALIĞI PATLATTIK! 💥😱". Les titres sont aussi plus courts (8 mots au maximum), car les titres longs se trompaient plus souvent.
+- **Le style de ta chaîne :** l'IA regarde maintenant les titres les plus vus de ta chaîne pour apprendre ton style. Elle prend seulement le style, jamais les mots.
+- **Des hashtags pour chaque clip :** chaque clip reçoit 3 à 5 hashtags sur son propre jeu, son champion et son moment, après le tag de ta chaîne. Le même groupe général n'apparaît plus sur chaque clip.
+- **Les descriptions suivent les mêmes règles** que les titres.
+
+### Corrections
+- **Des gros mots cachés dans les titres :** les titres comme « ZAYR* ZAYR* ZAYR* » ont disparu. Un titre avec un mot caché (avec des étoiles) n'est jamais utilisé.
+- **« Nouveaux titres » ramenait les anciens :** quand tu demandais de nouveaux titres, les anciens mauvais titres pouvaient revenir dans la liste. Ce n'est plus le cas.
+- **Le salon du jeu comptait comme un jeu :** SharkyClips pouvait mettre son travail en pause quand seul le salon du jeu était ouvert (par exemple le client de League of Legends). Maintenant, seule une vraie partie compte. La pause pendant que tu joues est désormais désactivée par défaut ; tu peux l'activer dans Réglages → Performance.
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+Ez a frissítés sokkal jobbá teszi a klipcímeket, főleg törökül: most van értelmük, valódi szavakat használnak, és elmondják, mi történt a játékban. Új funkció nincs.
+
+### Fejlesztések
+- **Értelmes címek:** a SharkyClips most csak akkor idéz valamit, amit mondtál, ha tisztán hallotta. Ha a szavak nem tiszták, a cím inkább azt mondja el, mi történt a játékban, például „VIKTOR İLE PENTAKILL ATTIM!”.
+- **Minden szót ellenőriz:** a cím minden szava legyen valódi szó, játékszó (hősök és tárgyak nevei, KILL, PENTA, ACE...) vagy a saját szavaid egyike a Beállítások → Feliratszavak listában. Az alkalmazás most egy török helyesírási szótárral érkezik, így ez internet nélkül is működik.
+- **Biztonságos cím, ha az AI nem boldogul:** ha az AI három próbálkozásra sem ír jó címet, egy egyszerű, helyes címet kapsz a pillanatról (pentakill, ellopott Baron, halál vagy győzelem).
+- **Egy szerkesztő pontozza a címeket:** az AI minden kliphez több címet ír, és egy szigorú török szerkesztő mindegyikre pontszámot ad. Csak a legjobb, elég magas pontszámú cím kerül fel. Ha egyik sem elég jó, helyette biztonságos címet kapsz. A biztonságos címek most egy adás minden klipjénél mások, és a csatornád stílusát követik: nagybetűk és emojik, néha két részben, például "BARONU ÇALDIK! ORTALIĞI PATLATTIK! 💥😱". A címek rövidebbek is lettek (legfeljebb 8 szó), mert a hosszú címek gyakrabban rontottak el.
+- **A csatornád stílusa:** az AI most a csatornád legnézettebb címeit nézi meg, hogy megtanulja a stílusodat. Csak a stílust veszi át, a szavakat soha.
+- **Hashtagek minden klipnek:** minden klip a csatornacímkéd után 3-5 hashtaget kap a saját játékáról, hőséről és pillanatáról. Ugyanaz az általános csomag már nem jelenik meg minden klipen.
+- **A leírások ugyanazokat a szabályokat követik,** mint a címek.
+
+### Javítások
+- **Rejtett káromkodás a címekben:** az olyan címek, mint a „ZAYR* ZAYR* ZAYR*”, eltűntek. Rejtett (csillagos) szót tartalmazó címet soha nem használ.
+- **Az „Új címek” visszahozta a régieket:** amikor új címeket kértél, a régi rossz címek visszakerülhettek a listába. Most már nem.
+- **A játék lobbija játéknak számított:** a SharkyClips megállíthatta a munkáját, amikor csak a játék lobbija volt nyitva (például a League of Legends kliense). Most csak egy valódi meccs számít. A játék közbeni megállás mostantól alapból ki van kapcsolva; a Beállítások → Teljesítmény alatt kapcsolhatod be.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+Это обновление делает заголовки клипов намного лучше, особенно на турецком: теперь они осмысленные, состоят из настоящих слов и рассказывают, что произошло в игре. Новых функций нет.
+
+### Улучшения
+- **Осмысленные заголовки:** SharkyClips теперь цитирует ваши слова, только если ясно их расслышал. Если слова неясны, заголовок рассказывает, что произошло в игре, например «VIKTOR İLE PENTAKILL ATTIM!».
+- **Проверяется каждое слово:** каждое слово заголовка должно быть настоящим словом, игровым словом (имена чемпионов и предметов, KILL, PENTA, ACE...) или одним из ваших слов в Настройки → Слова для субтитров. Теперь в приложение входит турецкий орфографический словарь, поэтому это работает и без интернета.
+- **Надёжный заголовок, если ИИ не справился:** если ИИ не написал хороший заголовок за три попытки, вы получите простой и правильный заголовок о моменте (пентакилл, украденный Барон, смерть или победа).
+- **Редактор оценивает каждый заголовок:** ИИ пишет для каждого клипа несколько заголовков, а строгий редактор турецкого языка ставит каждому оценку. Используется только лучший заголовок с достаточно высокой оценкой. Если ни один не подходит, вы получаете надёжный заголовок. Надёжные заголовки теперь разные для каждого клипа одного стрима и следуют стилю вашего канала: заглавные буквы и эмодзи, иногда из двух частей, например "BARONU ÇALDIK! ORTALIĞI PATLATTIK! 💥😱". Заголовки стали и короче (не больше 8 слов), потому что длинные чаще получались с ошибками.
+- **Стиль вашего канала:** ИИ теперь смотрит на самые просматриваемые заголовки вашего канала, чтобы понять ваш стиль. Он берёт только стиль, а не слова.
+- **Хэштеги для каждого клипа:** каждый клип получает после тега канала 3-5 хэштегов о своей игре, чемпионе и моменте. Один и тот же общий набор больше не появляется у каждого клипа.
+- **Описания проходят те же правила,** что и заголовки.
+
+### Исправления
+- **Скрытые ругательства в заголовках:** заголовков вроде «ZAYR* ZAYR* ZAYR*» больше нет. Заголовок со скрытым словом (со звёздочками) никогда не используется.
+- **«Новые заголовки» возвращали старые:** когда вы просили новые заголовки, старые плохие могли вернуться в список. Теперь нет.
+- **Лобби игры считалось игрой:** SharkyClips мог ставить работу на паузу, когда было открыто только лобби игры (например, клиент League of Legends). Теперь считается только настоящий матч. Пауза во время игры теперь по умолчанию выключена; её можно включить в Настройки → Производительность.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+يجعل هذا التحديث عناوين المقاطع أفضل بكثير، خاصةً بالتركية، إذ أصبحت مفهومة، وتستخدم كلمات حقيقية، وتحكي ما حدث في اللعبة. لا توجد ميزات جديدة.
+
+### تحسينات
+- **عناوين مفهومة:** لم يعد SharkyClips يقتبس كلامك إلا إذا سمعه بوضوح. وإذا لم تكن الكلمات واضحة، يحكي العنوان ما حدث في اللعبة بدلاً من ذلك، مثل "VIKTOR İLE PENTAKILL ATTIM!".
+- **فحص كل كلمة:** يجب أن تكون كل كلمة في العنوان كلمة حقيقية، أو كلمة من اللعبة (أسماء الأبطال والأدوات، KILL، PENTA، ACE...)، أو إحدى كلماتك في الإعدادات ← كلمات الترجمة. يأتي التطبيق الآن مع قاموس إملائي تركي، لذا يعمل هذا دون اتصال أيضاً.
+- **عنوان آمن عندما يفشل الذكاء الاصطناعي:** إذا لم يكتب الذكاء الاصطناعي عنواناً جيداً في ثلاث محاولات، تحصل على عنوان بسيط وصحيح عن اللحظة (بنتاكيل، أو بارون مسروق، أو موت، أو فوز).
+- **محرر يقيّم كل عنوان:** يكتب الذكاء الاصطناعي عدة عناوين لكل مقطع، ويعطي محرر صارم للغة التركية كل عنوان درجة. لا يُستخدم إلا أفضل عنوان بدرجة عالية بما يكفي. وإذا لم يكن أي عنوان جيدًا بما يكفي، تحصل على عنوان آمن بدلًا منه. صارت العناوين الآمنة مختلفة لكل مقطع من البث نفسه وتتبع أسلوب قناتك: أحرف كبيرة ورموز تعبيرية، وأحيانًا من جزأين، مثل "BARONU ÇALDIK! ORTALIĞI PATLATTIK! 💥😱". وصارت العناوين أقصر أيضًا (8 كلمات على الأكثر)، لأن العناوين الطويلة كانت تخطئ أكثر.
+- **أسلوب قناتك:** ينظر الذكاء الاصطناعي الآن إلى أكثر عناوين قناتك مشاهدة ليتعلم أسلوبك. يأخذ الأسلوب فقط، ولا ينسخ الكلمات أبداً.
+- **وسوم لكل مقطع:** يحصل كل مقطع على 3 إلى 5 وسوم عن لعبته وبطله ولحظته، بعد وسم قناتك. لم تعد المجموعة العامة نفسها تظهر على كل مقطع.
+- **الأوصاف تتبع القواعد نفسها** التي تتبعها العناوين.
+
+### إصلاحات
+- **شتائم مخفية في العناوين:** اختفت عناوين مثل "ZAYR* ZAYR* ZAYR*". لا يُستخدم أبداً عنوان فيه كلمة مخفية (بنجوم).
+- **"عناوين جديدة" كانت تعيد القديمة:** عندما كنت تطلب عناوين جديدة، كانت العناوين القديمة السيئة قد تعود إلى القائمة. لم يعد ذلك يحدث.
+- **كانت ردهة اللعبة تُحسب لعبة:** كان SharkyClips قد يوقف عمله مؤقتاً عندما تكون ردهة اللعبة فقط مفتوحة (مثل عميل League of Legends). الآن تُحسب المباراة الحقيقية فقط. أصبح الإيقاف المؤقت أثناء اللعب متوقفاً افتراضياً، ويمكنك تشغيله من الإعدادات ← الأداء.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+此更新让片段标题好了很多，尤其是土耳其语标题：现在标题有意义、使用真实的词，并讲清游戏中发生了什么。没有新功能。
+
+### 改进
+- **有意义的标题：** SharkyClips 现在只有在清楚听到你说的话时才会引用它。如果话听不清，标题会改为讲述游戏中发生了什么，例如“VIKTOR İLE PENTAKILL ATTIM!”。
+- **检查每个词：** 标题中的每个词都必须是真实的词、游戏用词（英雄和装备名称、KILL、PENTA、ACE……）或你在“设置 → 字幕词汇”中的自己的词。应用现在自带土耳其语拼写词典，所以离线也能用。
+- **AI 失败时的安全标题：** 如果 AI 三次都写不出好标题，你会得到一个关于这一刻的简单、正确的标题（五杀、抢到大龙、阵亡或胜利）。
+- **编辑为每个标题打分：** AI 为每个片段写几个标题，一位严格的土耳其语编辑给每个标题打分。只有分数够高的最佳标题才会被使用。如果没有一个够好，你会得到一个安全标题。现在同一场直播的每个片段的安全标题都不一样，并且符合你的频道风格：全大写加表情符号，有时分成两部分，例如 "BARONU ÇALDIK! ORTALIĞI PATLATTIK! 💥😱"。标题也更短了（最多 8 个词），因为长标题更容易出错。
+- **你的频道风格：** AI 现在会参考你频道观看次数最多的标题来学习你的风格。它只学风格，从不照抄文字。
+- **每个片段自己的话题标签：** 每个片段在你的频道标签之后获得 3 到 5 个关于其游戏、英雄和时刻的话题标签。同一组通用标签不再出现在每个片段上。
+- **描述也遵循** 与标题相同的规则。
+
+### 修复
+- **标题中隐藏的脏话：** 像“ZAYR* ZAYR* ZAYR*”这样的标题没有了。含有隐藏词（带星号）的标题永远不会被使用。
+- **“新标题”会带回旧标题：** 你要求新标题时，旧的差标题可能回到列表中。现在不会了。
+- **游戏大厅被当成游戏：** 以前只要打开游戏大厅（例如 League of Legends 客户端），SharkyClips 就可能暂停工作。现在只有真正的对局才算。玩游戏时暂停现在默认关闭；你可以在“设置 → 性能”中打开。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+このアップデートで、クリップのタイトルが特にトルコ語でずっと良くなり、意味が通り、実在する言葉を使い、ゲームで何が起きたかを伝えます。新機能はありません。
+
+### 改善
+- **意味の通るタイトル：** SharkyClips は、あなたの言葉をはっきり聞き取れたときだけ引用するようになりました。言葉がはっきりしないときは、代わりにゲームで何が起きたかをタイトルにします。例：「VIKTOR İLE PENTAKILL ATTIM!」。
+- **すべての単語をチェック：** タイトルの各単語は、実在する単語、ゲーム用語（チャンピオンやアイテムの名前、KILL、PENTA、ACE…）、または「設定 → 字幕の単語」にある自分の単語でなければなりません。アプリにトルコ語のスペル辞書が付属したので、オフラインでも使えます。
+- **AI が失敗したときの安全なタイトル：** AI が3回試しても良いタイトルを書けないときは、その場面についてのシンプルで正しいタイトルになります（ペンタキル、奪ったバロン、デス、勝利）。
+- **エディターがすべてのタイトルを採点：** AI は各クリップにいくつかのタイトルを書き、厳しいトルコ語エディターがそれぞれに点数をつけます。点数が十分に高い一番良いタイトルだけが使われます。どれも足りないときは、代わりに安全なタイトルになります。安全なタイトルは、同じ配信のクリップごとに違うものになり、チャンネルのスタイル（大文字と絵文字、ときには2つの部分）に合わせます。例："BARONU ÇALDIK! ORTALIĞI PATLATTIK! 💥😱"。タイトルも短くなりました（最大8語）。長いタイトルほど間違いが多かったためです。
+- **あなたのチャンネルのスタイル：** AI はあなたのチャンネルで最も見られたタイトルを参考に、スタイルを学ぶようになりました。まねるのはスタイルだけで、言葉はコピーしません。
+- **クリップごとのハッシュタグ：** 各クリップは、チャンネルタグの後に、そのゲーム、チャンピオン、場面についての3〜5個のハッシュタグが付きます。同じ一般的なセットがすべてのクリップに付くことはなくなりました。
+- **説明文もタイトルと同じルール** でチェックされます。
+
+### 修正
+- **タイトル内の隠れた悪口：** 「ZAYR* ZAYR* ZAYR*」のようなタイトルはなくなりました。伏せ字（星印）の単語を含むタイトルは使われません。
+- **「新しいタイトル」で古いタイトルが戻っていた：** 新しいタイトルを頼むと、古い悪いタイトルがリストに戻ることがありました。今は戻りません。
+- **ゲームのロビーがゲームとして扱われていた：** ゲームのロビー（例：League of Legends のクライアント）が開いているだけで、SharkyClips が作業を一時停止することがありました。今は実際の試合だけが対象です。プレイ中の一時停止は初期設定でオフになりました。「設定 → パフォーマンス」でオンにできます。
+
+</details>
+
 ## [1.2.83] - 2026-12-04
 This update fixes problems with Kick links, with links that seemed to do nothing, and with the app closing on some older PCs. There are no new features.
 

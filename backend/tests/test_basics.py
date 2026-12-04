@@ -46,6 +46,11 @@ def test_turkish_question_particle_harmony():
     fixed, changes = fix_tr_question_particle("pompalı mi bu")
     assert fixed == "pompalı mı bu"
     assert changes == [("mi", "mı")]
+    # 1.2.84 quality gate: endings in an ALL CAPS title ("İNANIR MİSİNİZ" from the AI)
+    assert fix_tr_question_particle("İNANIR MİSİNİZ?!")[0] == "İNANIR MISINIZ?!"
+    assert fix_tr_question_particle("KAZANDIK MİYDİK?")[0] == "KAZANDIK MIYDIK?"
+    assert fix_tr_question_particle("OLDU Mİ?")[0] == "OLDU MU?"
+    assert fix_tr_question_particle("MİLLET GELDİ")[0] == "MİLLET GELDİ"  # not a particle
 
 
 def test_strip_emoji():

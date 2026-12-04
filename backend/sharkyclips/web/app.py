@@ -982,7 +982,15 @@ def api_licenses() -> dict:
 
     return {"app": {"name": "SharkyClips", "version": __version__, "license": "MIT"},
             "groups": [{"id": "voice", "items": dub.LICENSES}, {"id": "covers", "items": imagegen.LICENSES},
-                       {"id": "swears", "items": align.LICENSES}, {"id": "ui", "items": UI_LICENSES}]}
+                       {"id": "swears", "items": align.LICENSES}, {"id": "ui", "items": UI_LICENSES},
+                       {"id": "dict", "items": DICT_LICENSES}]}
+
+
+# 1.2.84: the Turkish spelling dictionary bundled for the title check (titles/dict, licence next to it)
+DICT_LICENSES = [
+    {"name": "hunspell-tr", "by": "Turkish Data Depository (tdd-ai)", "license": "MPL-2.0",
+     "license_url": "https://www.mozilla.org/en-US/MPL/2.0/", "source_url": "https://github.com/tdd-ai/hunspell-tr"},
+]
 
 
 # 1.2.65: the fonts and icons bundled into the UI (no network for fonts)
@@ -1112,7 +1120,7 @@ def _personal(cfg: dict) -> dict | None:
     return personal.clean(cfg.get("ui_personal"))
 
 
-PERF_BOOLS = ("perf_pause_fullscreen", "perf_pause_video", "perf_pause_busy", "perf_idle_only")
+PERF_BOOLS = ("perf_pause_games", "perf_pause_fullscreen", "perf_pause_video", "perf_pause_busy", "perf_idle_only")
 
 
 def _perf_view(cfg: dict) -> dict:

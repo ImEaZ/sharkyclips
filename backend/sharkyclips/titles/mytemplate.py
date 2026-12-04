@@ -596,11 +596,30 @@ def assemble(sentences: list[str], tpl: dict, lang: str, polish=None,
 
     s = tpl["s"]
     sents = [(polish(x) if polish else " ".join(str(x).split())).strip() for x in sentences if str(x).strip()]
-    sents = [x for x in sents if x]
+    # 1.2.84 quality gate: a "sentence" left with no letters (a removed quote: ".") made ". , iyi seyirler!"
+    # ... and a sentence starting with punctuation (", iyi seyirler!") the same
+    sents = [x.lstrip(" ,;:.!?…，、。！？") for x in sents if x and any(ch.isalpha() for ch in x)]
     if not sents:
         return ""
-    sents[0] = _lower_first(_strip_intro(sents[0], s, lang), lang, keep)
     outro = s["outro"]
+    # a last "sentence" that is only the outro closes the one before it ("ederiz! iyi seyirler!" ->
+    # "ederiz, iyi seyirler!"): the code below adds the outro back
+    if len(sents) > 1 and lexicon.lower(sents[-1], lang).strip(" .!?…。！？") == \
+            lexicon.lower(outro, lang).strip(" .!?…。！？"):
+        sents.pop()
+    sents[0] = _lower_first(_strip_intro(sents[0], s, lang), lang, keep)
+    # ... and an outro in the middle ("güldürdüm, iyi seyirler! Viktor Penta, iyi seyirler!"): only the end says it
+    o_low = lexicon.lower(outro, lang).rstrip("!！ ")
+    mid = []
+    for x in sents[:-1]:
+        low = lexicon.lower(x, lang).rstrip(" .!?…。！？")
+        if low.endswith(o_low):
+            x = x.rstrip(" .!?…。！？")[: len(x.rstrip(" .!?…。！？")) - len(o_low)].rstrip(" ,，、")
+            if not any(ch.isalpha() for ch in x):
+                continue
+            x += "。" if lang in ("zh", "ja") else "."
+        mid.append(x)
+    sents = mid + sents[-1:]
     # "...bitirdim. iyi seyirler!" -> "...bitirdim, iyi seyirler!" (the outro closes the last sentence)
     last = sents[-1].rstrip()
     if lexicon.lower(last, lang).endswith(lexicon.lower(outro, lang)) and len(last) > len(outro) + 2:
@@ -697,13 +716,18 @@ def check_description(text: str, fmt: str, tpl: dict, lang: str, allowed_text: s
 
 def fallback_description(tpl: dict, fmt: str, lang: str, game_name: str, facts: dict) -> str:
     """No AI available (or no usable answer): a short general text from the facts only."""
+    from . import quality
+
     names = [t["term"] for t in (facts.get("terms") or []) if t.get("kind") in NAME_KINDS][:2]
     events = [e.get("label") for e in (facts.get("events") or []) if e.get("label")][:1]
     g = game_name or ""
     if lang == "tr":
         first = (f"{g} oynadık" if g else "oyuna girdik") + (f", {' ve '.join(names)} ile sahaya çıktık" if names else "")
         sents = [first + "."]
-        if events and fmt != "short":
+        ev_tr = [quality.EVENT_SENTENCE_TR[k] for k in quality.event_keys(facts) if k in quality.EVENT_SENTENCE_TR][:1]
+        if ev_tr:  # 1.2.84: the event in plain Turkish, also on Shorts ("Pentakill attım.")
+            sents.append(ev_tr[0])
+        elif events and fmt != "short":
             sents.append(f"Maçın en güzel anı {events[0].lower()} oldu.")
         if fmt != "short":
             sents.append("Tansiyon hiç düşmedi, sonuna kadar mücadele ettik.")

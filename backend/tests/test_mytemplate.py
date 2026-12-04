@@ -114,6 +114,26 @@ def test_description_layout_and_sentence_counts():
     assert not M.check_description(short, "short", t, "tr", "dört")
 
 
+def test_description_has_no_stray_comma_and_one_outro():
+    """1.2.84 quality gate (owner's Viktor project): ". , iyi seyirler!" when the AI's last sentence was
+    left empty, and "güldürdüm, iyi seyirler! Viktor Penta, iyi seyirler!" when it said the outro early."""
+    t = _tpl()
+    d = M.assemble(["Viktor şok oluyor ve 'Herkesin ölçüsü var' diye bağırıyor.", "."], t, "tr")
+    para = d.split(chr(10) * 2)[0]
+    assert ". ," not in para and para.endswith("bağırıyor, iyi seyirler!"), para
+    d = M.assemble(["Ahri'yi öldürdüm ve takımı güldürdüm, iyi seyirler!", "Viktor Penta"], t, "tr")
+    para = d.split(chr(10) * 2)[0]
+    assert para.count("iyi seyirler") == 1 and "güldürdüm. Viktor Penta, iyi seyirler!" in para, para
+    d = M.assemble(["Pentakill attım.", "İyi seyirler!", "Sonra kazandık"], t, "tr")
+    para = d.split(chr(10) * 2)[0]
+    assert para.count("seyirler") == 1 and para.endswith("Sonra kazandık, iyi seyirler!"), para
+    # the gate's Cassi #5 / #8 and Camille #7: the AI's last "sentence" was ", iyi seyirler!" / "iyi seyirler!"
+    for last in (", iyi seyirler!", "iyi seyirler!", "İyi seyirler."):
+        d = M.assemble(["Çok güzel diyerek kapandık.", last], t, "tr")
+        para = d.split(chr(10) * 2)[0]
+        assert para.endswith("Bu bölümde çok güzel diyerek kapandık, iyi seyirler!"), (last, para)
+
+
 def test_invented_names_and_tiktok_are_problems():
     t = _tpl()
     d = M.assemble(["Bu bölümde Kraven ile savaştık.", "Sonra Mysterio geldi.", "Peter kazandı"], t, "tr")
@@ -255,8 +275,9 @@ def test_analysis_writes_shorts_in_the_template(monkeypatch):
         assert len(t) <= 100
     body, tags = brand.split_tail_hashtags(pub["description"])
     assert body.startswith("Selamlar! Bu bölümde Master Yi") and "Zed" not in body and "Baron" not in body
-    assert "#TestKanal" in pub["hashtags"] and "#Shorts" in pub["hashtags"] and "#Jungle" in pub["hashtags"]
-    assert any(h.endswith("Sekansı") for h in pub["hashtags"]) and M.HASHTAGS_MIN <= len(pub["hashtags"]) <= 13
+    # 1.2.84: Shorts get 3-5 hashtags of THIS clip (channel tag, game, champion, role / event)
+    assert pub["hashtags"][0] == "#TestKanal" and 3 <= len(pub["hashtags"]) <= 5, pub["hashtags"]
+    assert "#Shorts" not in pub["hashtags"] and any("MasterYi" in h for h in pub["hashtags"])
     assert any("THE CREATOR'S TEMPLATE" in x for x in fake.prompts)
     # per-field regenerate: hashtags instantly, description with the AI
     pub2 = analyze.regenerate_hashtags(p, "c01")

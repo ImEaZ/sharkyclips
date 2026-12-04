@@ -19,7 +19,7 @@ No account, no cloud, no credits, no watermark.<br>
 
 <p align="center">
   <a href="https://github.com/utkualsir/sharkyclips/actions/workflows/ci.yml"><img src="https://github.com/utkualsir/sharkyclips/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://github.com/utkualsir/sharkyclips/releases/latest"><img src="https://img.shields.io/badge/version-1.2.83-0E1A33" alt="Version 1.2.83"></a>
+  <a href="https://github.com/utkualsir/sharkyclips/releases/latest"><img src="https://img.shields.io/badge/version-1.2.84-0E1A33" alt="Version 1.2.84"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0E1A33" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/Windows%20%7C%20macOS-0E1A33?logo=windows&logoColor=white" alt="Windows and macOS">
   <img src="https://img.shields.io/badge/runs-100%25%20locally-2ea043" alt="Runs 100% locally">
@@ -478,18 +478,14 @@ Ideas and votes are welcome in [Issues](https://github.com/utkualsir/sharkyclips
 
 ## Contributing
 
-Bug reports, translations and pull requests are welcome. The full guide is in
-**[CONTRIBUTING.md](CONTRIBUTING.md)**; security issues go to [SECURITY.md](SECURITY.md).
+**Code contributions (pull requests) are not accepted; bug reports and ideas are very welcome.**
+The full guide is in **[CONTRIBUTING.md](CONTRIBUTING.md)**; security issues go to [SECURITY.md](SECURITY.md).
 
 - **Bugs:** open an [issue](https://github.com/utkualsir/sharkyclips/issues/new/choose) with the output of
   `python cli.py doctor`. Please don't attach private videos.
-- **Code:** see [Development](docs/how-it-works.md#development) for the setup. Before a pull request run
-  `python -m ruff check backend installer`, `python -m pytest` and, for UI changes,
-  `npm run build` plus `node scripts/check-i18n.mjs` in `frontend/`. CI runs the same checks.
-- **Translations:** the UI texts are in `frontend/src/i18n/locales/`, and the title examples per
-  language in `backend/sharkyclips/titles/examples/`.
-- **New highlight signals:** subclass `Signal` in `backend/sharkyclips/highlights/signals/` and give it a
-  weight in `modes.py`. Nothing else has to change.
+- **Ideas:** open an [issue](https://github.com/utkualsir/sharkyclips/issues): new features, a game that
+  should be supported, a wrong translation or a better title example.
+- **Running it from source:** see [Development](docs/how-it-works.md#development).
 
 ## License
 

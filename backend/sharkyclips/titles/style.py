@@ -37,7 +37,7 @@ from pathlib import Path
 from .. import config
 from . import lexicon
 
-STYLE_VERSION = 1
+STYLE_VERSION = 2  # 1.2.84: title quality gate (cached titles of 1.2.83 are written again)
 FORMATS = ("short", "long")
 SAMPLE_FILE = Path(__file__).resolve().parent / "style_sample.json"
 TITLE_LIMIT = 100       # YouTube's limit
@@ -1034,7 +1034,41 @@ def _ex_line(e: dict, game_name: str | None) -> str:
     return f"{e['title']}   <- {fmt}{', ' + game_name if game_name else ''}"
 
 
+TOP_TITLES_MIN, TOP_TITLES_MAX = 8, 10
+
+
+def channel_top_titles(fmt: str = "short", n: int = TOP_TITLES_MAX) -> list[str]:
+    """1.2.84: the channel's most viewed real titles of this format (YouTube data the Channel style
+    import saved), hashtags / arrows cut off. Shown as STYLE examples only (never copied)."""
+    from .. import channelstyle
+
+    try:
+        vids = list((channelstyle.cached_videos() or {}).get("videos") or [])
+    except Exception:  # noqa: BLE001 - no channel data: no top titles
+        return []
+    same = [v for v in vids if (v.get("format") or "") == fmt]
+    vids = sorted(same if len(same) >= TOP_TITLES_MIN else vids, key=lambda v: -(v.get("views") or 0))
+    out: list[str] = []
+    for v in vids:
+        t = re.split(r"\s*(?:-›|->|→)\s*", str(v.get("title") or ""))[0]
+        t = " ".join(HASHTAG_RE.sub(" ", t).split()).strip(" |-")
+        if len(t) >= 12 and t not in out:
+            out.append(t)
+        if len(out) >= n:
+            break
+    return out
+
+
 def examples_block(p: dict, gid: str | None, fmt: str, game_names: dict[str, str], liked: list[str]) -> str:
+    top = channel_top_titles(fmt)
+    if len(top) >= TOP_TITLES_MIN:
+        lines = [f"STYLE ONLY: the creator's {len(top)} most viewed real titles. Take their tone, length, CAPITALS, "
+                 "punctuation and emoji habit; NEVER copy their words, quotes, names or events (they are about "
+                 "other clips):"]
+        lines += [f"- {t}" for t in top]
+        if liked:
+            lines += ["Titles the creator liked (👍), same style:"] + [f"- {t}" for t in liked[:6]]
+        return "\n".join(lines)
     ex = examples_for(p, gid, fmt, n=8)
     own = [e for e in ex if e["game"] == (gid or "")]
     other = [e for e in ex if e["game"] != (gid or "")]
@@ -1052,13 +1086,21 @@ def examples_block(p: dict, gid: str | None, fmt: str, game_names: dict[str, str
 def title_task(p: dict, *, fmt: str, gid: str | None, game_name: str, what_happens: str, facts: str,
                clip_text: str, lang_label: str, n: int, game_names: dict[str, str], liked: list[str],
                used: list[str], problems: list[str], terms: list[str], moment: str | None,
-               allowed: set[str] | frozenset[str] = frozenset(), kind: str = "gaming") -> str:
+               allowed: set[str] | frozenset[str] = frozenset(), kind: str = "gaming",
+               reliable: list[str] | None = None, events: list[str] | None = None) -> str:
+    """reliable (1.2.84): the clearly heard lines the title may quote ([] = no quote titles at all;
+    None = the older word-list choice). events: what the game detection saw (Pentakill, Baron steal)."""
     from .. import channelstyle
+    from . import quality
 
     r = channelstyle.title_rules(fmt, kind)
     parens = [split_title(e["title"])[1] for e in examples_for(p, gid, fmt, n=12) if e["game"] == (gid or "")]
     parens = [x for x in dict.fromkeys(parens) if x][:5]
-    quotes = _quotable(clip_text, p["lang"], allowed) if fmt == "short" else []
+    if reliable is not None:
+        quotes = list(reliable) if fmt == "short" else []
+    else:
+        quotes = _quotable(clip_text, p["lang"], allowed) if fmt == "short" else []
+    no_quotes = reliable is not None and not quotes
     parts = [
         "TASK: write YouTube " + ("Shorts" if fmt == "short" else "long video") + f" titles for THIS clip in {lang_label}.",
         f"What happens: {what_happens}",
@@ -1066,6 +1108,8 @@ def title_task(p: dict, *, fmt: str, gid: str | None, game_name: str, what_happe
     ]
     if facts:
         parts.append(f"Clip facts (reliable, use them: names, scores like 55 KILL, 1v9, events): {facts}")
+    if events:
+        parts.append("What the game screen showed in this clip (build the title around it): " + ", ".join(events))
     parts += ["", examples_block(p, gid, fmt, game_names, liked), ""]
     parts += [f"Write {n} different titles, strongest first. Label each with its kind."]
     if fmt == "short":
@@ -1073,12 +1117,17 @@ def title_task(p: dict, *, fmt: str, gid: str | None, game_name: str, what_happe
             'Kinds: quote = opens with a REAL line from the CLIP in double quotes ("NASIL ÖLDÜM LAN?!" style) + what it is about; '
             'situation = a relatable fail / situation line ("X DEDİKTEN 1 SANİYE SONRA..."); fact = numbers / names from the facts; '
             "question = a question to the viewer.",
-            ("- a quote title only when the CLIP has a strong quotable line" if p.get("template")
+            ("- NO quote titles: no line of this clip was heard clearly enough. Never use double quotes; tell what "
+             "happened in the game (the event, who, the reaction), like \"VIKTOR İLE PENTAKILL ATTIM, EKİP ŞOKTA!\""
+             if no_quotes else
+             "- a quote title only when the CLIP has a strong quotable line" if p.get("template") or reliable is not None
              else "- at least half are quote titles when the CLIP has a quotable line"),
             f"- the hook (quote or first phrase) comes FIRST and ends within {SHORT_HOOK} characters (YouTube shows ~40 on Shorts)",
         ]
         if quotes:
-            parts += ["Lines from the CLIP you can quote (word for word as said, spelling may be fixed):"]
+            parts += [("The ONLY lines you may quote (clearly heard; word for word, spelling may be fixed; any other "
+                       "line in quotes is rejected):") if reliable is not None
+                      else "Lines from the CLIP you can quote (word for word as said, spelling may be fixed):"]
             parts += [f'- "{q}"' for q in quotes]
     else:
         parts += ["Kinds: fact = the match in numbers / names (55 KILL & 44 REVIVE, 1v9, champion / operator names); "
@@ -1096,8 +1145,12 @@ def title_task(p: dict, *, fmt: str, gid: str | None, game_name: str, what_happe
          + (f", like the creator's: {', '.join('(' + x + ')' for x in parens)}" if parens else " like (FULL RAGE)"))
         if r.get("paren", True) else "- a (BRACKET) ending only when it really adds context",
         f"- use real clip details (names, numbers, events); at most {TITLE_LIMIT} characters",
-        "- swears are always censored with * (S*KTİR, B*K), never written out; at most ONE title may contain one "
-        "(prefer quotes without swears)",
+        "- no swear words at all, not even censored with * (a title like \"S*KTİR\" is rejected)",
+        "- every word must be a real, correctly spelled Turkish word, a game term or a name from the facts; "
+        "never copy a misheard word from the CLIP lines",
+        "- the title must make sense to a Turkish viewer who has NOT seen the clip: what happened, to whom",
+        f"- ONE short, simple sentence of at most {quality.MAX_TITLE_WORDS - 1} words (emojis and hashtags not "
+        "counted); simple grammar beats a clever but broken sentence",
         f"- gaming terms stay as Turkish streamers write them, never translated: {', '.join(keep_terms()[:24])}",
         "- Turkish: correct spelling and vowel harmony (kurtarırdın, Delta Force'ta), apostrophe before suffixes on names",
         "- grammatical, standard Turkish whose words make sense together; never spoken or misheard forms "
@@ -1114,13 +1167,15 @@ def title_task(p: dict, *, fmt: str, gid: str | None, game_name: str, what_happe
         parts.append("Names: spell exactly like this: " + ", ".join(terms[:30]))
     if used:
         parts += ["Do NOT repeat these (other clips / earlier ideas):"] + [f"- {u}" for u in used[-20:]]
-    block = channelstyle.prompt_block(fmt, kind)
+    block = channelstyle.prompt_block(fmt, kind, no_quotes=no_quotes)
     if block:
         parts += ["", block]
     if p.get("template"):
         from . import mytemplate
 
         parts += ["", *mytemplate.title_rules_text(p["template"], fmt)]
+    if no_quotes:
+        parts += ["", "REMEMBER: no double quotes in any title for this clip."]
     if problems:
         parts += ["", "Problems with your earlier titles, fix them:"] + [f"- {x}" for x in problems[:10]]
     return "\n".join(parts)
@@ -1165,7 +1220,9 @@ For every title return i, the corrected text and keep:
 - spoken or misheard forms become standard Turkish (denecez -> denecek, diyereksin -> diyerek, noldu -> ne oldu)
 - keep the emojis, the brackets and the "!" / "?!" exactly; don't add facts
 - names: {', '.join(terms[:20]) or '(none)'}
-- keep=false only for nonsense (also a quote whose words make no sense) or a near-duplicate of an earlier title"""
+- keep=false for nonsense: read each title as a Turkish viewer who has NOT seen the clip. If it does not
+  make sense, is not grammatical Turkish, or is a misheard line that means nothing ("DİKA SİZLİĞİMİ ÖLDÜM",
+  "GELSEN ARDA"), keep=false. Also keep=false for a near-duplicate of an earlier title"""
 
 
 # ------------------------------------------------------------------ descriptions
@@ -1311,6 +1368,17 @@ def build_hashtags(p: dict, *, fmt: str, gid: str | None, game_name: str, facts:
     My style template (1.2.63): 9-13 in the template's order (mytemplate.build_hashtags)."""
     from . import banks
 
+    if fmt == "short":  # 1.2.84: 3-5 hashtags of THIS clip (game, champion, event), no generic set
+        from .. import channelstyle
+        from . import quality
+
+        if p.get("template"):
+            tpl = p["template"]
+            return quality.clip_hashtags(game_tag=(tpl.get("game") or {}).get("tag"), facts=facts,
+                                         project_title=tpl.get("project_title") or "",
+                                         channel_tags=[tpl.get("channel_tag") or p.get("channel_tag")])
+        return channelstyle.ensure_hashtags(quality.clip_hashtags(
+            game_tag=game_tags(gid, game_name)["tag"], facts=facts, channel_tags=[p.get("channel_tag")]), 5)
     if p.get("template"):
         from . import mytemplate
 
@@ -1442,21 +1510,35 @@ def write_titles(model, p: dict, *, system: str, context: str, lang: str, lang_l
                  used_titles: list[str], too_similar, forbidden, moment: str | None, liked: list[str],
                  strong: bool = False, avoid: list[str] | None = None, temperature: float = 0.8,
                  n_out: int = 6, game_names: dict[str, str] | None = None, kind: str = "gaming",
-                 remember_choice: bool = True) -> dict:
+                 remember_choice: bool = True, reliable: list[str] | None = None,
+                 doubtful: set[str] | frozenset[str] = frozenset(), quality_allowed: set[str] | None = None,
+                 facts_dict: dict | None = None, champion: str | None = None,
+                 used_first: list[str] | None = None) -> dict:
     """The creator-style titles of one clip: draft -> proofread -> local fixes -> rule check ->
-    write again with the problems (up to 3 rounds; 4 when the PC is idle / Turbo)."""
+    write again with the problems (up to 3 rounds; 4 when the PC is idle / Turbo).
+
+    1.2.84 (quality_allowed given): every title also passes quality.problems() (dictionary / game
+    terms / caption words, no censored word, quotes only from `reliable`, no word Whisper heard
+    unclearly); the options still missing after the rounds are event titles (quality.safe_titles).
+    1.2.84 scoring editor (gate on): each round writes 5 candidates; the editor scores the ones that pass
+    the rules, only those at or above quality.SCORE_MIN stay, best score first; when none does, the clip's
+    first title is a safe title (different from the project's other clips: used_titles)."""
     from .. import channelstyle
 
-    from . import mytemplate
+    from . import mytemplate, quality
 
     n = 10 if strong else 8
     rounds = 3
+    gate = quality_allowed is not None
+    if gate:
+        n = 5  # 3-5 candidates a round, each scored by the editor
     rules = channelstyle.title_rules(fmt, kind)
     tpl = p.get("template")
     if tpl:  # 1.2.63 My style template: ALL CAPS, 1-2 emojis, 3 options
         rules = {**rules, "case": "upper", "emoji_lo": 1, "emoji_hi": 2, "punct": True}
         n_out = mytemplate.TITLE_OPTIONS
-    example_titles = [e["title"] for e in p["examples"]]
+    example_titles = [e["title"] for e in p["examples"]] + channel_top_titles(fmt)
+    events = [str(e.get("label")) for e in (facts_dict or {}).get("events") or [] if e.get("label")]
     checks: dict = {"rejected": [], "fixed": [], "rounds": 0, "style": "my_style", "strong": strong}
     pool: list[dict] = []
     problems: list[str] = []
@@ -1469,7 +1551,8 @@ def write_titles(model, p: dict, *, system: str, context: str, lang: str, lang_l
             p, fmt=fmt, gid=gid, game_name=game_name, what_happens=what_happens, facts=facts, clip_text=clip_text,
             lang_label=lang_label, n=n, game_names=game_names or {}, liked=liked,
             used=used_titles[-20:] + avoid + [x["text"] for x in pool], problems=problems, terms=terms, moment=moment,
-            allowed=glossary.allowed if glossary is not None else frozenset(), kind=kind)
+            allowed=glossary.allowed if glossary is not None else frozenset(), kind=kind,
+            reliable=reliable if gate else None, events=events if gate else None)
         d = model.json(system, prompt, title_schema(n), temperature=temperature, num_predict=1400)
         d.pop("_soft_errors", None)
         drafts = [{"kind": t.get("kind") or "fact", "text": " ".join(str(t.get("text") or "").split())}
@@ -1482,6 +1565,7 @@ def write_titles(model, p: dict, *, system: str, context: str, lang: str, lang_l
             by_i = {x["i"]: x for x in pr.get("titles") or []}
         except Exception:  # noqa: BLE001 - the proofread is a bonus; local fixes still run
             by_i = {}
+        round_start = len(pool)
         for i, t in enumerate(drafts, start=1):
             x = by_i.get(i)
             if x is not None and not x.get("keep", True):
@@ -1513,6 +1597,9 @@ def write_titles(model, p: dict, *, system: str, context: str, lang: str, lang_l
                                             | {"lan", "ulan"})
             if unknown:
                 errs.append("unknown words: " + ", ".join(unknown[:3]))
+            if gate:
+                errs += [e for e in quality.problems(final, lang=lang, allowed=quality_allowed, reliable=reliable,
+                                                     doubtful=doubtful) if e not in errs]
             if not errs and any(too_similar(split_title(final)[0], split_title(k["text"])[0], phrases=False) for k in pool):
                 errs.append("duplicate")
             if errs:
@@ -1520,11 +1607,45 @@ def write_titles(model, p: dict, *, system: str, context: str, lang: str, lang_l
                 problems.append(f"'{final}': {'; '.join(errs)}")
                 continue
             pool.append({"style": t["kind"], "text": final})
+        if gate and len(pool) > round_start:  # 1.2.84: the editor scores this round's survivors
+            fresh_titles = pool[round_start:]
+            for t, sc in zip(fresh_titles, quality.score(model, [t["text"] for t in fresh_titles], lang)):
+                t["score"] = round(sc, 3)
+                if sc < quality.SCORE_MIN:
+                    pool.remove(t)
+                    checks["rejected"].append({"text": t["text"], "reason": quality.JUDGE_PROBLEM,
+                                               "score": round(sc, 3)})
+                    problems.append(f"'{t['text']}': {quality.JUDGE_PROBLEM}")
         if len(pool) >= n_out:
             break
     # 1.2.51 variety: a title that starts like one of the app's last chosen titles goes behind the others
     pool = sorted(pool, key=lambda t: channelstyle.repeats_recent(t["text"], fmt))
+    if gate:  # the best editor score leads (the first title is the one uploaded)
+        pool = sorted(pool, key=lambda t: -float(t.get("score", 0.0)))
+    if gate and len(pool) < n_out:  # 1.2.84: what the AI could not write right becomes an event title
+        checks["safe"] = 0
+        protected = {lexicon.lower(w, lang) for x in terms for w in re.findall(r"[^\W\d_]+", x)}
+        cands = quality.safe_titles(facts_dict or {}, moment, lang, n=n_out + 6, what=what_happens,
+                                    champion=champion, used=used_titles if used_first is None else used_first,
+                                    style_words=(tpl or {}).get("title_words") or ())
+        fresh = [c for c in cands if not any(too_similar(c, split_title(u)[0], phrases=False)
+                                             for u in (used_titles if used_first is None else used_first))]
+        for core_s in fresh + [c for c in cands if c not in fresh]:
+            if len(pool) >= n_out:
+                break
+            k = len(used_titles if used_first is None else used_first)
+            core = fix_title(core_s + " " + quality.emojis_for(facts_dict or {}, moment, k), lang,
+                             moment, names=name_words, rules=rules)
+            final = (mytemplate.finish_title(core, fmt, tpl, lang, moment,
+                                             protected=protected | set(glossary.allowed if glossary is not None else ()),
+                                             names=protected) if tpl else core)
+            if any(split_title(final)[0] == split_title(k["text"])[0] for k in pool):
+                continue
+            pool.append({"style": "safe", "text": final})
+            checks["safe"] += 1
     chosen = pick(pool, fmt, n_out)
+    if gate and chosen:  # pick() mixes kinds; the uploaded first title stays the best-scored one
+        chosen = sorted(chosen, key=lambda t: -float(t.get("score", -1.0)) if t.get("style") != "safe" else 1.0)
     checks["rules"] = rules
     if remember_choice and chosen:
         channelstyle.remember([chosen[0]["text"]], fmt)
@@ -1570,12 +1691,15 @@ def order_titles(titles: list) -> list:
 
 def write_description(model, p: dict, *, system: str, context: str, lang: str, lang_label: str, fmt: str,
                       gid: str | None, game_name: str, what_happens: str, facts: str, clip_text: str, title: str,
-                      glossary, forbidden, strong: bool = False) -> dict:
-    """{text (body, no hashtags), mood_hashtags, search_tags, problems}."""
+                      glossary, forbidden, strong: bool = False, facts_dict: dict | None = None,
+                      quality_check=None) -> dict:
+    """{text (body, no hashtags), mood_hashtags, search_tags, problems}. quality_check (1.2.84):
+    text -> problems (quality.problems); any of them is a hard rule."""
     if p.get("template"):
         return write_template_description(model, p, system=system, context=context, lang=lang, lang_label=lang_label,
                                           fmt=fmt, game_name=game_name, what_happens=what_happens, facts=facts,
-                                          clip_text=clip_text, title=title, glossary=glossary, forbidden=forbidden)
+                                          clip_text=clip_text, title=title, glossary=glossary, forbidden=forbidden,
+                                          facts_dict=facts_dict, quality_check=quality_check)
     terms = list(glossary.terms) if glossary is not None else []
     schema = SHORT_DESC_SCHEMA if fmt == "short" else LONG_DESC_SCHEMA
     problems: list[str] = []
@@ -1593,6 +1717,8 @@ def write_description(model, p: dict, *, system: str, context: str, lang: str, l
         text = assemble_short(d, p, lang, glossary) if fmt == "short" else assemble_long(d, p, lang, glossary)
         errs = (check_short_description(text, lang=lang, forbidden=forbidden) if fmt == "short"
                 else check_long_description(text, p, lang=lang, forbidden=forbidden))
+        if quality_check is not None and text:
+            errs += quality_check(text)
         copied = copied_sentences(text, p)
         if copied:
             errs.append(f"copies the creator's example (\"{copied[0][:80]}\"): write new sentences about THIS clip")
@@ -1612,12 +1738,14 @@ def write_description(model, p: dict, *, system: str, context: str, lang: str, l
         if rescued:
             best = {**best, "text": rescued,
                     "problems": [e for e in best["problems"] if "copies the creator" not in e]}
-    if any("swear" in e or "never mention" in e or "copies the creator" in e for e in best["problems"]):
+    if any("swear" in e or "never mention" in e or "copies the creator" in e or any(h in e for h in QUALITY_HARD)
+           for e in best["problems"]):
         best["text"] = ""  # never publish a description that breaks the hard rules
     return best
 
 
-HARD_DESC = ("swear", "never mention", "names that are not")
+QUALITY_HARD = ("censored", "not standard", "not clearly heard", "no quotes for this clip", "did not hear clearly")
+HARD_DESC = ("swear", "never mention", "names that are not") + QUALITY_HARD
 
 
 def _desc_rank(errs: list[str]) -> tuple[int, int]:
@@ -1628,7 +1756,7 @@ def _desc_rank(errs: list[str]) -> tuple[int, int]:
 
 def write_template_description(model, p: dict, *, system: str, context: str, lang: str, lang_label: str, fmt: str,
                                game_name: str, what_happens: str, facts: str, clip_text: str, title: str, glossary,
-                               forbidden, facts_dict: dict | None = None) -> dict:
+                               forbidden, facts_dict: dict | None = None, quality_check=None) -> dict:
     """1.2.63 My style template: "Selamlar! Bu bölümde ..." + 3-5 sentences (Shorts 1-2) "... iyi
     seyirler!" + the CTA line. Names must come from the clip, the facts or the project name; a
     text that still breaks a hard rule after 3 tries becomes the general fallback text."""
@@ -1655,6 +1783,8 @@ def write_template_description(model, p: dict, *, system: str, context: str, lan
                                    polish=lambda x: _polish_text(x, lang, glossary), keep=keep)
         errs = (mytemplate.check_description(text, fmt, tpl, lang, allowed, forbidden) if text
                 else ["write the sentences"])
+        if quality_check is not None and text:
+            errs += quality_check(text)
         cand = {"text": text, "mood_hashtags": list(d.get("mood_hashtags") or []),
                 "search_tags": list(d.get("search_tags") or []), "problems": errs}
         if best is None or _desc_rank(errs) < _desc_rank(best["problems"]):

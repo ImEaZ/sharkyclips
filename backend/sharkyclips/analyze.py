@@ -233,16 +233,21 @@ def clip_tags(mode: str, game: dict, facts: dict, moment: str | None, lang: str,
     this game. Other modes: the channel's tags + the model's hashtags."""
     from . import youtube
     from .edit import brand
-    from .titles import banks
+    from .titles import banks, quality
 
     channel = brand.channel_hashtags()
     names = brand.channel_names()
     if mode == "gaming":
         bank = banks.get(game["id"])
         from . import channelstyle
+        from .titles import quality
 
-        return (channelstyle.ensure_hashtags(
-                    banks.build_hashtags(bank, facts, moment, lang, channel=channel, llm=llm_hashtags, exclude=exclude), 12),
+        # 1.2.84: 3-5 hashtags of THIS clip (game, champion, event) + the channel's own tag
+        gtag = next((h for h in bank.get("hashtags") or [] if h.lstrip("#") not in ("lol", "loltr", "lolclips")), None)
+        gtag = style_mod._camel(gtag.lstrip("#")) if gtag and gtag.lstrip("#").islower() else gtag
+        if gtag == "Leagueoflegends":
+            gtag = "LeagueOfLegends"
+        return (channelstyle.ensure_hashtags(quality.clip_hashtags(game_tag=gtag, facts=facts, channel_tags=channel), 5),
                 banks.build_tags(bank, facts, moment, lang, channel=names))
     keep = [h for h in clean_hashtags(llm_hashtags, topic, exclude=exclude)]
     out = list(channel) + [h for h in keep if h.casefold() not in {c.casefold() for c in channel}]
@@ -434,7 +439,7 @@ TASK: judge this clip and write its publish package.
 """
 
 
-DESCRIPTION_VERSION = 4  # 1.2.26: no clip times; 1.2.25: game-aware, ends with a question
+DESCRIPTION_VERSION = 5  # 1.2.84: dictionary / quote / censored-word gate; 1.2.26: no clip times; 1.2.25: game-aware, ends with a question
 DESCRIPTION_SCHEMA = {
     "type": "object",
     "properties": {"description": {"type": "string", "minLength": 40, "maxLength": 480}},
@@ -737,6 +742,7 @@ def analyze_project(project: Project, out_lang: str | None = None, force: bool =
     timings = []
     failed: list[dict] = []
     used_titles: list[str] = []
+    first_titles: list[str] = []  # 1.2.84: the uploaded (first) title of each clip, for varied safe titles
     glossaries: dict = {}
 
     def glossary_for(topic: str):
@@ -806,7 +812,8 @@ def analyze_project(project: Project, out_lang: str | None = None, force: bool =
                     tw = read_json(tfile)
                 else:
                     tw = _write_titles(model, meta, mode, w, transcript, out_lang, j, gl, used_titles, fast=fast,
-                                       game=game, facts=facts, bank=bank, mine=mine, strong=strong)
+                                       game=game, facts=facts, bank=bank, mine=mine, strong=strong,
+                                       used_first=first_titles)
                     write_json_atomic(tfile, tw)
                     cached = False
                 if not cached:
@@ -818,6 +825,7 @@ def analyze_project(project: Project, out_lang: str | None = None, force: bool =
                 failed.append({"rank": c["rank"], "error": exc.message})
                 continue
             used_titles += [t["text"] for t in tw["titles"]]
+            first_titles += [t["text"] for t in tw["titles"][:1]]
 
             if meta_only:
                 start, end = c["start"], c["end"]
@@ -861,10 +869,8 @@ def analyze_project(project: Project, out_lang: str | None = None, force: bool =
                 pub = c["publish"]
                 # the titles from before the first rewrite: a later top-up can still use them
                 pub.setdefault("titles_original", list(pub.get("titles") or []))
-                if len(tw["titles"]) < 4:
-                    old = list(dict.fromkeys((pub.get("titles") or []) + pub["titles_original"]))
-                    tw = {**tw, "titles": (_top_up_style(tw["titles"], old, out_lang, _forbidden(gid), j, w, transcript)
-                                           if mine else _top_up(tw["titles"], old, out_lang, _forbidden(gid)))}
+                # 1.2.84: no top-up with the old titles any more: they were the misheard / censored ones
+                # (the new list is already filled with event titles when the AI wrote too few)
                 old_cover = pub.get("cover_text") or ""
                 pub.update({"titles": [t["text"] for t in tw["titles"]], "title_styles": [t["style"] for t in tw["titles"]],
                             "title_checks": tw.get("checks"), "hashtags": hashtags, "tags": tags,
@@ -989,16 +995,18 @@ def _clip_lines(transcript: dict, c: dict) -> str:
 def _write_titles(model, meta: dict, mode: str, c: dict, transcript: dict, out_lang: str, j: dict, gl,
                   used_titles: list[str], avoid: list[str] | None = None, temperature: float = 0.75,
                   fast: bool = False, game: dict | None = None, facts: dict | None = None,
-                  bank: dict | None = None, mine: dict | None = None, strong: bool = False) -> dict:
-    from .titles import banks
+                  bank: dict | None = None, mine: dict | None = None, strong: bool = False,
+                  used_first: list[str] | None = None) -> dict:
+    from .titles import banks, quality
 
     gaming = mode == "gaming"
     gid = (game or {}).get("id") if gaming else None
     if mine and gaming:
         return _my_titles(model, mine, meta, mode, c, transcript, out_lang, j, gl, used_titles, avoid=avoid,
-                          game=game, facts=facts, strong=strong, temperature=max(temperature, 0.8))
+                          game=game, facts=facts, strong=strong, temperature=max(temperature, 0.8),
+                          used_first=used_first)
     words = banks.title_words(bank or banks.get(gid), facts or {}, out_lang) if gaming else {}
-    return titles_mod.write(
+    tw = titles_mod.write(
         model, fast=fast, system=SYSTEM, context=_context_block(meta, mode, c, transcript, game, facts), lang=out_lang,
         lang_label=lang_name(out_lang), mode=mode, what_happens=j["what_happens"], topic=j["game_or_topic"],
         glossary=gl, used_titles=used_titles, hook_text=j.get("hook_text") or "",
@@ -1008,6 +1016,43 @@ def _write_titles(model, meta: dict, mode: str, c: dict, transcript: dict, out_l
         forbidden=_forbidden(gid),
         keywords=words.get("keywords"), vocab=words.get("vocab"), facts=banks.facts_text(facts or {}),
         punchy=gaming, game=gid)
+    return (_gate_titles(tw, transcript, c, out_lang, gid, gl, facts, j.get("moment_type"), model=model,
+                         what=j.get("what_happens") or "", champion=quality.champion_in(meta.get("title") or "", gid),
+                         used=used_titles if used_first is None else used_first)
+            if gaming else tw)
+
+
+def _gate_titles(tw: dict, transcript: dict, c: dict, lang: str, gid: str | None, gl, facts: dict | None,
+                 moment: str | None, n: int = 4, what: str = "", champion: str | None = None,
+                 model=None, used: list[str] | None = None) -> dict:
+    """1.2.84 for the plain (non My style) titles: drop the ones that break the quality rules
+    (dictionary, censored words, unclear quotes) and fill up with event titles."""
+    from .titles import quality
+
+    q = quality_inputs(transcript, c, lang, gid, gl, facts)
+    keep, dropped = [], []
+    for t in tw.get("titles") or []:
+        errs = quality.problems(t["text"], lang=lang, allowed=q["allowed"], reliable=q["reliable"],
+                                doubtful=q["doubtful"])
+        (dropped if errs else keep).append({**t, "reason": "; ".join(errs)} if errs else t)
+    scored = list(zip(list(keep), quality.score(model, [t["text"] for t in keep], lang)))
+    keep = []
+    for t, sc in sorted(scored, key=lambda x: -x[1]):  # the best editor score first
+        if sc < quality.SCORE_MIN:
+            dropped.append({**t, "reason": quality.JUDGE_PROBLEM, "score": round(sc, 3)})
+        else:
+            keep.append({**t, "score": round(sc, 3)})
+    for core in quality.safe_titles(facts or {}, moment, lang, n=n + 4, what=what, champion=champion,
+                                    used=used or ()):
+        if len(keep) >= n:
+            break
+        text = f"{core} {quality.emojis_for(facts or {}, moment, len(used or ()))}"  # CAPS + emojis
+        if not any(too_similar(text, k["text"], phrases=False) for k in keep):
+            keep.append({"style": "safe", "text": text})
+    checks = dict(tw.get("checks") or {})
+    if dropped:
+        checks["quality_rejected"] = [{"text": d["text"], "reason": d["reason"]} for d in dropped]
+    return {**tw, "titles": keep, "checks": checks}
 
 
 # ------------------------------------------------------------------ My style (Brand kit)
@@ -1026,24 +1071,41 @@ def game_names() -> dict[str, str]:
     return out
 
 
+def quality_inputs(transcript: dict, c: dict, lang: str, gid: str | None, gl, facts: dict | None) -> dict:
+    """1.2.84 title gate inputs of one clip: the clearly heard lines a title may quote, the words
+    Whisper heard unclearly, and the allowed non-dictionary words (game terms, caption words, the
+    glossary, this clip's names)."""
+    from .titles import quality
+
+    # not gl.allowed: that is every word of the transcript, Whisper's misheard ones too ("Memir", "Manakoy")
+    allowed = quality.project_allowed(gid, lang, extra=list(gl.terms if gl is not None else [])
+                                      + [t["term"] for t in (facts or {}).get("terms") or []])
+    return {"allowed": allowed, "reliable": quality.reliable_lines(transcript, c["start"], c["end"], lang, allowed),
+            "doubtful": quality.doubtful_words(transcript, c["start"], c["end"])}
+
+
 def _clip_text_around(transcript: dict, c: dict, pad: float = 1.0) -> str:
     return "\n".join(x["text"] for x in sentences(transcript, max(0.0, c["start"] - pad), c["end"] + pad))[:2500]
 
 
 def _my_titles(model, mine: dict, meta: dict, mode: str, c: dict, transcript: dict, out_lang: str, j: dict, gl,
                used_titles: list[str], avoid: list[str] | None = None, game: dict | None = None,
-               facts: dict | None = None, strong: bool = False, temperature: float = 0.8, fmt: str = "short") -> dict:
-    from .titles import banks, feedback
+               facts: dict | None = None, strong: bool = False, temperature: float = 0.8, fmt: str = "short",
+               used_first: list[str] | None = None) -> dict:
+    from .titles import banks, feedback, quality
 
     gid = (game or {}).get("id")
     known = bool(game and game.get("known"))
+    q = quality_inputs(transcript, c, out_lang, gid, gl, facts)
     tw = style_mod.write_titles(
         model, mine, system=SYSTEM, context=_context_block(meta, mode, c, transcript, game, facts), lang=out_lang,
         lang_label=lang_name(out_lang), fmt=fmt, gid=gid if known else None, game_name=game["name"] if known else "",
         what_happens=j["what_happens"], facts=banks.facts_text(facts or {}), clip_text=_clip_text_around(transcript, c),
         glossary=gl, used_titles=used_titles, too_similar=too_similar, forbidden=_forbidden(gid),
         moment=j.get("moment_type"), liked=feedback.examples(out_lang, mode)[0], strong=strong, avoid=avoid,
-        temperature=temperature, game_names=game_names())
+        temperature=temperature, game_names=game_names(), reliable=q["reliable"], doubtful=q["doubtful"],
+        quality_allowed=q["allowed"], facts_dict=facts or {},
+        champion=quality.champion_in(meta.get("title") or "", gid), used_first=used_first)
     hook, _f = titles_mod.lexicon.polish(gl.canonicalize(j.get("hook_text") or ""), out_lang, keep=gl.keep_case,
                                          protected=gl.allowed)
     hook, _n = style_mod.censor(hook, out_lang)
@@ -1071,13 +1133,22 @@ def _my_description(model, mine: dict, meta: dict, mode: str, c: dict, transcrip
             lang_label=lang_name(out_lang), fmt=fmt, gid=gid if known else None,
             game_name=game["name"] if known else "", what_happens=j["what_happens"],
             facts=banks.facts_text(facts or {}), clip_text=_clip_text_around(transcript, c), title=title, glossary=gl,
-            forbidden=_forbidden(gid), strong=strong)
+            forbidden=_forbidden(gid), strong=strong, facts_dict=facts or {},
+            quality_check=_quality_checker(transcript, c, out_lang, gid, gl, facts))
     except SharkyClipsError as exc:
         console.print(f"[yellow]#{c.get('rank')}: no description ({exc.message[:160]})[/]")
         return {"text": "", "mood_hashtags": [], "search_tags": [], "problems": [exc.message[:200]]}
     if d["text"]:
         write_json_atomic(f, d)
     return d
+
+
+def _quality_checker(transcript: dict, c: dict, lang: str, gid: str | None, gl, facts: dict | None):
+    from .titles import quality
+
+    q = quality_inputs(transcript, c, lang, gid, gl, facts)
+    return lambda text: quality.problems(text, lang=lang, allowed=q["allowed"], reliable=q["reliable"],
+                                         kind="description", doubtful=q["doubtful"])
 
 
 def _my_tags(mine: dict, fmt: str, game: dict, facts: dict, j: dict, c: dict | None, transcript: dict, out_lang: str,
@@ -1094,23 +1165,6 @@ def _my_tags(mine: dict, fmt: str, game: dict, facts: dict, j: dict, c: dict | N
                                 facts=facts or {}, moment=j.get("moment_type"), llm=(desc or {}).get("search_tags"),
                                 bank_tags=bank_tags, forbidden=forbidden)
     return hashtags, tags
-
-
-def _top_up_style(new: list[dict], old: list[str], lang: str, forbidden, j: dict, c: dict, transcript: dict,
-                  n: int = 4) -> list[dict]:
-    """Like _top_up, but old titles are rewritten in the creator's style and must pass its checks."""
-    out = list(new)
-    text = _clip_text_around(transcript, c)
-    for t in old:
-        if len(out) >= n:
-            break
-        if not t or has_profanity(t) or forbidden(t):
-            continue
-        f = style_mod.fix_title(t, lang, j.get("moment_type"))
-        if (not style_mod.check_title(f, lang=lang, fmt="short", clip_text=text, forbidden=forbidden)
-                and not any(too_similar(f, x["text"], phrases=False) for x in out)):
-            out.append({"style": "story", "text": f})
-    return out
 
 
 def _sync_hype_curve(project: Project, hl: dict) -> None:

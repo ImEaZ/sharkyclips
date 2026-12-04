@@ -14,8 +14,10 @@ import pytest
 from sharkyclips import governor, procs
 from sharkyclips.sysmon import Sample, UserState
 
+# perf_pause_games is OFF by default (1.2.84, see test_game_pause_is_off_by_default); the tests of
+# the game rules below turn it on
 CFG = {"perf_idle_minutes": 3, "perf_gpu_temp_limit": 85, "perf_pause_fullscreen": True,
-       "perf_pause_video": True, "perf_pause_busy": True}
+       "perf_pause_video": True, "perf_pause_busy": True, "perf_pause_games": True}
 
 
 def sample(**kw) -> Sample:
@@ -225,11 +227,85 @@ def test_game_rendering_behind_other_windows_pauses():
                            games_running={4242: "leagueclientux"}).state == "throttled"
 
 
-def test_league_client_is_in_the_default_list():
-    for name in ("league of legends", "leagueclient", "leagueclientux", "deltaforceclient-win64-shipping",
-                 "cs2", "valorant-win64-shipping"):
+def test_real_matches_are_in_the_default_list():
+    for name in ("league of legends", "deltaforceclient-win64-shipping", "cs2", "valorant-win64-shipping"):
         s = sample(user=UserState(idle_seconds=1, fg_name=name, fg_pid=50))
         assert decide(s=s).reason == "game", name
+
+
+LOBBIES = ("leagueclient", "leagueclientux", "leagueclientuxrender", "riotclientservices", "riotclientux",
+           "deltaforcelauncher", "delta force launcher", "valorant", "steam", "epicgameslauncher")
+
+
+def test_lobby_client_and_launcher_are_not_games():
+    """1.2.84 (owner): only the match process counts. LeagueClient.exe (lobby) is not a game, not even
+    when the user's own list still has it or a wildcard ("deltaforce*") matches the launcher."""
+    own_list = [*governor.DEFAULT_GAMES, "leagueclient", "leagueclientux", "riotclient*", "valorant", "steam"]
+    for name in LOBBIES:
+        assert not governor.is_game(name, governor.DEFAULT_GAMES), name
+        assert not governor.is_game(name, own_list), name
+        s = sample(user=UserState(idle_seconds=1, fg_name=name, fg_pid=50, fullscreen=True))
+        d = decide(s=s, cfg={"perf_games": own_list})
+        assert d.reason != "game", name
+        bg = governor.decide("silent", sample(gpu_pids={77: 90.0}), {**CFG, "perf_games": own_list}, {}, {999},
+                             set(), games_running={} if not governor.is_game(name, own_list) else {77: name})
+        assert bg.state == "throttled", name
+    assert governor.is_game("league of legends", own_list)
+    assert not any(governor.is_game(n, governor.DEFAULT_GAMES) for n in governor.NOT_GAMES if "*" not in n)
+
+
+def test_process_scan_keeps_only_matches(monkeypatch):
+    class P:
+        def __init__(self, pid, name):
+            self.pid, self.info = pid, {"name": name}
+
+    procs_now = [P(1, "LeagueClient.exe"), P(2, "LeagueClientUx.exe"), P(3, "RiotClientServices.exe"),
+                 P(4, "League of Legends.exe"), P(5, "DeltaForceLauncher.exe")]
+    monkeypatch.setattr(governor.psutil, "process_iter", lambda attrs=None: iter(procs_now))
+    g = governor.Governor(busy=lambda: False)
+    g._scan_processes({})
+    assert g._games == {4: "league of legends"}
+
+
+def test_game_pause_is_off_by_default(monkeypatch):
+    """1.2.84 (owner): pausing for a game runs only when the user turns it on in Settings - also no
+    pause through the fullscreen rule or a match rendering behind other windows, and no VOD wait."""
+    from sharkyclips import channels, config
+
+    assert config.DEFAULTS["perf_pause_games"] is False
+    assert config.DEFAULTS["channel_pause_games"] is False
+    default = {**CFG, "perf_pause_games": config.DEFAULTS["perf_pause_games"]}
+    for user in (UserState(idle_seconds=1, fg_name="league of legends", fg_pid=50),
+                 UserState(idle_seconds=1, fg_name="league of legends", fg_pid=50, fullscreen=True),
+                 UserState(idle_seconds=1, fg_name="cs2", fg_pid=50, d3d_fullscreen=True)):
+        d = governor.decide("silent", sample(user=user), default, {}, {999}, set())
+        assert d.state == "throttled" and d.reason is None, user
+    d = governor.decide("silent", sample(gpu_pids={4242: 80.0}), default, {}, {999}, set(),
+                        games_running={4242: "league of legends"})
+    assert d.state == "throttled" and d.reason is None
+    # a fullscreen video player still pauses (that rule is about videos, not games)
+    vlc = sample(user=UserState(idle_seconds=1, fg_name="vlc", fg_pid=50, fullscreen=True))
+    assert governor.decide("silent", vlc, default, {}, {999}, set()).reason == "fullscreen"
+    # turned on: the match pauses Silent mode again
+    on = governor.decide("silent", sample(user=UserState(idle_seconds=1, fg_name="league of legends", fg_pid=50)),
+                         {**default, "perf_pause_games": True}, {}, {999}, set())
+    assert on.state == "paused" and on.reason == "game"
+    assert channels.settings()["pause_games"] is False
+
+
+def test_channel_wait_sees_the_match_not_the_lobby(monkeypatch):
+    from sharkyclips import channels
+
+    class P:
+        def __init__(self, name):
+            self.info = {"name": name}
+
+    monkeypatch.delenv("SHARKYCLIPS_GAME_RUNNING", raising=False)
+    running = [P("LeagueClient.exe"), P("LeagueClientUx.exe")]
+    monkeypatch.setattr(psutil, "process_iter", lambda attrs=None: iter(running))
+    assert channels.game_running() is None  # lobby only
+    running.append(P("League of Legends.exe"))
+    assert channels.game_running() == "league of legends"
 
 
 def test_idle_governor_samples_cheaply_and_wakes_for_jobs(monkeypatch):

@@ -372,12 +372,14 @@ function PerformanceCard({
   const total = governor?.sample?.vram_total_mb;
   const pauses: {
     key:
+      | "perf_pause_games"
       | "perf_pause_fullscreen"
       | "perf_pause_video"
       | "perf_pause_busy"
       | "perf_idle_only";
     label: string;
   }[] = [
+    { key: "perf_pause_games", label: t("perf.pause_games") },
     { key: "perf_pause_fullscreen", label: t("perf.pause_fullscreen") },
     { key: "perf_pause_video", label: t("perf.pause_video") },
     { key: "perf_pause_busy", label: t("perf.pause_busy") },

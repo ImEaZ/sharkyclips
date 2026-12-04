@@ -96,9 +96,11 @@ def test_lol_clip_never_gets_another_games_hashtags_or_tags():
                                        "tr", OTHER + ["#viral", "#fyp", "#Deepfuck", "#KocaoYar", "#outplay"],
                                        "League of Legends", [])
     _no_other_game(hashtags + tags, "lol")
-    assert hashtags[:3] == ["#democreator", "#shorts", "#leagueoflegends"]  # YouTube shows the first 3
-    assert 5 <= len(hashtags) <= 8
-    assert "#pentakill" in hashtags and "#yasuo" in hashtags
+    # 1.2.84: the channel tag first, then 3-5 tags of THIS clip (game, champion, event), no generic set
+    assert hashtags[:2] == ["#democreator", "#LeagueOfLegends"]
+    assert 3 <= len(hashtags) <= 5, hashtags
+    assert "#Pentakill" in hashtags and "#Yasuo" in hashtags
+    assert not {"#gaming", "#gameplay", "#fail", "#komikanlar", "#shorts"} & {h.lower() for h in hashtags}
     assert not {"#viral", "#fyp", "#deepfuck", "#kocaoyar"} & {h.lower() for h in hashtags}
     assert 10 <= len(tags) <= 20 and sum(len(t) for t in tags) + len(tags) <= 500
     assert not any("#" in t for t in tags)
@@ -128,8 +130,8 @@ def test_unknown_game_gets_only_generic_and_channel_tags():
     h, t = analyze.clip_tags("gaming", {"id": "generic", "name": "", "known": False}, f, "funny", "tr",
                              ["#LeagueofLegends", "#Valorant", "#UnknownGame", "#gaming"], "Gaming", [])
     _no_other_game(h + t, "generic")
-    assert h[0] == "#democreator" and h[1] == "#shorts" and "#gaming" in h
-    assert "#clutch" in h and not any("unknown" in x.lower() for x in h)
+    assert h[0] == "#democreator" and 2 <= len(h) <= 5, h
+    assert "#clutch" in [x.lower() for x in h] and not any("unknown" in x.lower() for x in h)
     assert 10 <= len(t) <= 20
 
 
@@ -356,8 +358,8 @@ def test_lol_project_analysis_names_only_lol(monkeypatch):
     assert c["llm"]["game_or_topic"] == "League of Legends"  # not the model's "Warzone" guess
     assert "Warzone" not in c["llm"]["what_happens"]
     _no_other_game(pub["titles"] + pub["hashtags"] + pub["tags"] + [pub["description"], pub["cover_text"]], "lol")
-    assert pub["hashtags"][:3] == ["#democreator", "#shorts", "#leagueoflegends"]
-    assert len(pub["titles"]) >= 5 and sum(bool(T.caps_words(t)) for t in pub["titles"]) >= len(pub["titles"]) - 1
+    assert pub["hashtags"][:2] == ["#democreator", "#LeagueOfLegends"] and "#Pentakill" in pub["hashtags"]
+    assert len(pub["titles"]) >= 4 and sum(bool(T.caps_words(t)) for t in pub["titles"]) >= len(pub["titles"]) - 1
     assert not any("Warzone" in t or "Valorant" in t for t in pub["titles"])
     assert pub["description"].split("\n\n")[0].rstrip().endswith("?")
     assert any("Game: League of Legends" in x for x in fake.prompts)
@@ -381,7 +383,7 @@ def test_lol_project_analysis_names_only_lol(monkeypatch):
     meta = webpub.prefill(p, c2)
     assert meta["hashtags"][0] == "democreator" and meta["tags"] == c2["publish"]["tags"]
     full = publishing.compose_description(meta["description"], meta["hashtags"], lang="tr")
-    assert full.endswith(SOCIALS[-1]) and "#democreator #shorts #leagueoflegends" in full
+    assert full.endswith(SOCIALS[-1]) and "#democreator #LeagueOfLegends" in full
 
 
 # ===================================================================== 1.2.26 follow-ups (seen on real projects)

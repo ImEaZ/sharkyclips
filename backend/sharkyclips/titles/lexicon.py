@@ -288,6 +288,11 @@ def best_spelling(word: str, lang: str) -> str | None:
     cur = zipf(w, lang)
     if cur >= 3.5:
         return None
+    if lang == "tr" and not w.isascii():
+        from . import trdict
+
+        if trdict.available() and trdict.known(w):
+            return None  # 1.2.84: a real word already written with its accents ("öldüğümü" is not "olduğumu")
     unknown = cur == 0 and known_score(w, lang) == 0
     best, best_s = None, 0.0
     for v in _variants(w, lang):
@@ -319,7 +324,9 @@ def repair_diacritics(text: str, lang: str, protected: set[str] | frozenset[str]
 
 TR_VOWELS = "aeıioöuü"
 TR_HARMONY = {"a": "ı", "ı": "ı", "e": "i", "i": "i", "o": "u", "u": "u", "ö": "ü", "ü": "ü"}
-TR_PARTICLE = re.compile(r"(?P<prev>[^\W\d_]+)(?P<sep>\s+)(?P<q>[mM][ıiuüIİUÜ](?:s[ıiuü]n(?:[ıiuü]z)?|y[ıiuü][mz]|yd[ıiuü](?:[mnk]|n[ıiuü]z)?|ym[ıiuü]ş)?)(?![^\W\d_])")
+# 1.2.84: the endings in capitals too ("İNANIR MİSİNİZ" in an ALL CAPS title was left alone)
+_V = "[ıiuüIİUÜ]"
+TR_PARTICLE = re.compile(rf"(?P<prev>[^\W\d_]+)(?P<sep>\s+)(?P<q>[mM]{_V}(?:[sS]{_V}[nN](?:{_V}[zZ])?|[yY]{_V}[mMzZ]|[yY][dD]{_V}(?:[mMnNkK]|[nN]{_V}[zZ])?|[yY][mM]{_V}[şŞ])?)(?![^\W\d_])")
 
 
 def fix_tr_question_particle(text: str) -> tuple[str, list[tuple[str, str]]]:

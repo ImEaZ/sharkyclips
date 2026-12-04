@@ -303,6 +303,16 @@ spelling mistakes. Titles are therefore written in their own steps:
    example, or repeat another clip's title are rejected (see `title_checks` in
    `highlights.json`). Six are picked: at most 2 with "!", at least one question, at least one
    calm statement, and the streamer's own words in at most two.
+5. **Quality gate (1.2.84, `titles/quality.py`)**: gaming titles and descriptions also pass a
+   deterministic gate. Every word must be in the Turkish dictionary (bundled
+   [hunspell-tr](https://github.com/tdd-ai/hunspell-tr), MPL-2.0, read by `titles/trdict.py`; a
+   common wordfreq form also counts), a game term or one of the user's caption words. No censored
+   ("Z*KTİR") word anywhere. A quote must be one of the clip's clearly heard lines: Whisper word
+   probabilities (mean >= 0.80, every word >= 0.50), 2-8 words, no swear or stutter, starts a
+   sentence. Words Whisper heard only unclearly may not appear unquoted either. When 3 rounds give
+   too few titles, event titles from the game detection fill the list ("VIKTOR İLE PENTAKILL
+   ATTIM!"). The channel's 10 most viewed real titles are the style examples, and Shorts get 3-5
+   hashtags of their own (channel tag, game, champion, event).
 
 **Glossary**: the game is detected from the video title / topic; its built-in names
 (`titles/games.json`: Delta Force, LoL, Valorant, CS2, ...) are used only when the streamer

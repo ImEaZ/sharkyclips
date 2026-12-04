@@ -43,9 +43,10 @@ BACKGROUND_GAME_GPU = 10.0  # % 3D load: a listed game behind other windows that
 HISTORY = 150  # 5 minutes of 2 s samples
 
 # Process names (lower case, without .exe; * wildcards). Users can edit the list in Settings.
+# Only the process of the MATCH itself: a lobby / client / launcher is not a game (1.2.84).
 DEFAULT_GAMES = [
-    "league of legends", "leagueclient", "leagueclientux", "deltaforce*", "delta force*", "cs2",
-    "valorant", "valorant-win64-shipping",
+    "league of legends", "deltaforce*", "delta force*", "cs2",
+    "valorant-win64-shipping",
     "fortniteclient-win64-shipping", "r5apex", "r5apex_dx12", "cod", "gta5", "gta5_enhanced",
     "rocketleague", "overwatch", "dota2", "eldenring", "tslgame", "rainbowsix", "rainbowsix_vulkan",
     "marvel-win64-shipping", "escapefromtarkov", "destiny2", "bf2042", "bf6", "rustclient",
@@ -56,6 +57,12 @@ DEFAULT_GAMES = [
 # Streaming / recording software: pauses while it encodes video (= streaming or recording).
 STREAMING_APPS = ["obs64", "obs32", "obs", "streamlabs obs", "streamlabs desktop", "xsplit.core",
                   "meld studio", "twitch studio", "prism live studio"]
+# Never a game, even when a pattern in the list matches it (e.g. "deltaforce*" vs. its launcher):
+# lobbies, clients, launchers, updaters and crash reporters run long before / after a match.
+NOT_GAMES = ["leagueclient*", "riotclient*", "*launcher*", "*crashhandler*", "*crashreport*",
+             "*bootstrapper*", "*updater*", "steam", "steamwebhelper", "epicgameslauncher",
+             "battle.net", "eadesktop", "ubisoftconnect", "upc",
+             "valorant"]  # VALORANT.exe only starts VALORANT-Win64-Shipping (the match)
 OLLAMA_NAMES = {"ollama", "ollama.exe", "llama-server", "llama-server.exe", "ollama_llama_server",
                 "ollama_llama_server.exe"}
 _NOT_FULLSCREEN = {"explorer", "lockapp", "searchhost", "searchapp", "shellexperiencehost",
@@ -90,6 +97,11 @@ def _match(name: str | None, patterns: list[str]) -> bool:
     if not name:
         return False
     return any(fnmatch.fnmatchcase(name, p.lower().removesuffix(".exe")) for p in patterns)
+
+
+def is_game(name: str | None, patterns: list[str]) -> bool:
+    """A process from the game list that is a real match, not a lobby / client / launcher."""
+    return _match(name, patterns) and not _match(name, NOT_GAMES)
 
 
 def _debounce(mem: dict, key: str, cond: bool, on: int = 2, off: int = 3) -> bool:
@@ -143,9 +155,12 @@ def decide(mode: str, s: sysmon.Sample, cfg: dict, mem: dict, ours: set[int],
         fg = u.fg_name
         ours_fg = u.fg_pid in ours or "sharkyclips" in (u.fg_title or "").lower()
         blocker = None
-        if not ours_fg and _match(fg, list(cfg.get("perf_games") or DEFAULT_GAMES)):
+        # 1.2.84: pausing for a game is OFF by default (Settings -> "A game is running" turns it on)
+        pause_games = bool(cfg.get("perf_pause_games", False))
+        game_fg = not ours_fg and is_game(fg, list(cfg.get("perf_games") or DEFAULT_GAMES))
+        if game_fg and pause_games:
             blocker = ("game", fg)
-        if blocker is None:  # alt-tabbed out of a game that keeps rendering (a match in progress)
+        if blocker is None and pause_games:  # alt-tabbed out of a game that keeps rendering (a match)
             for pid, name in (games_running or {}).items():
                 if s.gpu_pids.get(pid, 0.0) >= BACKGROUND_GAME_GPU:
                     blocker = ("game", name)
@@ -156,7 +171,9 @@ def decide(mode: str, s: sysmon.Sample, cfg: dict, mem: dict, ours: set[int],
             if _debounce(mem, "streaming", bool(streaming) and enc, on=1, off=3):
                 blocker = ("streaming", streaming[0] if streaming else None)
         if blocker is None and cfg.get("perf_pause_fullscreen", True):
-            full = ((u.fullscreen or u.d3d_fullscreen) and not ours_fg and fg not in _NOT_FULLSCREEN)
+            # a fullscreen game counts only when game pausing is on (otherwise "off" would still pause)
+            full = ((u.fullscreen or u.d3d_fullscreen) and not ours_fg and fg not in _NOT_FULLSCREEN
+                    and not game_fg)
             if _debounce(mem, "fullscreen", full, on=1, off=2):
                 blocker = ("fullscreen", fg)
         if blocker is None and cfg.get("perf_pause_video", True):
@@ -346,7 +363,7 @@ class Governor:
                 ollama.append(p)
             n = n[:-4] if n.endswith(".exe") else n
             apps.add(n)
-            if _match(n, patterns):
+            if is_game(n, patterns):
                 games[p.pid] = n
         self._apps, self._ollama, self._games = apps, ollama, games
 
