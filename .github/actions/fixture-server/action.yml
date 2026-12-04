@@ -42,12 +42,17 @@ runs:
     - name: Install Playwright browsers (download skipped when cached)
       shell: bash
       working-directory: frontend
+      # 1.2.83: a slow Ubuntu mirror once kept install-deps busy for 24 min and the job hit its time
+      # limit (1.2.82 main). Each try is capped at 9 min; one retry after a fresh apt-get update.
       run: |
-        if [ "${{ steps.pwcache.outputs.cache-hit }}" = "true" ]; then
-          npx playwright install-deps ${{ inputs.browsers }}
-        else
-          npx playwright install --with-deps ${{ inputs.browsers }}
-        fi
+        install() {
+          if [ "${{ steps.pwcache.outputs.cache-hit }}" = "true" ]; then
+            timeout 9m npx playwright install-deps ${{ inputs.browsers }}
+          else
+            timeout 9m npx playwright install --with-deps ${{ inputs.browsers }}
+          fi
+        }
+        install || { echo "::warning::Playwright install timed out or failed, retrying once"; sudo apt-get update -q; install; }
     - name: Start SharkyClips on a synthetic project
       shell: bash
       run: |

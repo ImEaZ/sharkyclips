@@ -9,6 +9,176 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## [1.2.83] - 2026-12-04
+This update fixes problems with Kick links, with links that seemed to do nothing, and with the app closing on some older PCs. There are no new features.
+
+### Improved
+- **Clearer messages for links:** when a video can't be found (deleted, private or a typo in the link), SharkyClips now says so. Before, it asked you to update a download tool. Strange symbols in download error messages are gone too.
+
+### Fixed
+- **Kick videos:** Kick changed its site. SharkyClips can read Kick videos again at once. Before, it waited for a while and then said that Kick wasn't answering.
+- **An ad instead of the video:** if a site sends a short video (for example a 30-second ad) instead of a long stream, SharkyClips now stops and tells you. Before, it made clips from the ad.
+- **"Nothing happens" after you paste a link:** SharkyClips pauses its work while you watch a video, play a game or your PC is busy. In Easy mode you couldn't see this, so it looked like nothing happened. Now the progress card says that the work is paused and why, with a "Resume anyway" button.
+- **The app closed on some older PCs** when it started to write down what's said. SharkyClips now tests this safely first. If the test fails, it uses a smaller speech model or shows a clear message, and the app stays open.
+
+<!-- lang:tr -->
+**Türkçe**
+
+Bu güncelleme Kick bağlantılarındaki sorunları, hiçbir şey yapmıyormuş gibi görünen bağlantıları ve bazı eski bilgisayarlarda uygulamanın kapanmasını düzeltiyor. Yeni özellik yok.
+
+### İyileştirmeler
+- **Bağlantılar için daha net mesajlar:** bir video bulunamadığında (silinmiş, gizli ya da bağlantıda yazım hatası var) SharkyClips artık bunu söylüyor. Önceden bir indirme aracını güncellemeni istiyordu. İndirme hata mesajlarındaki garip simgeler de kalktı.
+
+### Düzeltmeler
+- **Kick videoları:** Kick sitesini değiştirdi. SharkyClips Kick videolarını yine hemen okuyabiliyor. Önceden bir süre bekleyip "Kick cevap vermiyor" diyordu.
+- **Video yerine reklam:** bir site uzun yayın yerine kısa bir video (örneğin 30 saniyelik bir reklam) gönderirse SharkyClips artık durup sana söylüyor. Önceden reklamdan klip yapıyordu.
+- **Bağlantıyı yapıştırınca "hiçbir şey olmuyor":** SharkyClips sen video izlerken, oyun oynarken ya da bilgisayarın meşgulken işini duraklatır. Kolay modda bunu göremiyordun, bu yüzden hiçbir şey olmuyormuş gibi görünüyordu. Artık ilerleme kartı işin duraklatıldığını ve nedenini söylüyor; yanında "Yine de devam et" düğmesi var.
+- **Bazı eski bilgisayarlarda uygulama kapanıyordu:** söylenenleri yazmaya başlarken. SharkyClips artık bunu önce güvenli şekilde deniyor. Deneme başarısız olursa daha küçük bir konuşma modeli kullanıyor ya da net bir mesaj gösteriyor; uygulama açık kalıyor.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+Esta actualización corrige problemas con los enlaces de Kick, con enlaces que parecían no hacer nada y con la app que se cerraba en algunos PC antiguos. No hay funciones nuevas.
+
+### Mejoras
+- **Mensajes más claros para los enlaces:** cuando no se encuentra un video (borrado, privado o con un error en el enlace), SharkyClips ahora lo dice. Antes te pedía actualizar una herramienta de descarga. También desaparecieron los símbolos raros en los mensajes de error de descarga.
+
+### Correcciones
+- **Videos de Kick:** Kick cambió su sitio. SharkyClips vuelve a leer los videos de Kick al instante. Antes esperaba un rato y luego decía que Kick no respondía.
+- **Un anuncio en lugar del video:** si un sitio envía un video corto (por ejemplo, un anuncio de 30 segundos) en lugar de una transmisión larga, SharkyClips ahora se detiene y te avisa. Antes hacía clips del anuncio.
+- **"No pasa nada" después de pegar un enlace:** SharkyClips pausa su trabajo mientras ves un video, juegas o tu PC está ocupado. En el modo Fácil no podías verlo, así que parecía que no pasaba nada. Ahora la tarjeta de progreso dice que el trabajo está en pausa y por qué, con un botón "Reanudar de todos modos".
+- **La app se cerraba en algunos PC antiguos** al empezar a escribir lo que se dice. SharkyClips ahora lo prueba primero de forma segura. Si la prueba falla, usa un modelo de voz más pequeño o muestra un mensaje claro, y la app sigue abierta.
+
+</details>
+
+<details><summary>Português</summary>
+
+<!-- lang:pt -->
+Esta atualização corrige problemas com links do Kick, com links que pareciam não fazer nada e com o app fechando em alguns PCs antigos. Não há novos recursos.
+
+### Melhorias
+- **Mensagens mais claras para links:** quando um vídeo não é encontrado (apagado, privado ou com erro no link), o SharkyClips agora diz isso. Antes ele pedia para você atualizar uma ferramenta de download. Os símbolos estranhos nas mensagens de erro de download também sumiram.
+
+### Correções
+- **Vídeos do Kick:** o Kick mudou o site. O SharkyClips volta a ler vídeos do Kick na hora. Antes ele esperava um tempo e depois dizia que o Kick não estava respondendo.
+- **Um anúncio no lugar do vídeo:** se um site envia um vídeo curto (por exemplo, um anúncio de 30 segundos) no lugar de uma transmissão longa, o SharkyClips agora para e avisa você. Antes ele fazia clipes do anúncio.
+- **"Nada acontece" depois de colar um link:** o SharkyClips pausa o trabalho enquanto você assiste a um vídeo, joga ou o seu PC está ocupado. No modo Fácil você não via isso, então parecia que nada acontecia. Agora o cartão de progresso diz que o trabalho está pausado e por quê, com um botão "Continuar de qualquer forma".
+- **O app fechava em alguns PCs antigos** ao começar a escrever o que é dito. O SharkyClips agora testa isso primeiro de forma segura. Se o teste falhar, ele usa um modelo de fala menor ou mostra uma mensagem clara, e o app continua aberto.
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+Dieses Update behebt Probleme mit Kick-Links, mit Links, die scheinbar nichts taten, und mit der App, die sich auf einigen älteren PCs schloss. Es gibt keine neuen Funktionen.
+
+### Verbessert
+- **Klarere Meldungen für Links:** wenn ein Video nicht gefunden wird (gelöscht, privat oder ein Tippfehler im Link), sagt SharkyClips das jetzt. Vorher bat es dich, ein Download-Werkzeug zu aktualisieren. Auch die seltsamen Zeichen in Download-Fehlermeldungen sind weg.
+
+### Behoben
+- **Kick-Videos:** Kick hat seine Seite geändert. SharkyClips kann Kick-Videos wieder sofort lesen. Vorher wartete es eine Weile und sagte dann, dass Kick nicht antwortet.
+- **Eine Werbung statt des Videos:** wenn eine Seite statt eines langen Streams ein kurzes Video schickt (zum Beispiel eine 30-Sekunden-Werbung), hält SharkyClips jetzt an und sagt es dir. Vorher machte es Clips aus der Werbung.
+- **"Nichts passiert" nach dem Einfügen eines Links:** SharkyClips pausiert seine Arbeit, während du ein Video schaust, spielst oder dein PC beschäftigt ist. Im Einfach-Modus konntest du das nicht sehen, also sah es so aus, als passiere nichts. Jetzt sagt die Fortschrittskarte, dass die Arbeit pausiert ist und warum, mit einem Knopf "Trotzdem fortsetzen".
+- **Die App schloss sich auf einigen älteren PCs,** als sie anfing aufzuschreiben, was gesagt wird. SharkyClips testet das jetzt zuerst auf sichere Weise. Schlägt der Test fehl, nimmt es ein kleineres Sprachmodell oder zeigt eine klare Meldung, und die App bleibt offen.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+Cette mise à jour corrige des problèmes avec les liens Kick, avec des liens qui semblaient ne rien faire et avec l'app qui se fermait sur certains PC anciens. Il n'y a pas de nouvelles fonctions.
+
+### Améliorations
+- **Des messages plus clairs pour les liens :** quand une vidéo est introuvable (supprimée, privée ou avec une faute dans le lien), SharkyClips le dit maintenant. Avant, il te demandait de mettre à jour un outil de téléchargement. Les symboles bizarres dans les messages d'erreur de téléchargement ont aussi disparu.
+
+### Corrections
+- **Vidéos Kick :** Kick a changé son site. SharkyClips peut de nouveau lire les vidéos Kick tout de suite. Avant, il attendait un moment puis disait que Kick ne répondait pas.
+- **Une pub au lieu de la vidéo :** si un site envoie une courte vidéo (par exemple une pub de 30 secondes) au lieu d'un long stream, SharkyClips s'arrête maintenant et te prévient. Avant, il faisait des clips à partir de la pub.
+- **« Rien ne se passe » après avoir collé un lien :** SharkyClips met son travail en pause pendant que tu regardes une vidéo, que tu joues ou que ton PC est occupé. En mode Facile, tu ne le voyais pas, donc on aurait dit que rien ne se passait. Maintenant, la carte de progression dit que le travail est en pause et pourquoi, avec un bouton « Reprendre quand même ».
+- **L'app se fermait sur certains PC anciens** au moment de commencer à écrire ce qui est dit. SharkyClips le teste maintenant d'abord sans risque. Si le test échoue, il utilise un modèle vocal plus petit ou affiche un message clair, et l'app reste ouverte.
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+Ez a frissítés javítja a Kick-linkek hibáit, a látszólag semmit sem csináló linkeket, és azt, hogy néhány régebbi gépen bezárult az alkalmazás. Új funkció nincs.
+
+### Fejlesztések
+- **Világosabb üzenetek a linkekhez:** ha egy videó nem található (törölték, privát, vagy elírás van a linkben), a SharkyClips most ezt mondja. Korábban egy letöltőeszköz frissítését kérte. A letöltési hibaüzenetekből a furcsa jelek is eltűntek.
+
+### Javítások
+- **Kick-videók:** a Kick megváltoztatta az oldalát. A SharkyClips újra azonnal be tudja olvasni a Kick-videókat. Korábban várt egy ideig, aztán azt írta, hogy a Kick nem válaszol.
+- **Reklám a videó helyett:** ha egy oldal hosszú adás helyett rövid videót küld (például egy 30 másodperces reklámot), a SharkyClips most megáll és szól. Korábban a reklámból készített klipeket.
+- **„Nem történik semmi” egy link beillesztése után:** a SharkyClips szünetelteti a munkát, amíg videót nézel, játszol, vagy a géped foglalt. Egyszerű módban ezt nem láttad, ezért úgy tűnt, mintha semmi sem történne. Most a folyamatkártya kiírja, hogy a munka szünetel, és miért, egy „Folytatás mégis” gombbal.
+- **Az alkalmazás bezárult néhány régebbi gépen,** amikor elkezdte leírni, ami elhangzik. A SharkyClips ezt most először biztonságosan kipróbálja. Ha a próba nem sikerül, kisebb beszédmodellt használ vagy világos üzenetet mutat, és az alkalmazás nyitva marad.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+Это обновление исправляет проблемы со ссылками Kick, со ссылками, которые будто ничего не делали, и с закрытием приложения на некоторых старых ПК. Новых функций нет.
+
+### Улучшения
+- **Понятнее сообщения для ссылок:** если видео не найдено (удалено, скрыто или в ссылке опечатка), SharkyClips теперь так и говорит. Раньше он просил обновить инструмент загрузки. Странные символы в сообщениях об ошибках загрузки тоже исчезли.
+
+### Исправления
+- **Видео с Kick:** Kick изменил свой сайт. SharkyClips снова сразу читает видео с Kick. Раньше он долго ждал, а потом писал, что Kick не отвечает.
+- **Реклама вместо видео:** если сайт присылает короткое видео (например, 30-секундную рекламу) вместо длинного стрима, SharkyClips теперь останавливается и сообщает об этом. Раньше он делал клипы из рекламы.
+- **«Ничего не происходит» после вставки ссылки:** SharkyClips ставит работу на паузу, пока вы смотрите видео, играете или ПК занят. В простом режиме этого не было видно, и казалось, что ничего не происходит. Теперь карточка прогресса пишет, что работа на паузе и почему, и есть кнопка «Всё равно продолжить».
+- **Приложение закрывалось на некоторых старых ПК,** когда начинало записывать сказанное. Теперь SharkyClips сначала безопасно проверяет это. Если проверка не проходит, он берёт модель речи поменьше или показывает понятное сообщение, а приложение остаётся открытым.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+يُصلح هذا التحديث مشكلات روابط Kick، والروابط التي بدت وكأنها لا تفعل شيئًا، وإغلاق التطبيق على بعض الحواسيب القديمة. لا توجد ميزات جديدة.
+
+### تحسينات
+- **رسائل أوضح للروابط:** عندما لا يُعثر على فيديو (محذوف أو خاص أو فيه خطأ في الرابط)، يقول SharkyClips ذلك الآن. من قبل كان يطلب منك تحديث أداة التنزيل. واختفت أيضًا الرموز الغريبة من رسائل أخطاء التنزيل.
+
+### إصلاحات
+- **فيديوهات Kick:** غيّر Kick موقعه. يستطيع SharkyClips قراءة فيديوهات Kick فورًا من جديد. من قبل كان ينتظر مدة ثم يقول إن Kick لا يستجيب.
+- **إعلان بدل الفيديو:** إذا أرسل موقع فيديو قصيرًا (مثل إعلان مدته 30 ثانية) بدل بث طويل، يتوقف SharkyClips الآن ويخبرك. من قبل كان يصنع مقاطع من الإعلان.
+- **«لا يحدث شيء» بعد لصق رابط:** يوقف SharkyClips عمله مؤقتًا بينما تشاهد فيديو أو تلعب أو يكون حاسوبك مشغولًا. في الوضع السهل لم تكن ترى ذلك، فبدا وكأن شيئًا لا يحدث. الآن تقول بطاقة التقدم إن العمل متوقف مؤقتًا ولماذا، مع زر «متابعة رغم ذلك».
+- **كان التطبيق يُغلق على بعض الحواسيب القديمة** عندما يبدأ كتابة ما يُقال. يختبر SharkyClips ذلك الآن أولًا بأمان. إذا فشل الاختبار، يستخدم نموذج كلام أصغر أو يعرض رسالة واضحة، ويبقى التطبيق مفتوحًا.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+本次更新修复了 Kick 链接的问题、粘贴链接后似乎没有反应的问题，以及应用在一些旧电脑上关闭的问题。没有新功能。
+
+### 改进
+- **链接的提示更清楚：** 找不到视频时（已删除、私密或链接有错字），SharkyClips 现在会直接说明。以前它会让你更新下载工具。下载错误信息里的奇怪符号也没有了。
+
+### 修复
+- **Kick 视频：** Kick 改了网站。SharkyClips 又能立刻读取 Kick 视频了。以前它会等一会儿，然后说 Kick 没有响应。
+- **下载到广告而不是视频：** 如果网站发来的是一段短视频（例如 30 秒的广告）而不是长直播，SharkyClips 现在会停下来告诉你。以前它会用广告做剪辑。
+- **粘贴链接后"什么都没发生"：** 当你看视频、玩游戏或电脑很忙时，SharkyClips 会暂停工作。在简单模式下你看不到这一点，所以看起来像是没有反应。现在进度卡片会说明工作已暂停以及原因，并提供"仍然继续"按钮。
+- **应用在一些旧电脑上会关闭：** 发生在开始写下所说内容的时候。SharkyClips 现在会先安全地测试。如果测试失败，它会改用更小的语音模型或显示清楚的提示，应用保持打开。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+今回のアップデートでは、Kick のリンクの問題、リンクを貼っても何も起きないように見える問題、一部の古い PC でアプリが閉じる問題を修正しました。新機能はありません。
+
+### 改善
+- **リンクのメッセージがわかりやすく:** 動画が見つからないとき（削除済み、非公開、リンクの入力ミス）、SharkyClips がそう伝えるようになりました。以前はダウンロードツールの更新を求めていました。ダウンロードのエラーメッセージに出ていた変な記号もなくなりました。
+
+### 修正
+- **Kick の動画:** Kick がサイトを変更しました。SharkyClips は再びすぐに Kick の動画を読み込めます。以前はしばらく待ったあと、Kick が応答しないと表示していました。
+- **動画ではなく広告:** サイトが長い配信の代わりに短い動画（たとえば 30 秒の広告）を送ってきた場合、SharkyClips は止まって知らせるようになりました。以前は広告からクリップを作っていました。
+- **リンクを貼っても「何も起きない」:** 動画を見ているとき、ゲーム中、または PC が忙しいとき、SharkyClips は作業を一時停止します。かんたんモードではそれが見えず、何も起きていないように見えました。今は進行カードに一時停止中であることと理由が表示され、「強制的に再開」ボタンがあります。
+- **一部の古い PC でアプリが閉じていました:** 話している内容の書き起こしを始めるときです。SharkyClips はまず安全にテストするようになりました。テストに失敗した場合は、小さい音声モデルを使うか、わかりやすいメッセージを表示し、アプリは開いたままです。
+
+</details>
+
 ## [1.2.82] - 2026-12-04
 Clips now keep the talk and laughter after a big moment, and you can make a clip longer or shorter on a timeline. You can also cut your own clip from the full video.
 

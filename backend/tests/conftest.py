@@ -32,6 +32,7 @@ os.environ["SHARKYCLIPS_ASSIST_DEFAULT"] = "semi"  # 1.2.70: no assisted upload 
 os.environ.pop("SHARKYCLIPS_ASSIST_BROWSER", None)
 os.environ.pop("SHARKYCLIPS_ASSIST_CMD", None)
 os.environ["SHARKYCLIPS_NO_BLEEP_CHECK"] = "1"  # renders never load Whisper to re-listen to bleeps (tested directly)
+os.environ["SHARKYCLIPS_NO_CPU_CHECK"] = "1"  # 1.2.83: no subprocess model check on CPU (tested directly)
 # no built-in Google client unless a test sets one (the shipped google_client.json may be filled in)
 os.environ["SHARKYCLIPS_SHARED_CLIENT"] = str(_home / "no-shared-client.json")
 # never the real Downloads/SharkyClips (semi-automatic posts) or ~/SharkyClips (publish queue):

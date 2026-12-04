@@ -31,8 +31,9 @@ def generate_audio(seconds: float = 2.0, sr: int = 16000) -> np.ndarray:
     return (voice_like + noise).astype(np.float32)
 
 
-def run(device: str, compute_type: str, device_index: int = 0) -> dict:
-    result: dict = {"ok": False, "device": device, "compute_type": compute_type}
+def run(device: str, compute_type: str, device_index: int = 0, model_name: str = "tiny",
+        cpu_threads: int = 0, load_only: bool = False) -> dict:
+    result: dict = {"ok": False, "device": device, "compute_type": compute_type, "model": model_name}
     samples = generate_audio()
     t0 = time.perf_counter()
     try:
@@ -66,8 +67,16 @@ def run(device: str, compute_type: str, device_index: int = 0) -> dict:
 
             if os.environ.get("SHARKYCLIPS_SIMULATE_GPU_FAILURE") and device == "cuda":
                 raise RuntimeError("simulated GPU failure (SHARKYCLIPS_SIMULATE_GPU_FAILURE)")
-            model = WhisperModel(faster_whisper_model_path("tiny"), device=device, device_index=device_index,
-                                 compute_type=compute_type)
+            crash = os.environ.get("SHARKYCLIPS_SIMULATE_CPU_CRASH", "")
+            if device == "cpu" and model_name in crash.split(","):
+                os._exit(3)  # tests: a native crash while loading (issue #29)
+            model = WhisperModel(faster_whisper_model_path(model_name), device=device, device_index=device_index,
+                                 compute_type=compute_type, cpu_threads=cpu_threads)
+            if load_only:  # issue #29: the CPU check only needs the load (that is what crashed)
+                memory.release_model(model)
+                result["ok"] = True
+                result["seconds"] = round(time.perf_counter() - t0, 2)
+                return result
             # No VAD here: we want the encoder + decoder to really run on the device.
             segments, info = model.transcribe(samples, vad_filter=False, word_timestamps=True,
                                               beam_size=1)
@@ -82,13 +91,15 @@ def run(device: str, compute_type: str, device_index: int = 0) -> dict:
 
 
 def run_subprocess(device: str, compute_type: str, device_index: int = 0,
-                   timeout: float = 900) -> dict:
+                   timeout: float = 900, model_name: str = "tiny", cpu_threads: int = 0,
+                   load_only: bool = False) -> dict:
     env = dict(os.environ)
     env["PYTHONPATH"] = str(BACKEND_DIR) + os.pathsep + env.get("PYTHONPATH", "")
     env.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
     env["PYTHONIOENCODING"] = "utf-8"
     cmd = [sys.executable, "-m", "sharkyclips.smoke", "--device", device,
-           "--compute-type", compute_type, "--device-index", str(device_index)]
+           "--compute-type", compute_type, "--device-index", str(device_index),
+           "--model", model_name, "--cpu-threads", str(cpu_threads)] + (["--load-only"] if load_only else [])
     try:
         proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8",
                               errors="replace", timeout=timeout, cwd=str(BACKEND_DIR), env=env,
@@ -99,7 +110,7 @@ def run_subprocess(device: str, compute_type: str, device_index: int = 0,
         if line.startswith(MARK):
             return json.loads(line[len(MARK):])
     tail = " | ".join((proc.stderr or proc.stdout).strip().splitlines()[-4:])
-    return {"ok": False, "device": device, "compute_type": compute_type,
+    return {"ok": False, "device": device, "compute_type": compute_type, "crashed": True,
             "error": f"test process crashed (exit code {proc.returncode}): {tail[:600]}"}
 
 
@@ -108,8 +119,11 @@ def main() -> None:
     ap.add_argument("--device", default="cpu")
     ap.add_argument("--compute-type", default="int8")
     ap.add_argument("--device-index", type=int, default=0)
+    ap.add_argument("--model", default="tiny")
+    ap.add_argument("--cpu-threads", type=int, default=0)
+    ap.add_argument("--load-only", action="store_true")
     args = ap.parse_args()
-    res = run(args.device, args.compute_type, args.device_index)
+    res = run(args.device, args.compute_type, args.device_index, args.model, args.cpu_threads, args.load_only)
     print(MARK + json.dumps(res), flush=True)
 
 

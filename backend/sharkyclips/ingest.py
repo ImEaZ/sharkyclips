@@ -7,6 +7,7 @@ reuses what is already there.
 from __future__ import annotations
 
 import os
+import re
 import shutil
 from datetime import datetime, timezone
 from pathlib import Path
@@ -15,7 +16,7 @@ from urllib.parse import urlparse
 from . import __version__, audio, config, kick
 from .errors import SharkyClipsError, pip_hint, require_module, require_tool
 from .project import MODES, Project, make_project_id, project_for_id
-from .ui import console, download_progress, time_progress
+from .ui import console, download_progress, fmt_time, time_progress
 
 
 def is_url(text: str) -> bool:
@@ -134,10 +135,16 @@ class _YdlLogger:
         pass
 
 
+_ANSI = re.compile("\\x1b\\[[0-9;]*[A-Za-z]")
+_GONE_MARKERS = ("video is unavailable", "video unavailable", "does not exist", "has been removed",
+                 "video has been deleted")  # never a bare HTTP 404: a changed site API answers that too
+
+
 def _download_error(exc: Exception, url: str, used_cookies: bool = False) -> SharkyClipsError:
     from . import ytdlp_tool
 
-    text = str(exc).replace("ERROR:", "").strip()
+    # 1.2.83: yt-dlp colours its "ERROR:" on a console; the escape codes showed up as "[0;31m" in the app
+    text = _ANSI.sub("", str(exc)).replace("ERROR:", "").strip()
     first = text.split(". Use --cookies")[0][:300]
     yt = ytdlp_tool.classify(text, url, used_cookies)  # 1.2.78: bot check / old tool / sign-in, each with a fix
     if yt is not None:
@@ -147,6 +154,10 @@ def _download_error(exc: Exception, url: str, used_cookies: bool = False) -> Sha
             f"This video needs a signed-in account (age-restricted, private or members-only): {first}",
             "SharkyClips doesn't log in to sites. Download the video yourself, then run: "
             'python cli.py ingest "path/to/video.mp4"', code="login_required")
+    if any(m in text.lower() for m in _GONE_MARKERS):  # 1.2.83: not a tool problem, no "update yt-dlp" advice
+        return SharkyClipsError(f"This video can't be found: {first}",
+                                "Check the link: the video may be deleted or private, or the link has a typo.",
+                                code="video_unavailable")
     hint = "Update yt-dlp (sites change often): " + pip_hint("yt-dlp[default]")
     if kick.is_kick(url):
         hint = ("Kick may have changed its site: " + hint[0].lower() + hint[1:]
@@ -244,6 +255,22 @@ def short_download(got: float | None, expected: float | None) -> bool:
     return exp >= 120 and float(got or 0) < 0.9 * exp
 
 
+def wrong_video(got: float | None, expected: float | None) -> bool:
+    """Issue #37: the file is only a small part of what the site says (a 30 s ad instead of a
+    3 hour VOD). Clips made from it would be clips of something else, so the import stops."""
+    try:
+        exp = float(expected or 0)
+    except (TypeError, ValueError):
+        return False
+    return exp >= 600 and float(got or 0) < 0.25 * exp
+
+
+def _set_aside(project: Project, src: Path) -> None:
+    """Keep the wrong file out of the way (renamed, not deleted): the next import downloads again
+    instead of reusing it ("Already downloaded")."""
+    src.replace(project.dir / f"rejected-download{src.suffix.lower()}")
+
+
 # ----------------------------------------------------------------------- main
 
 
@@ -258,6 +285,13 @@ def ingest(source: str, mode: str = "gaming") -> Project:
     if not media["has_audio"]:
         raise SharkyClipsError("This video has no audio track, so it can't be transcribed.")
     expected = src_info.pop("expected_duration", None)
+    if wrong_video(media["duration"], expected):
+        _set_aside(project, src_path)
+        raise SharkyClipsError(
+            f"The download is only {fmt_time(media['duration'] or 0)} long, but the video on the site is "
+            f"{fmt_time(float(expected))}. The site probably sent something else (for example an ad), "
+            "so SharkyClips made no clips from it.",
+            "Try the link again later, or download the video yourself and drop the file into SharkyClips.")
     incomplete = short_download(media["duration"], expected)
     if incomplete:
         console.print(f"[yellow]The downloaded video is {media['duration'] or 0:.0f} s long, but the site says "

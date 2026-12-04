@@ -365,6 +365,52 @@ def _verify_gpu_once(hw: HardwareInfo, plan: BackendPlan) -> BackendPlan:
         "Run `python cli.py doctor` - it can repair the GPU libraries automatically."))
 
 
+def _verify_cpu_once(hw: HardwareInfo, plan: BackendPlan) -> BackendPlan:
+    """Issue #29: on some older CPUs loading the model crashed the whole app (exit code -1,
+    no Python error). Before the first CPU run of a model on this PC, load it once in a
+    subprocess; if that process dies, step down to a smaller model, and if every model dies,
+    stop with a clear message while the app stays open."""
+    import os
+
+    from . import smoke
+
+    if plan.device != "cpu" or plan.backend != "faster-whisper" or os.environ.get("SHARKYCLIPS_NO_CPU_CHECK"):
+        return plan
+    try:
+        ct2 = importlib.metadata.version("ctranslate2")
+    except importlib.metadata.PackageNotFoundError:
+        ct2 = None
+    verified = dict(config.get("cpu_verified") or {})
+    tried: list[str] = []
+    cand: BackendPlan | None = plan
+    while cand is not None:
+        fp = f"{hw.cpu_name}|ct2={ct2}|{cand.model}|{cand.compute_type}"  # not the threads: the governor changes them
+        if verified.get(fp):
+            break
+        console.print(f"Checking the speech model ({cand.model}) once on this CPU ...")
+        res = smoke.run_subprocess("cpu", cand.compute_type, model_name=cand.model,
+                                   cpu_threads=cand.cpu_threads or 0, load_only=True, timeout=600)
+        if res.get("ok"):
+            verified[fp] = True
+            config.update(cpu_verified=verified)
+            break
+        if not res.get("crashed"):
+            break  # a normal error (download, disk...): the real load reports it as before
+        tried.append(cand.model)
+        console.print(f"[yellow]The {cand.model} model crashed while loading on this CPU.[/]")
+        nxt = MODEL_FALLBACK.get(cand.model)
+        cand = replace(cand, model=nxt) if nxt else None
+    if cand is None:
+        raise SharkyClipsError(
+            "The speech recognition crashed while loading on this PC (models tried: "
+            f"{', '.join(tried)}). SharkyClips stays open, but it can't transcribe yet.",
+            "Please report it with your CPU model (Send feedback).")
+    if tried:
+        return replace(cand, warning=f"The {tried[0]} speech model crashed on this CPU - "
+                                     f"using the smaller {cand.model} model instead.")
+    return cand
+
+
 def load_whisper(model: str = "auto"):
     """A Whisper engine picked like transcribe_project does (hardware, GPU check, governor's
     VRAM budget, LLM unloaded first). The caller releases it with memory.release_current().
@@ -390,6 +436,7 @@ def load_whisper(model: str = "auto"):
         unload_all()
         governor.get().tick()
         plan = fit_to_budget(plan, hw, governor.vram_budget_mb(), governor.cpu_threads())
+    plan = _verify_cpu_once(hw, plan)
     engine, _i = _load_from(fallback_chain(plan, hw), 0)
     return engine
 
@@ -510,6 +557,7 @@ def transcribe_project(project: Project, lang: str = "auto", model: str = "auto"
         unload_all()  # our own LLM must not count as "used by other apps"
         governor.get().tick()
         plan = fit_to_budget(plan, hw, governor.vram_budget_mb(), governor.cpu_threads())
+    plan = _verify_cpu_once(hw, plan)  # issue #29: a crash while loading must not close the app
     if plan.warning:
         console.print(f"[yellow]{plan.warning}[/]")
     console.print(f"Backend: [bold]{plan.label}[/]  [dim]({plan.reason})[/]")

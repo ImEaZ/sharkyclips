@@ -1,7 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { EasyStep, EasyStepKey, Mode } from "../api";
+import { api } from "../api";
 import { useI18n } from "../i18n";
+import { useJobs } from "../jobs";
 import { useUiMode } from "../uimode";
+import { governorLabel } from "./Governor";
 import { Icon } from "./Icons";
 
 // Shared pieces of Easy mode: the friendly progress list, the content-type chip, the Pro switch
@@ -27,7 +30,11 @@ export function fmtEtaWords(sec: number | null | undefined, t: ReturnType<typeof
 /** "Downloading the video -> Writing down what's said -> Looking for the best moments -> ..." */
 export function EasyProgress({ steps, eta, compact }: { steps: EasyStep[]; eta: number | null; compact?: boolean }) {
   const { t, num } = useI18n();
+  const { governor: g, jobs } = useJobs();
   const etaText = fmtEtaWords(eta, t, num);
+  // 1.2.83 (issue #35): Easy mode has no resource widget, so a pause (a video playing in another app, a
+  // game, a busy PC) looked like "nothing happens". Say it here, with the same "Resume anyway" as Pro.
+  const paused = !!g?.paused && jobs.some((j) => j.status === "running");
   return (
     <section className={`ez-progress${compact ? " compact" : ""}`} aria-labelledby="ez-progress-title">
       <div className="ez-progress-head">
@@ -66,6 +73,14 @@ export function EasyProgress({ steps, eta, compact }: { steps: EasyStep[]; eta: 
           </li>
         ))}
       </ol>
+      {paused && g && (
+        <p className="ez-paused" role="status">
+          <Icon name="pause" size={14} /> <span>{governorLabel(g, t)}</span>
+          <button type="button" className="btn btn-sm" onClick={() => void api.resumeAnyway().catch(() => {})}>
+            <Icon name="play" size={14} /> {t("gov.resume")}
+          </button>
+        </p>
+      )}
       {!compact && (
         <p className="ez-note">
           <Icon name="check" size={14} /> {t("easy.close_note")}

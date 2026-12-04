@@ -252,6 +252,8 @@ def test_project_stuck_on_a_fragment_recovers(fake, monkeypatch, tmp_path):
 
     _FakeYDL.downloaded = []
     monkeypatch.setattr(ingest, "require_module", lambda *a: types.SimpleNamespace(YoutubeDL=_YDL))
+    # the 6 s test file stands for a long VOD with some parts missing, not for a wrong video (#37)
+    monkeypatch.setattr(ingest, "wrong_video", lambda got, expected: False)
     got = ingest.ingest(f"https://kick.com/video/{VOD}")
     assert got.id == p.id and _FakeYDL.downloaded == ["https://cdn.example/vod.m3u8"]
     meta = read_json(p.meta_path)
@@ -303,3 +305,50 @@ def test_category_helps_game_detection():
     r = game.resolve(p)
     assert r["detected"] == "lol", r
     json.dumps(r)
+
+
+class _ClosedV1Kick(FakeKick):
+    """Dec 2026: kick.com answers GET /api/v1/video/<id> with 405 (only DELETE is allowed)."""
+
+    def request(self, method, url, timeout=None, params=None, json=None):
+        if f"/api/v1/video/{VOD}" in url:
+            self.calls.append((method, url, params or {}))
+            return _Resp(405, {"message": "The GET method is not supported for this route."})
+        return super().request(method, url, timeout=timeout, params=params, json=json)
+
+
+def test_closed_video_route_falls_through_to_playback_at_once(monkeypatch):
+    """Issue #37 (1.2.83): the 405 used to count as "Kick isn't answering": 5 tries with waits,
+    then an error, and the working playback endpoint was never asked."""
+    monkeypatch.setattr(kick, "_http", lambda: _ClosedV1Kick())
+    monkeypatch.setattr(kick.time, "sleep", lambda s: pytest.fail("no retry waits for a closed route"))
+    v = kick.resolve(f"https://kick.com/demo/videos/{VOD}")
+    assert v["media_url"] == "https://cdn.example/vod.m3u8" and v["duration"] == 3600
+    assert kick.resolve(f"https://kick.com/video/{VOD}")["webpage_url"] == f"https://kick.com/demo/videos/{VOD}"
+
+
+def test_wrong_video_check():
+    assert ingest.wrong_video(30, 39601) and ingest.wrong_video(30, 3600)
+    assert not ingest.wrong_video(3500, 3600) and not ingest.wrong_video(2000, 3600)  # missing parts: a warning only
+    assert not ingest.wrong_video(30, 300)  # short videos: never
+    assert not ingest.wrong_video(30, None) and not ingest.wrong_video(30, "x")
+
+
+def test_an_ad_instead_of_the_vod_makes_no_project(monkeypatch, tmp_path):
+    """Issue #37: Kick sent a 30 s ad instead of an 11 h VOD and clips were made from the ad.
+    Now the import stops with a clear message, and the next try downloads again."""
+    from sharkyclips import audio
+    from sharkyclips.project import Project
+
+    p = Project("kick-ad-test", tmp_path / "kick-ad-test")
+    p.dir.mkdir(parents=True)
+    (p.dir / "source.mp4").write_bytes(b"\0" * 10)
+    monkeypatch.setattr(ingest, "_ingest_url", lambda url: (p, {"type": "url", "title": "VOD",
+                                                               "expected_duration": 39601}))
+    monkeypatch.setattr(audio, "probe", lambda path: {"duration": 30.0, "has_audio": True})
+    monkeypatch.setattr(audio, "extract_audio", lambda *a, **k: pytest.fail("no audio from the wrong video"))
+    with pytest.raises(SharkyClipsError, match=r"only 0:30 long.*11:00:01.*no clips"):
+        ingest.ingest(f"https://kick.com/demo/videos/{VOD}")
+    assert p.source_path is None  # -> "Already downloaded" can't reuse it
+    assert (p.dir / "rejected-download.mp4").is_file()  # set aside, not deleted
+    assert not p.meta_path.is_file()

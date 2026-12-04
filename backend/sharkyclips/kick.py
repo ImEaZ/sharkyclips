@@ -93,7 +93,7 @@ def _json(http, method: str, url: str, **kw) -> dict:
     for attempt in range(5):
         try:
             r = http.request(method, url, timeout=30, **kw)
-            if r.status_code == 404:
+            if r.status_code in (404, 405):  # 405: Kick closed GET /api/v1/video (Dec 2026, #37)
                 return {}
             if r.status_code in (429, 500, 502, 503, 504):
                 last = f"HTTP {r.status_code}"

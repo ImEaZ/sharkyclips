@@ -154,3 +154,23 @@ def test_settings_api_and_tool_update(monkeypatch, tmp_path):
                         lambda cmd, **kw: subprocess.CompletedProcess(cmd, 1, "", "ERROR: no network"))
     r = c.post("/api/import/youtube/update-tool")
     assert r.status_code == 400 and "no network" in r.json()["hint"]
+
+
+def test_download_error_has_no_console_colour_codes():
+    """1.2.83 (found while checking issue #35): yt-dlp's coloured "ERROR:" showed up in the app
+    as "[0;31m[0m"."""
+    from sharkyclips import ingest
+
+    exc = RuntimeError("ERROR: \x1b[0;31m\x1b[0m [vimeo] 123: Unable to download webpage: timed out")
+    err = ingest._download_error(exc, "https://vimeo.com/123")
+    assert "\x1b" not in err.message and "[0;31m" not in err.message
+    assert err.message.startswith("Download failed: [vimeo] 123")
+
+
+def test_missing_video_says_so_instead_of_update_the_tool():
+    from sharkyclips import ingest
+
+    exc = RuntimeError("ERROR: \x1b[0;31m\x1b[0m [youtube] zzzzzzzzzz0: This video is unavailable")
+    err = ingest._download_error(exc, "https://www.youtube.com/watch?v=zzzzzzzzzz0")
+    assert err.code == "video_unavailable" and "can't be found" in err.message
+    assert "pip" not in (err.hint or "") and "yt-dlp" not in (err.hint or "")
