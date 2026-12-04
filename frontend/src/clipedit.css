@@ -347,3 +347,144 @@
 .stuck-why {
   overflow-wrap: anywhere;
 }
+
+/* 1.2.85: the manual clip flow (typed times, "Start here / End here", Preview, the other clips, texts step) */
+.ce-time {
+  inline-size: 100%;
+  font-size: 1.05rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  color: var(--strong);
+}
+.ce-nums .is-bad {
+  border-color: var(--warn);
+  background: var(--warn-soft);
+}
+.ce-len {
+  font-size: 1.35rem !important;
+}
+.ce-here {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.ce-now-at {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  margin-inline-end: 4px;
+}
+.ce-here kbd,
+.ce-keys kbd {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.72rem;
+  padding: 0 5px;
+  border-radius: 4px;
+  border: 1px solid var(--border-strong);
+  color: var(--muted);
+}
+.ce-keys {
+  margin: 0;
+  font-size: var(--fs-sm, 0.85rem);
+}
+.ce-overlap {
+  margin: 0;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: var(--fs-sm, 0.85rem);
+}
+.ce-other {
+  position: absolute;
+  inset-block: 24px 10px;
+  background: var(--border);
+  opacity: 0.55;
+  border-radius: 4px;
+  pointer-events: none;
+}
+.ce-other.is-manual {
+  background: var(--border-strong);
+}
+.ce-over-other {
+  position: absolute;
+  inset-block: 3px;
+  background: var(--border-strong);
+  opacity: 0.6;
+  border-radius: 999px;
+  min-width: 2px;
+}
+.ce-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  margin-inline-start: auto;
+  margin-inline-end: 8px;
+}
+.ce-legend-sw {
+  inline-size: 16px;
+  block-size: 8px;
+  border-radius: 3px;
+  background: var(--border);
+}
+.ce-texts {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0;
+  margin-inline-end: auto;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.ce-texts label {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  cursor: pointer;
+}
+.ce-gone {
+  align-items: flex-start;
+}
+.ce-new-btn {
+  border-color: var(--gold);
+}
+.mc-texts {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.ce-made {
+  margin: 0;
+}
+.mc-ai {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+.mc-ai > span {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.mc-fields {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.mc-count {
+  font-variant-numeric: tabular-nums;
+}
+.sh-manual {
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+}
+.sh-title.is-untitled {
+  color: var(--muted);
+  font-style: italic;
+}

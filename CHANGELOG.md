@@ -9,6 +9,308 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## [1.2.85] - 2026-12-04
+This update makes it easy to cut the moments SharkyClips missed. Press "Manual clip", pick the part of the video you want, let the AI write the title and texts (or write them yourself), check them and share.
+
+### New
+- **Manual clip:** a clear "Manual clip" button sits above your clip cards. It is also there while a new video is still being worked on, and when no clips were found. The full video plays in the editor: play, pause, jump and drag on the timeline.
+- **Keys for fast cutting:** Space plays and pauses, I sets the start, O sets the end, the arrow keys jump one second, and Shift with an arrow key moves one frame. "Start here" and "End here" buttons take the place where the video is now. You can also type the start and the end.
+- **See what was missed:** the clips SharkyClips found are shown faintly on the timeline. Your clip may overlap them; a small note tells you when it does. You can make as many clips from one video as you like.
+- **Who writes the texts:** when you save, choose "Let the AI write" (the default) or "I'll write it myself". The AI writes the title, description, hashtags and YouTube tags from the clip's own words, with the same rules and checks as the other clips. Every field can be changed before you share, and "Write again" asks the AI once more.
+- **Your own words stay yours:** a title or description you type is used exactly as you typed it. Only swear words are hidden. When a text is too long for a platform, you are told; it is never cut quietly.
+- **YouTube tags** can now be changed for every clip, also in the share window.
+
+### Improved
+- **Exact cuts:** a clip now starts on the exact frame you picked, not a few seconds earlier or later.
+- **Clear length limits:** a clip is 5 seconds to 3 minutes long. The handles stop at the limit and show a short note ("YouTube Shorts: at most 3:00"), and Save only works inside the limits. The same check now also applies to "Lengthen / shorten".
+- **Preview = what you share:** "Preview" plays your clip in 9:16 with the layout, captions and bleeps it will be shared with.
+- **Same path as every clip:** a manual clip gets the same captions, bleeps, facecam layout, sharing, upload history and "already shared" protection. It shows a "Manual" badge instead of a score.
+
+### Fixed
+- **No lost work:** if you try to close the editor with a part that is not saved, SharkyClips asks first.
+- **No broken screen:** when the source video was deleted with "Free up space", you get a clear message instead of an empty editor. A video shorter than 5 seconds says so too.
+- **No double clips:** clicking Save or Share twice never makes two clips or two uploads.
+- **The AI never stops the flow:** when the AI is not available, the fields stay empty and editable, and a message says why.
+- **Deleted means gone:** when you delete a clip you made yourself, its title and texts go to the trash with it. They are never given to the next clip you make, and Restore brings them back.
+
+<!-- lang:tr -->
+**Türkçe**
+
+Bu güncelleme, SharkyClips'in kaçırdığı anları kendin kesmeni kolaylaştırıyor. "Manuel klip"e bas, videonun istediğin kısmını seç, başlığı ve metinleri AI yazsın (ya da kendin yaz), kontrol et ve paylaş.
+
+### Yeni
+- **Manuel klip:** klip kartlarının üstünde net bir "Manuel klip" butonu var. Yeni bir video hâlâ işlenirken ve hiç klip bulunamadığında da orada. Tam video düzenleyicide oynuyor: oynat, durdur, ileri/geri atla ve zaman çizelgesinde sürükle.
+- **Hızlı kesmek için kısayollar:** Boşluk oynatır ve durdurur, I başlangıcı, O bitişi ayarlar, ok tuşları bir saniye atlar, Shift ile ok tuşu bir kare ilerletir. "Buradan başlat" ve "Burada bitir" butonları videonun o anki yerini alır. Başlangıcı ve bitişi elle de yazabilirsin.
+- **Neyin kaçırıldığını gör:** SharkyClips'in bulduğu klipler zaman çizelgesinde soluk görünüyor. Klibin onlarla üst üste binebilir; bindiğinde küçük bir not bunu söyler. Bir videodan istediğin kadar klip yapabilirsin.
+- **Metinleri kim yazsın:** kaydederken "AI hazırlasın" (varsayılan) ya da "Kendim yazarım"ı seç. AI başlığı, açıklamayı, hashtag'leri ve YouTube etiketlerini klibin kendi sözlerinden, diğer kliplerle aynı kurallar ve kontrollerle yazar. Her alan paylaşmadan önce değiştirilebilir, "Yeniden yaz" AI'a bir kez daha yazdırır.
+- **Kendi sözlerin senin kalır:** yazdığın başlık ya da açıklama tam yazdığın gibi kullanılır. Sadece küfürler gizlenir. Bir metin platform için fazla uzunsa sana söylenir; asla sessizce kesilmez.
+- **YouTube etiketleri** artık her klip için, paylaşım penceresinde de değiştirilebiliyor.
+
+### İyileştirmeler
+- **Tam kesim:** klip artık seçtiğin karenin tam kendisinden başlıyor, birkaç saniye önce ya da sonra değil.
+- **Net süre sınırları:** bir klip 5 saniye ile 3 dakika arasında. Tutamaçlar sınırda durur ve kısa bir not gösterir ("YouTube Shorts en fazla 3:00"), Kaydet sadece sınırların içinde çalışır. Aynı kontrol artık "Uzat / kısalt" için de geçerli.
+- **Önizleme = paylaşılacak olan:** "Önizle" klibini paylaşılacağı düzen, altyazı ve biplerle 9:16 olarak oynatır.
+- **Her klipte aynı yol:** manuel klip aynı altyazıları, bipleri, yüz kamerası düzenini, paylaşımı, yükleme geçmişini ve "zaten paylaşıldı" korumasını alır. Skor yerine "Manuel" rozeti gösterir.
+
+### Düzeltmeler
+- **Emek kaybolmaz:** kaydedilmemiş bir seçimle düzenleyiciyi kapatmaya çalışırsan SharkyClips önce sorar.
+- **Bozuk ekran yok:** kaynak video "Yer aç" ile silindiyse boş bir düzenleyici yerine net bir mesaj görürsün. 5 saniyeden kısa bir video da bunu söyler.
+- **Çift klip yok:** Kaydet'e ya da Paylaş'a iki kez tıklamak asla iki klip ya da iki yükleme yapmaz.
+- **AI akışı asla durdurmaz:** AI kullanılamıyorsa alanlar boş ve düzenlenebilir kalır, bir mesaj nedenini söyler.
+- **Silinen gerçekten gider:** kendi yaptığın bir klibi silince başlığı ve metinleri de onunla çöp kutusuna gider. Yaptığın bir sonraki klibe asla geçmez, Geri yükle onları geri getirir.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+Esta actualización facilita cortar los momentos que SharkyClips no detectó. Pulsa "Clip manual", elige la parte del vídeo que quieres, deja que la IA escriba el título y los textos (o escríbelos tú), revísalos y comparte.
+
+### Nuevo
+- **Clip manual:** un botón claro de "Clip manual" está encima de tus tarjetas de clips. También aparece mientras un vídeo nuevo aún se procesa y cuando no se encontró ningún clip. El vídeo completo se reproduce en el editor: reproduce, pausa, salta y arrastra en la línea de tiempo.
+- **Teclas para cortar rápido:** Espacio reproduce y pausa, I marca el inicio, O marca el final, las flechas saltan un segundo y Mayús con una flecha avanza un fotograma. Los botones "Empezar aquí" y "Terminar aquí" toman el punto actual del vídeo. También puedes escribir el inicio y el final.
+- **Ve lo que faltó:** los clips que encontró SharkyClips se ven suaves en la línea de tiempo. Tu clip puede superponerse; una pequeña nota te lo dice. Puedes hacer todos los clips que quieras de un vídeo.
+- **Quién escribe los textos:** al guardar, elige "Que lo escriba la IA" (por defecto) o "Lo escribo yo". La IA escribe el título, la descripción, los hashtags y las etiquetas de YouTube a partir de las palabras del clip, con las mismas reglas y revisiones que los demás clips. Todo se puede cambiar antes de compartir, y "Volver a escribir" se lo pide otra vez a la IA.
+- **Tus palabras se quedan como son:** un título o una descripción que escribes se usa tal cual. Solo se ocultan las palabrotas. Si un texto es demasiado largo para una plataforma, se te avisa; nunca se corta en silencio.
+- **Las etiquetas de YouTube** ahora se pueden cambiar en cada clip, también en la ventana de compartir.
+
+### Mejoras
+- **Cortes exactos:** un clip ahora empieza en el fotograma exacto que elegiste, no unos segundos antes o después.
+- **Límites de duración claros:** un clip dura de 5 segundos a 3 minutos. Los tiradores se detienen en el límite y muestran una nota corta ("YouTube Shorts: como máximo 3:00"), y Guardar solo funciona dentro de los límites. La misma regla vale ahora para "Alargar / acortar".
+- **Vista previa = lo que compartes:** "Vista previa" reproduce tu clip en 9:16 con el diseño, los subtítulos y los pitidos con los que se compartirá.
+- **El mismo camino que cualquier clip:** un clip manual recibe los mismos subtítulos, pitidos, diseño de cámara, forma de compartir, historial de subidas y protección "ya compartido". Muestra una etiqueta "Manual" en lugar de una puntuación.
+
+### Correcciones
+- **No pierdes trabajo:** si intentas cerrar el editor con una parte sin guardar, SharkyClips pregunta primero.
+- **Sin pantallas rotas:** si el vídeo original se borró con "Liberar espacio", ves un mensaje claro en lugar de un editor vacío. Un vídeo de menos de 5 segundos también lo dice.
+- **Sin clips dobles:** pulsar dos veces Guardar o Compartir nunca crea dos clips ni dos subidas.
+- **La IA nunca frena el proceso:** si la IA no está disponible, los campos quedan vacíos y editables, y un mensaje explica por qué.
+- **Borrado es borrado:** cuando borras un clip hecho por ti, su título y sus textos van con él a la papelera. Nunca pasan al siguiente clip que hagas, y Restaurar los devuelve.
+
+</details>
+
+<details><summary>Português</summary>
+
+<!-- lang:pt -->
+Esta atualização facilita cortar os momentos que o SharkyClips perdeu. Toque em "Clipe manual", escolha a parte do vídeo que quiser, deixe a IA escrever o título e os textos (ou escreva você mesmo), confira e compartilhe.
+
+### Novo
+- **Clipe manual:** um botão claro de "Clipe manual" fica acima dos cartões dos seus clipes. Ele também aparece enquanto um vídeo novo ainda está sendo processado e quando nenhum clipe foi encontrado. O vídeo completo toca no editor: reproduza, pause, pule e arraste na linha do tempo.
+- **Teclas para cortar rápido:** Espaço reproduz e pausa, I marca o início, O marca o fim, as setas pulam um segundo e Shift com uma seta anda um quadro. Os botões "Começar aqui" e "Terminar aqui" usam o ponto atual do vídeo. Você também pode digitar o início e o fim.
+- **Veja o que ficou de fora:** os clipes que o SharkyClips encontrou aparecem claros na linha do tempo. Seu clipe pode se sobrepor a eles; uma pequena nota avisa quando isso acontece. Você pode fazer quantos clipes quiser de um vídeo.
+- **Quem escreve os textos:** ao salvar, escolha "Deixar a IA escrever" (o padrão) ou "Eu mesmo escrevo". A IA escreve o título, a descrição, as hashtags e as tags do YouTube a partir das falas do próprio clipe, com as mesmas regras e verificações dos outros clipes. Tudo pode ser mudado antes de compartilhar, e "Escrever de novo" pede outra vez à IA.
+- **Suas palavras continuam suas:** um título ou descrição que você digita é usado exatamente como digitou. Só os palavrões são escondidos. Se um texto for longo demais para uma plataforma, você é avisado; nada é cortado em silêncio.
+- **As tags do YouTube** agora podem ser mudadas em cada clipe, também na janela de compartilhar.
+
+### Melhorias
+- **Cortes exatos:** um clipe agora começa no quadro exato que você escolheu, não alguns segundos antes ou depois.
+- **Limites de duração claros:** um clipe tem de 5 segundos a 3 minutos. As alças param no limite e mostram uma nota curta ("YouTube Shorts: no máximo 3:00"), e Salvar só funciona dentro dos limites. A mesma regra agora vale para "Aumentar / encurtar".
+- **Prévia = o que você compartilha:** "Prévia" toca seu clipe em 9:16 com o layout, as legendas e os bipes com que ele será compartilhado.
+- **O mesmo caminho de todo clipe:** um clipe manual recebe as mesmas legendas, bipes, layout da câmera, compartilhamento, histórico de envios e proteção "já compartilhado". Ele mostra o selo "Manual" no lugar de uma nota.
+
+### Correções
+- **Nada de trabalho perdido:** se você tentar fechar o editor com uma parte não salva, o SharkyClips pergunta antes.
+- **Nada de tela quebrada:** se o vídeo original foi apagado com "Liberar espaço", você vê uma mensagem clara em vez de um editor vazio. Um vídeo com menos de 5 segundos também avisa.
+- **Nada de clipes duplicados:** clicar duas vezes em Salvar ou Compartilhar nunca cria dois clipes nem dois envios.
+- **A IA nunca trava o processo:** se a IA não estiver disponível, os campos ficam vazios e editáveis, e uma mensagem explica o motivo.
+- **Apagado é apagado:** quando você apaga um clipe feito por você, o título e os textos vão junto para a lixeira. Eles nunca passam para o próximo clipe que você fizer, e Restaurar os traz de volta.
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+Mit diesem Update schneidest du ganz einfach die Momente, die SharkyClips verpasst hat. Drücke auf „Eigener Clip“, wähle den gewünschten Teil des Videos, lass die KI Titel und Texte schreiben (oder schreib sie selbst), prüfe sie und teile.
+
+### Neu
+- **Eigener Clip:** Über deinen Clip-Karten gibt es einen klaren Button „Eigener Clip“. Er ist auch da, während ein neues Video noch bearbeitet wird, und wenn keine Clips gefunden wurden. Das ganze Video läuft im Editor: abspielen, pausieren, springen und auf der Zeitleiste ziehen.
+- **Tasten zum schnellen Schneiden:** Die Leertaste spielt ab und pausiert, I setzt den Anfang, O das Ende, die Pfeiltasten springen eine Sekunde, Umschalt mit Pfeiltaste geht ein Bild weiter. Die Buttons „Hier beginnen“ und „Hier enden“ nehmen die aktuelle Stelle im Video. Du kannst Anfang und Ende auch eintippen.
+- **Sieh, was fehlt:** Die Clips, die SharkyClips gefunden hat, sind blass auf der Zeitleiste zu sehen. Dein Clip darf sich mit ihnen überschneiden; ein kleiner Hinweis sagt es dir. Du kannst aus einem Video so viele Clips machen, wie du willst.
+- **Wer schreibt die Texte:** Wähle beim Speichern „Die KI schreiben lassen“ (Standard) oder „Ich schreibe selbst“. Die KI schreibt Titel, Beschreibung, Hashtags und YouTube-Tags aus den Worten des Clips, mit denselben Regeln und Prüfungen wie bei den anderen Clips. Jedes Feld lässt sich vor dem Teilen ändern, und „Neu schreiben“ fragt die KI noch einmal.
+- **Deine Worte bleiben deine:** Einen Titel oder eine Beschreibung, die du tippst, verwenden wir genau so. Nur Schimpfwörter werden verdeckt. Ist ein Text zu lang für eine Plattform, sagen wir es dir; er wird nie still gekürzt.
+- **YouTube-Tags** lassen sich jetzt bei jedem Clip ändern, auch im Teilen-Fenster.
+
+### Verbessert
+- **Genaue Schnitte:** Ein Clip beginnt jetzt genau auf dem gewählten Bild, nicht ein paar Sekunden früher oder später.
+- **Klare Längengrenzen:** Ein Clip ist 5 Sekunden bis 3 Minuten lang. Die Griffe halten an der Grenze an und zeigen einen kurzen Hinweis („YouTube Shorts: höchstens 3:00“), und Speichern geht nur innerhalb der Grenzen. Dieselbe Prüfung gilt jetzt auch für „Verlängern / kürzen“.
+- **Vorschau = was du teilst:** „Vorschau“ spielt deinen Clip in 9:16 mit dem Layout, den Untertiteln und den Pieptönen ab, mit denen er geteilt wird.
+- **Derselbe Weg wie bei jedem Clip:** Ein eigener Clip bekommt dieselben Untertitel, Pieptöne, dasselbe Facecam-Layout, Teilen, den Upload-Verlauf und den Schutz „schon geteilt“. Er zeigt ein Abzeichen „Eigener“ statt einer Punktzahl.
+
+### Behoben
+- **Keine verlorene Arbeit:** Wenn du den Editor mit einem nicht gespeicherten Teil schließen willst, fragt SharkyClips zuerst.
+- **Kein kaputter Bildschirm:** Wurde das Quellvideo mit „Speicher freigeben“ gelöscht, siehst du eine klare Meldung statt eines leeren Editors. Ein Video unter 5 Sekunden sagt das ebenfalls.
+- **Keine doppelten Clips:** Zweimal auf Speichern oder Teilen klicken macht nie zwei Clips oder zwei Uploads.
+- **Die KI hält nichts auf:** Ist die KI nicht verfügbar, bleiben die Felder leer und bearbeitbar, und eine Meldung sagt warum.
+- **Gelöscht ist gelöscht:** Wenn du einen eigenen Clip löschst, gehen sein Titel und seine Texte mit in den Papierkorb. Sie gehen nie auf deinen nächsten Clip über, und Wiederherstellen holt sie zurück.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+Cette mise à jour permet de couper facilement les moments que SharkyClips a manqués. Appuie sur « Clip manuel », choisis la partie de la vidéo que tu veux, laisse l'IA écrire le titre et les textes (ou écris-les toi-même), vérifie et partage.
+
+### Nouveau
+- **Clip manuel :** un bouton « Clip manuel » bien visible se trouve au-dessus de tes cartes de clips. Il est aussi là pendant qu'une nouvelle vidéo est encore traitée et quand aucun clip n'a été trouvé. La vidéo entière se lit dans l'éditeur : lecture, pause, sauts et glisser sur la ligne de temps.
+- **Des touches pour couper vite :** Espace lance et met en pause, I place le début, O la fin, les flèches sautent d'une seconde et Maj avec une flèche avance d'une image. Les boutons « Commencer ici » et « Finir ici » prennent la position actuelle de la vidéo. Tu peux aussi taper le début et la fin.
+- **Vois ce qui a été manqué :** les clips trouvés par SharkyClips apparaissent en clair sur la ligne de temps. Ton clip peut les chevaucher ; une petite note te le signale. Tu peux faire autant de clips que tu veux à partir d'une vidéo.
+- **Qui écrit les textes :** à l'enregistrement, choisis « Laisser l'IA écrire » (par défaut) ou « Je l'écris moi-même ». L'IA écrit le titre, la description, les hashtags et les tags YouTube à partir des paroles du clip, avec les mêmes règles et vérifications que les autres clips. Chaque champ peut être modifié avant le partage, et « Réécrire » redemande à l'IA.
+- **Tes mots restent les tiens :** un titre ou une description que tu tapes est utilisé exactement tel quel. Seuls les gros mots sont masqués. Si un texte est trop long pour une plateforme, tu es prévenu ; il n'est jamais coupé en silence.
+- **Les tags YouTube** peuvent maintenant être modifiés pour chaque clip, aussi dans la fenêtre de partage.
+
+### Améliorations
+- **Coupes exactes :** un clip commence maintenant sur l'image exacte que tu as choisie, pas quelques secondes avant ou après.
+- **Des limites de durée claires :** un clip dure de 5 secondes à 3 minutes. Les poignées s'arrêtent à la limite et affichent une courte note (« YouTube Shorts : au maximum 3:00 »), et Enregistrer ne marche que dans les limites. La même vérification vaut maintenant pour « Allonger / raccourcir ».
+- **Aperçu = ce que tu partages :** « Aperçu » lit ton clip en 9:16 avec la mise en page, les sous-titres et les bips avec lesquels il sera partagé.
+- **Le même chemin que tout clip :** un clip manuel reçoit les mêmes sous-titres, bips, mise en page de la webcam, partage, historique des envois et protection « déjà partagé ». Il affiche un badge « Manuel » au lieu d'une note.
+
+### Corrections
+- **Aucun travail perdu :** si tu essaies de fermer l'éditeur avec une partie non enregistrée, SharkyClips demande d'abord.
+- **Plus d'écran cassé :** si la vidéo source a été supprimée avec « Libérer de l'espace », tu vois un message clair au lieu d'un éditeur vide. Une vidéo de moins de 5 secondes le dit aussi.
+- **Plus de clips en double :** cliquer deux fois sur Enregistrer ou Partager ne crée jamais deux clips ni deux envois.
+- **L'IA ne bloque jamais rien :** si l'IA n'est pas disponible, les champs restent vides et modifiables, et un message explique pourquoi.
+- **Supprimé, c'est supprimé :** quand tu supprimes un clip que tu as fait toi-même, son titre et ses textes partent avec lui dans la corbeille. Ils ne sont jamais donnés au clip suivant, et Restaurer les ramène.
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+Ezzel a frissítéssel könnyen kivághatod azokat a pillanatokat, amelyeket a SharkyClips kihagyott. Nyomd meg a „Saját klip” gombot, válaszd ki a videó kívánt részét, írja meg az MI a címet és a szövegeket (vagy írd meg magad), ellenőrizd, és oszd meg.
+
+### Új
+- **Saját klip:** a klipkártyák fölött egy jól látható „Saját klip” gomb van. Akkor is ott van, amikor egy új videó még feldolgozás alatt áll, és amikor egy klip sem lett találva. A teljes videó lejátszható a szerkesztőben: lejátszás, szünet, ugrás és húzás az idővonalon.
+- **Billentyűk a gyors vágáshoz:** a Szóköz elindítja és megállítja, az I beállítja a kezdetet, az O a véget, a nyilak egy másodpercet ugranak, a Shift és egy nyíl egy képkockát lép. A „Kezdés itt” és „Vége itt” gombok a videó jelenlegi helyét veszik. A kezdetet és a véget be is írhatod.
+- **Lásd, mi maradt ki:** a SharkyClips által talált klipek halványan látszanak az idővonalon. A klipped átfedheti őket; egy kis megjegyzés jelzi, ha így van. Egy videóból annyi klipet készíthetsz, amennyit szeretnél.
+- **Ki írja a szövegeket:** mentéskor válaszd az „Írja az MI” (alapértelmezett) vagy a „Magam írom” lehetőséget. Az MI a klip saját szavaiból írja meg a címet, a leírást, a hashtageket és a YouTube-címkéket, ugyanazokkal a szabályokkal és ellenőrzésekkel, mint a többi klipnél. Megosztás előtt minden mező módosítható, az „Újraírás” pedig még egyszer megkéri az MI-t.
+- **A saját szavaid a tieid maradnak:** az általad beírt cím vagy leírás pontosan úgy kerül fel, ahogy beírtad. Csak a káromkodásokat takarjuk el. Ha egy szöveg túl hosszú egy platformnak, szólunk; soha nem vágjuk le csendben.
+- **A YouTube-címkék** mostantól minden klipnél módosíthatók, a megosztási ablakban is.
+
+### Fejlesztések
+- **Pontos vágás:** a klip most pontosan a kiválasztott képkockán kezdődik, nem néhány másodperccel korábban vagy később.
+- **Egyértelmű hosszkorlátok:** egy klip 5 másodperctől 3 percig tarthat. A fogantyúk megállnak a határon, és rövid megjegyzést mutatnak („YouTube Shorts: legfeljebb 3:00”), a Mentés pedig csak a határokon belül működik. Ugyanez az ellenőrzés vonatkozik most a „Hosszabbítás / rövidítés” funkcióra is.
+- **Előnézet = amit megosztasz:** az „Előnézet” 9:16-ban játssza le a klipet azzal az elrendezéssel, felirattal és sípolással, amellyel megosztásra kerül.
+- **Ugyanaz az út, mint minden klipnél:** a saját klip ugyanazokat a feliratokat, sípolásokat, kamera-elrendezést, megosztást, feltöltési előzményt és „már megosztva” védelmet kapja. Pontszám helyett „Saját” jelvényt mutat.
+
+### Javítások
+- **Nem vész el a munka:** ha nem mentett résszel próbálod bezárni a szerkesztőt, a SharkyClips előbb rákérdez.
+- **Nincs hibás képernyő:** ha a forrásvideót a „Hely felszabadítása” törölte, üres szerkesztő helyett egyértelmű üzenetet kapsz. Az 5 másodpercnél rövidebb videó is szól erről.
+- **Nincs dupla klip:** ha kétszer kattintasz a Mentésre vagy a Megosztásra, sosem lesz belőle két klip vagy két feltöltés.
+- **Az MI sosem állítja meg a folyamatot:** ha az MI nem érhető el, a mezők üresek és szerkeszthetők maradnak, és egy üzenet elmondja, miért.
+- **Ami törölve, az törölve:** ha törölsz egy saját klipet, a címe és a szövegei vele együtt a kukába kerülnek. Soha nem kerülnek át a következő klipedre, és a Visszaállítás visszahozza őket.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+С этим обновлением легко вырезать моменты, которые SharkyClips пропустил. Нажмите «Свой клип», выберите нужную часть видео, пусть ИИ напишет название и тексты (или напишите сами), проверьте и поделитесь.
+
+### Новое
+- **Свой клип:** над карточками клипов есть заметная кнопка «Свой клип». Она есть и пока новое видео ещё обрабатывается, и когда клипы не нашлись. Всё видео играет в редакторе: пуск, пауза, переходы и перетаскивание по шкале времени.
+- **Клавиши для быстрой нарезки:** Пробел запускает и ставит на паузу, I задаёт начало, O — конец, стрелки прыгают на секунду, Shift со стрелкой — на один кадр. Кнопки «Начать здесь» и «Закончить здесь» берут текущее место видео. Начало и конец можно и ввести вручную.
+- **Видно, что пропущено:** найденные SharkyClips клипы бледно видны на шкале времени. Ваш клип может с ними пересекаться; небольшая заметка скажет об этом. Из одного видео можно сделать сколько угодно клипов.
+- **Кто пишет тексты:** при сохранении выберите «Пусть напишет ИИ» (по умолчанию) или «Напишу сам». ИИ пишет название, описание, хэштеги и теги YouTube по словам из самого клипа, с теми же правилами и проверками, что и у других клипов. Любое поле можно изменить перед публикацией, а «Написать заново» попросит ИИ ещё раз.
+- **Ваши слова остаются вашими:** название или описание, которое вы ввели, используется ровно так, как вы его написали. Скрываются только ругательства. Если текст слишком длинный для платформы, вы об этом узнаете; он никогда не обрезается молча.
+- **Теги YouTube** теперь можно менять у каждого клипа, и в окне публикации тоже.
+
+### Улучшения
+- **Точная нарезка:** клип теперь начинается ровно с выбранного кадра, а не на несколько секунд раньше или позже.
+- **Понятные ограничения длины:** клип длится от 5 секунд до 3 минут. Ручки останавливаются у границы и показывают короткую заметку («YouTube Shorts: не больше 3:00»), а «Сохранить» работает только в пределах. Та же проверка теперь действует и для «Удлинить / укоротить».
+- **Предпросмотр = то, что вы публикуете:** «Предпросмотр» показывает клип в 9:16 с той раскладкой, субтитрами и запикиванием, с которыми его опубликуют.
+- **Тот же путь, что у всех клипов:** свой клип получает те же субтитры, запикивание, раскладку с веб-камерой, публикацию, историю загрузок и защиту «уже опубликовано». Вместо оценки на нём значок «Свой».
+
+### Исправления
+- **Работа не теряется:** если закрыть редактор с несохранённым фрагментом, SharkyClips сначала спросит.
+- **Никаких сломанных экранов:** если исходное видео удалено через «Освободить место», вместо пустого редактора появится понятное сообщение. Видео короче 5 секунд тоже скажет об этом.
+- **Никаких двойных клипов:** двойной щелчок по «Сохранить» или «Поделиться» никогда не создаёт два клипа или две загрузки.
+- **ИИ никогда не останавливает работу:** если ИИ недоступен, поля остаются пустыми и редактируемыми, а сообщение объясняет почему.
+- **Удалено значит удалено:** когда вы удаляете свой клип, его название и тексты уходят вместе с ним в корзину. Они никогда не переходят к следующему клипу, а «Восстановить» возвращает их.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+يسهّل هذا التحديث قصّ اللحظات التي فاتت SharkyClips. اضغط «مقطع يدوي»، واختر الجزء الذي تريده من الفيديو، ودع الذكاء الاصطناعي يكتب العنوان والنصوص (أو اكتبها بنفسك)، ثم راجعها وشاركها.
+
+### جديد
+- **مقطع يدوي:** يوجد زر واضح «مقطع يدوي» فوق بطاقات مقاطعك. يظهر أيضًا أثناء معالجة فيديو جديد، وعندما لا يُعثر على أي مقطع. يعمل الفيديو كاملًا في المحرر: تشغيل وإيقاف وقفز وسحب على الخط الزمني.
+- **مفاتيح للقص السريع:** المسافة تشغّل وتوقف، وI تحدد البداية، وO تحدد النهاية، والأسهم تقفز ثانية واحدة، وShift مع سهم يتحرك إطارًا واحدًا. زرا «ابدأ من هنا» و«انتهِ هنا» يأخذان موضع الفيديو الحالي. يمكنك أيضًا كتابة البداية والنهاية.
+- **شاهد ما فات:** تظهر المقاطع التي وجدها SharkyClips باهتة على الخط الزمني. يمكن أن يتداخل مقطعك معها؛ وتخبرك ملاحظة صغيرة بذلك. يمكنك صنع ما تشاء من المقاطع من فيديو واحد.
+- **من يكتب النصوص:** عند الحفظ اختر «دع الذكاء الاصطناعي يكتب» (الافتراضي) أو «سأكتب بنفسي». يكتب الذكاء الاصطناعي العنوان والوصف والوسوم ووسوم يوتيوب من كلمات المقطع نفسه، بالقواعد والفحوص نفسها المستخدمة لباقي المقاطع. يمكن تغيير كل حقل قبل النشر، و«اكتب من جديد» يطلب من الذكاء الاصطناعي مرة أخرى.
+- **كلماتك تبقى لك:** العنوان أو الوصف الذي تكتبه يُستخدم كما كتبته تمامًا. تُخفى الشتائم فقط. إذا كان النص أطول مما تسمح به المنصة فستُبلَّغ بذلك؛ ولا يُقص أبدًا بصمت.
+- **وسوم يوتيوب** يمكن الآن تغييرها لكل مقطع، وفي نافذة المشاركة أيضًا.
+
+### تحسينات
+- **قص دقيق:** يبدأ المقطع الآن من الإطار الذي اخترته بالضبط، لا قبله أو بعده بثوانٍ.
+- **حدود مدة واضحة:** طول المقطع من 5 ثوانٍ إلى 3 دقائق. تتوقف المقابض عند الحد وتعرض ملاحظة قصيرة («YouTube Shorts: بحد أقصى 3:00»)، ولا يعمل الحفظ إلا داخل الحدود. ينطبق الفحص نفسه الآن على «إطالة / تقصير».
+- **المعاينة = ما ستشاركه:** «معاينة» تشغّل مقطعك بنسبة 9:16 بالتخطيط والترجمة والصفارات التي سيُنشر بها.
+- **الطريق نفسه لكل مقطع:** يحصل المقطع اليدوي على الترجمة نفسها والصفارات وتخطيط الكاميرا والمشاركة وسجل الرفع وحماية «تمت مشاركته من قبل». ويظهر عليه وسم «يدوي» بدل التقييم.
+
+### إصلاحات
+- **لا عمل ضائع:** إذا حاولت إغلاق المحرر وجزء ما غير محفوظ، يسألك SharkyClips أولًا.
+- **لا شاشة معطلة:** إذا حُذف الفيديو الأصلي عبر «إفراغ مساحة» فسترى رسالة واضحة بدل محرر فارغ. وكذلك يخبرك فيديو أقصر من 5 ثوانٍ بذلك.
+- **لا مقاطع مكررة:** النقر مرتين على حفظ أو مشاركة لا يصنع مقطعين أو رفعين أبدًا.
+- **الذكاء الاصطناعي لا يوقف العمل أبدًا:** إذا لم يكن متاحًا، تبقى الحقول فارغة وقابلة للتعديل، وتشرح رسالة السبب.
+- **المحذوف يُحذف فعلًا:** عندما تحذف مقطعًا صنعته بنفسك، يذهب عنوانه ونصوصه معه إلى سلة المهملات. لا تنتقل أبدًا إلى المقطع التالي الذي تصنعه، و«استعادة» تعيدها.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+这次更新让你轻松剪下 SharkyClips 漏掉的瞬间。点“手动剪辑”，选出你想要的那段视频，让 AI 写标题和文案（或自己写），检查后分享。
+
+### 新功能
+- **手动剪辑：**片段卡片上方有一个醒目的“手动剪辑”按钮。新视频还在处理时、或没有找到片段时，它也在。完整视频可以在编辑器里播放：播放、暂停、跳转，并在时间轴上拖动。
+- **快速剪辑的按键：**空格播放和暂停，I 设开头，O 设结尾，方向键跳一秒，Shift 加方向键走一帧。“从这里开始”和“到这里结束”按钮使用视频当前位置。也可以直接输入开头和结尾。
+- **看清漏掉了什么：**SharkyClips 找到的片段会淡淡地显示在时间轴上。你的片段可以和它们重叠；重叠时会有一条小提示。一个视频可以剪任意多个片段。
+- **谁来写文案：**保存时选择“让 AI 来写”（默认）或“我自己写”。AI 根据片段里说的话来写标题、描述、话题标签和 YouTube 标签，规则和检查与其他片段相同。分享前每一项都可以修改，“重新写”会再让 AI 写一次。
+- **你的文字保持原样：**你输入的标题或描述会原样使用，只隐藏脏话。文字超过平台长度时会提醒你，绝不会悄悄截断。
+- **YouTube 标签**现在可以为每个片段修改，在分享窗口里也可以。
+
+### 改进
+- **精确剪切：**片段现在从你选中的那一帧开始，不会早或晚几秒。
+- **清楚的时长限制：**片段长度为 5 秒到 3 分钟。拖柄会停在限制处并显示简短提示（“YouTube Shorts：最长 3:00”），只有在限制内才能保存。“加长 / 缩短”现在也用同样的检查。
+- **预览 = 分享出去的样子：**“预览”会按分享时的布局、字幕和哔声以 9:16 播放你的片段。
+- **和所有片段走同一条路：**手动剪辑会得到同样的字幕、哔声、摄像头布局、分享、上传记录和“已分享”保护。它显示“手动”标记，而不是分数。
+
+### 修复
+- **不会丢失工作：**如果你要关闭编辑器而选中的部分还没保存，SharkyClips 会先问你。
+- **不再出现坏掉的画面：**原视频被“释放空间”删除时，会显示清楚的提示，而不是空白编辑器。短于 5 秒的视频也会提示。
+- **不会重复：**连点两次保存或分享，绝不会产生两个片段或两次上传。
+- **AI 不会卡住流程：**AI 不可用时，字段保持为空且可编辑，并有提示说明原因。
+- **删除就是删除：**删除你自己剪的片段时，它的标题和文字会一起进入回收站。它们绝不会给到你的下一个片段，“恢复”会把它们找回来。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+このアップデートで、SharkyClips が見逃した場面を簡単に切り出せるようになりました。「手動クリップ」を押して動画の好きな部分を選び、AI にタイトルと文章を書いてもらい（または自分で書き）、確認して共有します。
+
+### 新機能
+- **手動クリップ：**クリップカードの上に、わかりやすい「手動クリップ」ボタンがあります。新しい動画の処理中や、クリップが見つからなかったときにも表示されます。動画全体をエディターで再生でき、再生・一時停止・ジャンプ・タイムライン上のドラッグができます。
+- **すばやく切り出すキー：**Space で再生と一時停止、I で開始、O で終了、矢印キーで 1 秒、Shift と矢印キーで 1 フレーム移動します。「ここから開始」「ここで終了」ボタンは動画の現在位置を使います。開始と終了を入力することもできます。
+- **見逃しがわかる：**SharkyClips が見つけたクリップはタイムラインに薄く表示されます。自分のクリップと重なっても大丈夫で、重なると小さなメモが出ます。1 本の動画から好きなだけクリップを作れます。
+- **文章を書くのは誰か：**保存するときに「AI に書いてもらう」（標準）か「自分で書く」を選びます。AI はクリップ内の言葉から、タイトル・説明・ハッシュタグ・YouTube タグを、ほかのクリップと同じルールとチェックで書きます。共有する前にどの項目も変更でき、「書き直す」で AI にもう一度頼めます。
+- **自分の言葉はそのまま：**入力したタイトルや説明は、そのとおりに使われます。不適切な言葉だけが伏せられます。プラットフォームの上限より長いと知らせますが、黙って切ることはありません。
+- **YouTube タグ**をクリップごとに変更できるようになりました。共有ウィンドウでも変更できます。
+
+### 改善
+- **正確なカット：**クリップは選んだフレームちょうどから始まり、数秒ずれることはなくなりました。
+- **わかりやすい長さの制限：**クリップの長さは 5 秒から 3 分です。ハンドルは上限で止まり、短いメモ（「YouTube Shorts：最長 3:00」）を表示します。保存は制限内でのみできます。「長く / 短く」にも同じチェックが入りました。
+- **プレビュー＝共有されるもの：**「プレビュー」は、共有されるときのレイアウト・字幕・ピー音のまま 9:16 でクリップを再生します。
+- **すべてのクリップと同じ流れ：**手動クリップにも同じ字幕、ピー音、フェイスカメラの配置、共有、アップロード履歴、「共有済み」の保護が使われます。スコアの代わりに「手動」バッジが付きます。
+
+### 修正
+- **作業が消えない：**保存していない部分があるままエディターを閉じようとすると、SharkyClips が先に確認します。
+- **壊れた画面にならない：**元の動画が「空き容量を増やす」で削除されている場合、空のエディターではなく、わかりやすいメッセージが出ます。5 秒より短い動画もそう知らせます。
+- **二重にならない：**保存や共有を 2 回押しても、クリップやアップロードが 2 つになることはありません。
+- **AI が流れを止めない：**AI を使えないときは、項目は空のまま編集でき、理由がメッセージで表示されます。
+- **削除したら本当に消える：**自分で作ったクリップを削除すると、タイトルとテキストも一緒にゴミ箱へ移ります。次に作るクリップに引き継がれることはなく、「元に戻す」で戻せます。
+
+</details>
+
 ## [1.2.84] - 2026-12-04
 This update makes clip titles much better, especially in Turkish: they now make sense, use real words and tell what happened in the game. There are no new features.
 

@@ -12,7 +12,9 @@ already holds a finished job (as every real install's does: that is what broke t
   -> transcription (real Whisper) -> highlights -> titles -> rendered 9:16 clips with bleep checks
   -> the clips are on the page
   -> one clip is lengthened on its timeline (1.2.82) and made again
-  -> one clip is shared to (fake) YouTube through the share sheet's API and arrives there.
+  -> one clip is shared to (fake) YouTube through the share sheet's API and arrives there
+  -> (1.2.85) a manual clip: "Manual clip" -> keys pick the range -> Preview -> AI (off here: empty
+     fields) -> texts typed -> share sheet -> (fake) YouTube once -> Upload history.
 
 Every step has a time limit; any failure exits non-zero with the server log. CI job "Golden path"
 (windows-latest) runs it on every push and the release workflow waits for it.
@@ -92,7 +94,10 @@ def wait_for(what: str, fn, timeout: float, every: float = 2.0):
         except (urllib.error.URLError, OSError, ValueError) as exc:
             last = exc
         time.sleep(every)
-    raise TimeoutError(f"{what}: not reached in {timeout:.0f} s (last: {str(last)[:300]})")
+    raise TimeoutError(f"{what}: not reached in {timeout:.0f} s (last: {str(last)[:300]}; seen: {json.dumps({k: v for k, v in SEEN.items() if k != 'publish'})[:4000]})")
+
+
+SEEN: dict = {}  # what a step saw last (its card), told when it times out
 
 
 def main() -> int:
@@ -189,13 +194,22 @@ def main() -> int:
         assert abs(clip["end"] - ed["end"]) < 0.05 and clip["render"]["has_video"], clip
         log(f"edited {ed['id']}: end {ed['before']:.2f} -> {ed['end']:.2f} s, rendered again")
 
-        # 5: share the edited clip to (fake) YouTube, the share sheet's own call
+        # 5: share the edited clip to (fake) YouTube, the share sheet's own call. This server runs without the
+        # publish loop (SHARKYCLIPS_NO_GOVERNOR also stops it), so Share uploads at once only when the clip is
+        # ready: wait until the work started by the manual clip (its swear check re-makes the clips on a PC
+        # with a GPU) has ended, as a user waits for "ready" before sharing
+        def idle():
+            return not [j for j in get(app, "/api/jobs") if j["status"] in ("queued", "running")]
+
+        wait_for("all jobs done before sharing", idle, min(600, budget()), 2)
         cid = ed["id"]
-        get(app, f"/api/share/{pid}/publish", token, {"clips": [cid], "platforms": ["youtube"], "undo_s": 0})
+        SEEN["publish"] = get(app, f"/api/share/{pid}/publish", token, {"clips": [cid], "platforms": ["youtube"], "undo_s": 0})
 
         def shared():
             board = get(app, f"/api/share/{pid}")
             card = next(c for c in board["clips"] if c["id"] == cid)
+            SEEN.update(card={k: card.get(k) for k in ("id", "status", "posts")}, batch=board.get("batch"),
+                        jobs=[(j["kind"], j["status"], j.get("stage")) for j in get(app, "/api/jobs")][-8:])
             kind = (card.get("status") or {}).get("kind")
             if kind == "failed":
                 raise AssertionError(f"upload failed: {json.dumps(card)[:600]}")
@@ -204,6 +218,33 @@ def main() -> int:
         wait_for("clip on YouTube", shared, min(300, budget()), 2)
         v = next(iter(fake.videos.values()))
         log(f"uploaded to fake YouTube: {(v.get('snippet') or {}).get('title')!r} ({(v.get('status') or {}).get('privacyStatus')})")
+
+        # 6 (1.2.85): the manual clip cut in the browser goes to (fake) YouTube with its typed title, once,
+        # and is in Upload history
+        mc = result.get("manual") or {}
+        assert mc.get("id"), f"no manual clip: {result}"
+        get(app, f"/api/share/{pid}/publish", token, {"clips": [mc["id"]], "platforms": ["youtube"], "undo_s": 0})
+        try:  # a double press: refused or nothing left to send, never a second upload
+            get(app, f"/api/share/{pid}/publish", token, {"clips": [mc["id"]], "platforms": ["youtube"], "undo_s": 0})
+        except urllib.error.HTTPError:
+            pass
+
+        def manual_out():
+            board = get(app, f"/api/share/{pid}")
+            card = next(c for c in board["clips"] if c["id"] == mc["id"])
+            SEEN.update(card={k: card.get(k) for k in ("id", "title", "status", "posts", "video")})
+            kind = (card.get("status") or {}).get("kind")
+            if kind == "failed":
+                raise AssertionError(f"manual upload failed: {json.dumps(card)[:600]}")
+            titles = [(v.get("snippet") or {}).get("title") for v in fake.videos.values()]
+            return card if kind == "shared" and mc["title"] in titles else None
+
+        wait_for("manual clip on YouTube", manual_out, min(300, budget()), 2)
+        titles = [(v.get("snippet") or {}).get("title") for v in fake.videos.values()]
+        assert titles.count(mc["title"]) == 1, f"the manual clip went up {titles.count(mc['title'])} times"
+        hist = get(app, "/api/history?platform=youtube")
+        assert any(r.get("clip_id") == mc["id"] and r.get("project_id") == pid for r in hist["rows"]), hist["rows"][:3]
+        log(f"manual clip {mc['id']} on fake YouTube as {mc['title']!r} and in Upload history")
 
         # no step failed anywhere along the way
         jobs = get(app, "/api/jobs")

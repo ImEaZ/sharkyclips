@@ -853,6 +853,9 @@ export interface RenderedClip {
 export interface ProjectDetail extends Omit<ProjectSummary, "clips"> {
   meta: { width: number; height: number; fps: number; video_codec: string; source_size_bytes: number };
   playable: boolean;
+  /** 1.2.85: the full video is there (a clip by hand needs it); freed = "Free up space" deleted it */
+  has_source?: boolean;
+  source_freed?: boolean;
   is_rtl: boolean;
   highlights: null | {
     mode: Mode;
@@ -2481,6 +2484,15 @@ export interface PlatformClipState {
   ai_voice?: { dub: string; line: string | null; note: boolean; label: boolean } | null;
 }
 
+/** 1.2.85: what the AI does with a clip's texts: writing (job), later (after the clips are found),
+ * unavailable (no AI: the fields stay empty), off (you write them) */
+export interface ClipAiState {
+  state: "writing" | "later" | "unavailable" | "off";
+  job?: string;
+  message?: string;
+  hint?: string;
+}
+
 export interface EasyView {
   id: string;
   title: string;
@@ -2632,8 +2644,11 @@ export const easyApi = {
     req<EasyView>("POST", `${EZ(pid, cid)}/edit`, body),
   discard: (pid: string, cid: string) => req<EasyView>("POST", `${EZ(pid, cid)}/discard`),
   /** 1.2.82: a clip made by hand from the full video (same titles / captions / bleeps / layout as the others) */
-  newClip: (pid: string, start: number, end: number) =>
-    req<{ clip_id: string; job: Job | null; view: EasyView }>("POST", `${EP(pid)}/clips`, { start, end }),
+  /** 1.2.85: texts "ai" = the AI writes title / description / hashtags / tags; "own" = they start empty */
+  newClip: (pid: string, start: number, end: number, texts: "ai" | "own" = "ai", nonce?: string) =>
+    req<{ clip_id: string; job: Job | null; ai: ClipAiState | null; repeat: boolean; view: EasyView | null }>("POST", `${EP(pid)}/clips`, { start, end, texts, nonce }),
+  /** 1.2.85: "Let the AI write" / "Write again" for one clip */
+  writeTexts: (pid: string, cid: string) => req<{ ai: ClipAiState; job: Job | null }>("POST", `${EZ(pid, cid)}/write`),
   nudge: (pid: string, cid: string, action: NudgeAction) => req<EasyView>("POST", `${EZ(pid, cid)}/nudge`, { action }),
   smart: (pid: string, on: boolean) => req<EasyView>("POST", `${EP(pid)}/smart`, { on }),
   vote: (pid: string, cid: string, value: number) => req<EasyView>("POST", `${EZ(pid, cid)}/vote`, { value }),

@@ -84,6 +84,9 @@ SharkyClips (called ClipForge before 1.2.1) is a free, local stream-highlight cl
 - Give every such job a hard stop (timeout) at 30 minutes, run it only while no game is running, and stop
   it (with any local AI server it started, e.g. Ollama's `llama-server`) as soon as a game starts. The owner
   plays on this PC: a leftover benchmark once made a game run at 1-2 fps (phase D7, 2026-11-28).
+- Option "run during the game": the default is OFF (stop when a game starts). Only when the owner says so
+  in that session ("maç sırasında çalıştır") may jobs keep running while a game runs: then at below-normal
+  priority, fewer test workers (`-n 4`), the 30-minute limit still holds, and it ends with that session.
 
 ### 6. Stop only your own processes, by PID (every command, every session)
 

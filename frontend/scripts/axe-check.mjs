@@ -84,6 +84,17 @@ const SCREENS = [
     await page.locator('[data-testid="ce-new"]').click();
     await page.waitForSelector('[data-testid="ce-handle-end"]');
   }],
+  // 1.2.85: the manual clip's "leave without saving?" question
+  ["clip-leave", "easy", `#/p/${P}`, ".share-grid", async (page) => {
+    await page.locator('[data-testid="ce-new"]').click();
+    const h = page.locator('[data-testid="ce-handle-end"]');
+    await h.waitFor();
+    await h.focus();
+    await page.keyboard.press("Shift+ArrowRight");
+    await page.locator(".ce-lede").click();
+    await page.keyboard.press("Escape");
+    await page.waitForSelector('[data-testid="ce-stay"]');
+  }],
   ["free-space", "pro", `#/p/${P}/share`, ".share-space", async (page) => {
     await page.locator(".share-space .btn").click();
     await page.waitForSelector(".space-list");
@@ -162,7 +173,11 @@ for (const theme of ["dark", "light"]) {
     await page.goto(`${base}/${hash}`, { waitUntil: "load" });
     await page.waitForSelector(ready, { timeout: 20000 });
     await page.waitForTimeout(600);
-    for (let k = 0; k < 3 && (await page.locator(".modal-backdrop").count()); k++) await page.keyboard.press("Escape");
+    for (let k = 0; k < 3 && (await page.locator(".modal-backdrop").count()); k++) {
+      // 1.2.85: closing the clip editor with an unsaved range asks first: leave
+      if (await page.locator('[data-testid="ce-leave"]').count()) await page.locator('[data-testid="ce-leave"]').click();
+      else await page.keyboard.press("Escape");
+    }
     if (act) await act(page);
     await page.waitForTimeout(300);
     await page.addScriptTag({ content: AXE });

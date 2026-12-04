@@ -38,7 +38,7 @@ def _no_leftover_projects():
 def test_the_limit_lives_in_one_place():
     lim = shortsfmt.clip_limits()
     assert lim["max_s"] == min(r["max_s"] for r in shortsfmt.RULES.values()) == 180
-    assert lim["limited_by"] == "youtube" and lim["min_s"] == shortsfmt.MIN_S
+    assert lim["limited_by"] == "youtube" and lim["min_s"] == shortsfmt.CLIP_MIN_S == 5.0
     assert set(lim["by"]) == set(shortsfmt.RULES)
     assert shortsfmt.cap_range(10, 400) == (10.0, 190.0)
     assert shortsfmt.cap_range(10, 50) == (10.0, 50.0)

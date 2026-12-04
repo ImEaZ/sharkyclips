@@ -283,6 +283,7 @@ def _project(pid: str) -> Project:
     shutil.rmtree(d, ignore_errors=True)
     d.mkdir(parents=True)
     write_json_atomic(d / "meta.json", {"title": "Test", "duration": 100.0, "mode": "gaming"})
+    (d / "source.mp4").write_bytes(bytes(64))  # 1.2.85: a clip by hand needs the full video there
     write_json_atomic(d / "highlights.json", {"mode": "gaming", "created_at": "x", "candidates": [
         {"rank": 1, "id": "c01", "start": 10.0, "end": 30.0, "duration": 20.0, "peak": 20.0, "hype_score": 80,
          "reasons": [], "signal_scores": {}, "text": "hi"}]})

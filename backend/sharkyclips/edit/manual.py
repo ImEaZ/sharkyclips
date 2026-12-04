@@ -15,8 +15,8 @@ import numpy as np
 
 from ..errors import SharkyClipsError
 from ..project import Project, read_json, write_json_atomic
+from ..shortsfmt import CLIP_MIN_S as MIN_S  # noqa: F401 - 1.2.85: one place (shortsfmt.check_range)
 
-MIN_S = 3.0  # 1.2.82: the platforms' shortest (shortsfmt.MIN_S); the longest is shortsfmt.clip_max_s()
 _lock = threading.RLock()
 
 
@@ -31,8 +31,22 @@ def load(project: Project) -> list[dict]:
         return []
 
 
+def _last(project: Project) -> int:
+    """The highest number ever given (1.2.85): a deleted m01 never comes back as a new clip's id, which
+    would pick up the deleted clip's texts, bleeps and plans."""
+    try:
+        return int(read_json(_path(project)).get("last") or 0) if _path(project).is_file() else 0
+    except Exception:  # noqa: BLE001
+        return 0
+
+
+def _num(cid: str) -> int:
+    return int(cid[1:]) if cid[1:].isdigit() else 0
+
+
 def _save(project: Project, clips: list[dict]) -> None:
-    write_json_atomic(_path(project), {"version": 1, "clips": clips})
+    last = max([_last(project)] + [_num(c["id"]) for c in clips])
+    write_json_atomic(_path(project), {"version": 1, "clips": clips, "last": last})
 
 
 def _text(project: Project, start: float, end: float) -> str:
@@ -102,29 +116,51 @@ def merge_into(project: Project, hl: dict, previous: list[dict] | None = None) -
     return hl
 
 
-def add(project: Project, start: float, end: float) -> dict:
-    """New manual clip. Returns its candidate."""
+DOUBLE_S = 20.0  # the same range again this soon = a double click, never a second clip
+
+
+def has_source(project: Project) -> bool:
+    """The full video is still there (Free up space / a moved file removes it)."""
+    try:
+        src = project.source_path
+        return src is not None and src.is_file()
+    except OSError:
+        return False
+
+
+def add(project: Project, start: float, end: float, nonce: str | None = None) -> dict:
+    """New manual clip. Returns its candidate. 1.2.85: the range is checked by shortsfmt.check_range
+    (5 s .. the platforms' limit, inside the video); the same request twice (`nonce`, or the same
+    range within DOUBLE_S seconds: a double click) gives the clip made the first time."""
+    from ..shortsfmt import check_range
     from ..web import state
 
-    start, end = round(float(start), 2), round(float(end), 2)
-    if end < start:
-        start, end = end, start
+    if not has_source(project):
+        if project.load_meta().get("space_freed_at"):
+            raise SharkyClipsError("The source video was deleted. Add the video again to make a clip by hand.",
+                                   "Free up space removed it; the clips made before stay.", code="no_source")
+        raise SharkyClipsError("The video isn't here yet.", "Wait until it is added, then cut your clip.",
+                               code="no_source")
     duration = float(project.load_meta().get("duration") or 0)
-    if duration:
-        start, end = max(0.0, start), min(duration, end)
-    if end - start < MIN_S:
-        raise SharkyClipsError(f"A clip needs at least {MIN_S:g} seconds.", "Set the in point (I) and the out point (O) further apart.")
-    from ..shortsfmt import clip_limits, clip_max_s, fmt_len, RULES
-
-    if end - start > clip_max_s() + 0.05:  # 1.2.82: the platforms' limit (was 5 minutes: too long for Shorts)
-        name = RULES[clip_limits()["limited_by"]]["name"]
-        raise SharkyClipsError(f"A clip can be at most {fmt_len(clip_max_s())} long ({name}).",
-                               "Move the start or the end in.", code="too_long")
+    start, end = check_range(start, end, duration)
+    nonce = str(nonce)[:64] if nonce else None
     with _lock:
         clips = load(project)
-        n = max([int(c["id"][1:]) for c in clips if c["id"][1:].isdigit()] + [0]) + 1
-        m = {"id": f"m{n:02d}", "start": start, "end": end,
-             "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+        now = datetime.now(timezone.utc)
+        for c in clips:
+            same_req = bool(nonce) and c.get("nonce") == nonce
+            try:
+                age = (now - datetime.fromisoformat(c.get("created_at") or "")).total_seconds()
+            except ValueError:
+                age = 1e9
+            same_range = abs(float(c["start"]) - start) < 0.05 and abs(float(c["end"]) - end) < 0.05 and age < DOUBLE_S
+            if same_req or same_range:
+                got = next((x for x in (state.load_highlights(project) or {}).get("candidates", []) if x["id"] == c["id"]), None)
+                return {**(got or c), "repeat": True}
+        n = max([_num(c["id"]) for c in clips] + [_last(project)]) + 1
+        m = {"id": f"m{n:02d}", "start": start, "end": end, "created_at": now.isoformat(timespec="seconds")}
+        if nonce:
+            m["nonce"] = nonce
         clips.append(m)
         _save(project, clips)
         hl_path = project.dir / "highlights.json"

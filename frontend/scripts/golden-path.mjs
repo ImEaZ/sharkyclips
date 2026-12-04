@@ -2,7 +2,8 @@
 //   node frontend/scripts/golden-path.mjs <app-url> <video-file> <screenshot-dir> [budget-seconds]
 // Easy mode: drop the video on the drop zone -> the project page opens at once with progress ->
 // the steps move on -> clip cards with titles are on the page -> one clip is lengthened on its
-// timeline and made again (1.2.82). Fails on any page error, on a
+// timeline and made again (1.2.82) -> a manual clip is cut with the keys, its texts typed and opened
+// in the share sheet (1.2.85). Fails on any page error, on a
 // drop that "disappears", or on a failed step. Last stdout line: {"project_id": ..., "clips": n}.
 import { createRequire } from "node:module";
 import { mkdirSync } from "node:fs";
@@ -131,8 +132,76 @@ try {
   say(`edited ${cid}: end ${before.end.toFixed(2)} -> ${edited.end.toFixed(2)} s, made again`);
   await shot("edited");
 
+  // 6. (1.2.85) the manual golden path: "Manual clip" above the cards -> the full video plays ->
+  // keys pick the range (Space, I, arrows, O) -> Preview -> "Let the AI write" (no AI here: the fields
+  // stay empty and say why) -> type the texts (Turkish letters) -> Share opens the share sheet
+  const manual = await (async () => {
+    const ids0 = new Set((await view()).clips.map((c) => c.id));
+    await page.locator('[data-testid="ce-new"]').first().click();
+    await page.locator('[data-testid="ce-handle-end"]').waitFor({ timeout: 20000 }).catch(() => fail("the manual clip editor did not open"));
+    await page.waitForFunction(() => {
+      const v = document.querySelector(".ce-src");
+      return v && v.readyState >= 2;
+    }, null, { timeout: 30000 }).catch(() => fail("the full video does not load in the manual clip editor"));
+    await shot("manual-open");
+    // nothing typed yet, nothing focused that takes keys
+    await page.locator(".ce-lede").click();
+    await page.keyboard.press("ArrowRight"); // 1 s on
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("i"); // start = 2 s
+    for (let i = 0; i < 9; i++) await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("o"); // end = 11 s
+    const start = await page.locator('[data-testid="ce-start"]').inputValue();
+    const end = await page.locator('[data-testid="ce-end"]').inputValue();
+    if (start !== "0:02.0" || end !== "0:11.0") fail(`keys did not set the range (start ${start}, end ${end})`);
+    const len = (await page.locator('[data-testid="ce-length"]').textContent())?.trim();
+    if (len !== "0:09") fail(`the length shows ${len}, not 0:09`);
+    await page.keyboard.press(" "); // play
+    await page.waitForTimeout(800);
+    await page.keyboard.press(" "); // pause
+    await page.locator('[data-testid="ce-preview"]').click();
+    await page.waitForTimeout(1200);
+    await page.locator('[data-testid="ce-preview"]').focus();
+    await page.keyboard.press(" ");
+    await shot("manual-preview");
+    if (!(await page.locator('[data-testid="ce-texts-ai"]').isChecked())) fail('"Let the AI write" is not the default');
+    const saveBtn = page.locator('[data-testid="ce-save"]');
+    await saveBtn.dblclick(); // a double click makes ONE clip
+    await page.locator('[data-testid="mc-ai"]').waitFor({ timeout: 30000 }).catch(() => fail("the texts step did not open after Save"));
+    const state = await page.locator('[data-testid="mc-ai"]').getAttribute("data-state");
+    say("manual clip saved; AI state: " + state);
+    await page.locator('[data-testid="mc-title"]').waitFor({ timeout: 20000 });
+    if (state !== "writing" && (await page.locator('[data-testid="mc-title"]').inputValue()) !== "") fail("without the AI the title should start empty");
+    const title = "Kaçan an: ĞÜŞİÖÇ çok iyi";
+    await page.locator('[data-testid="mc-title"]').fill(title);
+    await page.locator('[data-testid="mc-desc"]').fill("Bunu ben seçtim.");
+    await page.locator('[data-testid="mc-tags"]').fill("kaçan an, delta force");
+    await shot("manual-texts");
+    await page.locator('[data-testid="mc-share"]').click();
+    await page.locator('[data-testid="shs-go"]').waitFor({ timeout: 20000 }).catch(() => fail("Share did not open the share sheet"));
+    await shot("manual-sheet");
+    const shown = await page.locator('[data-testid="share-title-input"]').inputValue();
+    if (shown !== title) fail(`the share sheet shows "${shown}", not the typed title`);
+    await page.keyboard.press("Escape");
+    const after = (await view()).clips.filter((c) => !ids0.has(c.id));
+    if (after.length !== 1) fail(`a double click made ${after.length} clips`);
+    const m = after[0];
+    if (Math.abs(m.start - 2) > 0.05 || Math.abs(m.end - 11) > 0.05) fail(`the manual clip is ${m.start}-${m.end}, not 2-11`);
+    for (;;) {
+      if (Date.now() - t0 > budget) fail("the manual clip was not made in time");
+      const c = (await view()).clips.find((x) => x.id === m.id);
+      if (c?.render?.has_video && c.render.status === "ready") break;
+      if (c?.render?.status === "error") fail("the manual clip failed to render: " + JSON.stringify(c.render));
+      await page.waitForTimeout(2000);
+    }
+    await page.waitForSelector(`.sh-card[data-clip="${m.id}"] [data-testid="sh-manual-badge"]`, { timeout: 20000 }).catch(() => fail("the manual clip card has no Manual badge"));
+    await shot("manual-card");
+    say(`manual clip ${m.id} ${m.start}-${m.end} s made, titled "${title}"`);
+    return { id: m.id, start: m.start, end: m.end, title };
+  })();
+
   if (pageErrors.length) fail("page errors: " + pageErrors.slice(0, 5).join(" | "));
-  console.log(JSON.stringify({ project_id: pid, clips: cards, edited: { id: cid, start: edited.start, end: edited.end, before: before.end } }));
+  console.log(JSON.stringify({ project_id: pid, clips: cards, edited: { id: cid, start: edited.start, end: edited.end, before: before.end }, manual }));
   await browser.close();
 } catch (e) {
   say("FAIL " + e.message);

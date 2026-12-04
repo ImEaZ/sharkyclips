@@ -104,7 +104,10 @@ def prefill(project: Project, cand: dict) -> dict:
 
     pub = cand.get("publish") or {}
     d = publish_defaults()
-    title = (pub.get("titles") or [None])[0] or (cand.get("text") or "")[:90]
+    # 1.2.85: a clip made by hand gets its texts from the AI or from you, never from its raw words
+    # (empty until then: the share check asks for a title)
+    own = bool(cand.get("manual")) and not pub.get("titles")
+    title = (pub.get("titles") or [None])[0] or ("" if own else (cand.get("text") or "")[:90])
     from ..edit import brand
 
     text, tags_in_desc = P.split_hashtags(pub.get("description") or "")
@@ -126,8 +129,10 @@ def prefill(project: Project, cand: dict) -> dict:
     review = state.load_review(project)
     has_face = bool(review.get("facecam"))
     cover_kind = d["cover"]["kind"] if d["cover"]["kind"] != "face" or has_face else "peak"
+    if own:
+        text, hashtags = "", []
     return {**d, "title": youtube.clean_text(title, 100), "description": text,
-            "hashtags": [h.lstrip("#") for h in hashtags], "tags": P.suggest_tags(pub, meta, _mode(project)),
+            "hashtags": [h.lstrip("#") for h in hashtags], "tags": [] if own else P.suggest_tags(pub, meta, _mode(project)),
             "category": youtube.CATEGORY.get(_mode(project), "20"), "language": pub.get("language") or spoken,
             "cover": {**d["cover"], "kind": cover_kind, "text": pub.get("cover_text") or title}}
 

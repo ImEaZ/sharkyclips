@@ -234,8 +234,9 @@ export function ShareBoardView({ id, easy = false, onMissing }: { id: string; ea
           ))}
         </div>
         <div className="share-selbtns">
-          {board.has_source && board.kind !== "slideshow" && (
-            <button type="button" className="btn" data-testid="ce-new" onClick={() => setEditing("")}>
+          {board.kind !== "slideshow" && (
+            // 1.2.85: always there; without the full video the editor says why instead of opening
+            <button type="button" className="btn ce-new-btn" data-testid="ce-new" onClick={() => setEditing("")}>
               <Icon name="scissors" /> {t("ce.new_btn")}
             </button>
           )}
@@ -304,7 +305,7 @@ export function ShareBoardView({ id, easy = false, onMissing }: { id: string; ea
         />
       )}
       {freeOpen && <FreeSpaceDialog pid={id} onClose={() => setFreeOpen(false)} onDone={load} />}
-      {editing !== null && <ClipEditor pid={id} cid={editing || null} onClose={() => setEditing(null)} onDone={load} />}
+      {editing !== null && <ClipEditor pid={id} cid={editing || null} onClose={() => setEditing(null)} onDone={load} onShare={(cid) => setSheet([cid])} />}
     </div>
   );
 }
@@ -531,11 +532,18 @@ function Tile({
           <input type="checkbox" checked={selected} onChange={onSelect} aria-label={t("share.select_clip", { title: c.title })} />
           <span aria-hidden="true" />
         </label>
-        {c.viral_score != null && (
-          <span className="sh-score mono" title={t("share.score")}>
-            <Icon name="zap" size={12} />
-            {num(Math.round(c.viral_score))}
+        {c.manual ? (
+          // 1.2.85: made by hand: no score
+          <span className="sh-score sh-manual mono" title={t("mc.badge_title")} data-testid="sh-manual-badge">
+            <Icon name="scissors" size={12} /> {t("mc.badge")}
           </span>
+        ) : (
+          c.viral_score != null && (
+            <span className="sh-score mono" title={t("share.score")}>
+              <Icon name="zap" size={12} />
+              {num(Math.round(c.viral_score))}
+            </span>
+          )
         )}
         {hasVideo && (
           <button
@@ -560,8 +568,8 @@ function Tile({
       </div>
 
       <div className="sh-body">
-        <h2 className="sh-title" id={titleId} dir="auto" title={c.title}>
-          {c.title}
+        <h2 className={`sh-title${c.title ? "" : " is-untitled"}`} id={titleId} dir="auto" title={c.title}>
+          {c.title || t("mc.untitled", { from: fmtTime(c.start), to: fmtTime(c.end) })}
         </h2>
         <div className={`sh-badge badge-${kind}`}>
           <Icon name={KIND_ICON[kind]} size={13} />

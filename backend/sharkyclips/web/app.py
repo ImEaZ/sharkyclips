@@ -170,6 +170,12 @@ def submit_highlights(project_id: str, mode: str | None = None, force: bool = Fa
     return jobs.submit("highlights", "gpu", project_id, {"mode": mode, "force": force}, run, then)
 
 
+def _has_source(project) -> bool:
+    from ..edit import manual
+
+    return manual.has_source(project)
+
+
 def llm_available() -> bool:
     from .. import llm
 
@@ -1837,6 +1843,8 @@ def api_project(project_id: str) -> dict:
         "meta": {k: meta.get(k) for k in ("width", "height", "fps", "video_codec", "audio_codec",
                                            "source_size_bytes")},
         "playable": _playable(project) or _proxy_path(project).is_file(),
+        # 1.2.85: a clip by hand needs the full video ("Free up space" deletes it for good)
+        "has_source": _has_source(project), "source_freed": bool(meta.get("space_freed_at")),
         "is_rtl": languages.is_rtl(transcript_lang),
         "highlights": None if not hl else {
             "mode": hl.get("mode"), "created_at": hl.get("created_at"), "signals": signals,

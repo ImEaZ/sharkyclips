@@ -16,7 +16,7 @@ import { shareApi, shareChanged, whenText, type Overflow, type ShareBoard, type 
 import { useToast } from "../toast";
 import { ConnectDialog, accountsChanged } from "./Accounts";
 import { CaptionFixer } from "./EasyCut";
-import { ClipEditor } from "./ClipEditor";
+import { ClipEditor, splitTags, tagsLength } from "./ClipEditor";
 import { Icon } from "./Icons";
 import { PlatformIcon } from "./PlatformIcons";
 import { problemText, TikTokDeclaration, TikTokPanel } from "./PublishAll";
@@ -680,6 +680,9 @@ function Texts({ view, targets, title, onSave }: { view: PublishView; targets: T
   const d = view.drafts;
   const [desc, setDesc] = useState(d.youtube.description);
   const [tags, setTags] = useState(d.youtube.hashtags.map((h) => `#${h}`).join(" "));
+  const [ytTags, setYtTags] = useState(d.youtube.tags.join(", ")); // 1.2.85: YouTube tags, editable too
+  const ytTagsMax = view.limits.youtube.tags ?? 500;
+  const ytTagsLen = tagsLength(splitTags(ytTags));
   const [cap, setCap] = useState({ tiktok: d.tiktok.caption, reels: d.reels.caption });
   return (
     <fieldset className="shs-field">
@@ -713,6 +716,24 @@ function Texts({ view, targets, title, onSave }: { view: PublishView; targets: T
                 onSave({ youtube: { hashtags: tags.split(/[\s,]+/).map((h) => h.replace(/^#+/, "")).filter(Boolean) } })
               }
             />
+          </label>
+          <label className="field">
+            <span className="field-label">
+              <PlatformIcon p="youtube" size={13} /> {t("mc.yt_tags")}
+            </span>
+            <input
+              className="input"
+              dir="auto"
+              value={ytTags}
+              aria-invalid={ytTagsLen > ytTagsMax}
+              onChange={(e) => setYtTags(e.target.value)}
+              onBlur={() => {
+                if (splitTags(ytTags).join(",") !== d.youtube.tags.join(",")) onSave({ youtube: { tags: splitTags(ytTags) } });
+              }}
+            />
+            <span className={`field-hint${ytTagsLen > ytTagsMax ? " warn-text" : ""}`}>
+              {ytTagsLen > ytTagsMax ? t("mc.too_long", { n: ytTagsLen, max: ytTagsMax }) : t("mc.tags_hint")}
+            </span>
           </label>
         </>
       )}

@@ -3,7 +3,9 @@
 // clip "Shared to YouTube ✓" (with the link) or what went wrong. Everything else is in Pro mode.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, api, easyApi, type EasyView } from "../api";
+import { ClipEditor } from "../components/ClipEditor";
 import { EasyProgress } from "../components/Easy";
+import { ShareSheet } from "../components/ShareSheet";
 import { Icon } from "../components/Icons";
 import { useI18n } from "../i18n";
 import { useJobs } from "../jobs";
@@ -17,6 +19,9 @@ export default function EasyProject({ id, fromLibrary = false }: { id: string; f
   const [view, setView] = useState<EasyView | null>(null);
   const [missing, setMissing] = useState(false);
   const prepared = useRef(false);
+  // 1.2.85: a clip by hand also while the video is worked on, or when no clips were found
+  const [cutting, setCutting] = useState(false);
+  const [sharing, setSharing] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -82,6 +87,11 @@ export default function EasyProject({ id, fromLibrary = false }: { id: string; f
               {view.title}
             </h1>
           </div>
+          {view.state !== "error" && (
+            <button type="button" className="btn ce-new-btn" data-testid="ce-new" onClick={() => setCutting(true)}>
+              <Icon name="scissors" /> {t("ce.new_btn")}
+            </button>
+          )}
         </div>
       )}
       {working && <EasyProgress steps={view.steps} eta={view.eta_seconds} compact={hasClips} />}
@@ -114,6 +124,19 @@ export default function EasyProject({ id, fromLibrary = false }: { id: string; f
         </div>
       )}
       {hasClips && <ShareBoardView id={id} easy />}
+      {cutting && (
+        <ClipEditor
+          pid={id}
+          cid={null}
+          onClose={() => setCutting(false)}
+          onDone={() => {
+            load();
+            shareChanged();
+          }}
+          onShare={(cid) => setSharing(cid)}
+        />
+      )}
+      {sharing && <ShareSheet pid={id} clipIds={[sharing]} onClose={() => setSharing(null)} onChanged={() => shareChanged()} />}
     </main>
   );
 }

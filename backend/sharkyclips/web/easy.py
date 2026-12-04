@@ -17,7 +17,7 @@ from fastapi import APIRouter, Request
 
 from .. import config, easy as E, publishing as P, shaping, shortsfmt
 from ..errors import SharkyClipsError
-from ..project import MODES, Project
+from ..project import MODES, Project, write_json_atomic
 from . import state
 from .jobs import ACTIVE, Job, automatic
 
@@ -501,6 +501,8 @@ def on_job_finished(job: Job) -> None:
         project = get_project(pid)
     except SharkyClipsError:
         return
+    if job.kind == "highlights" and job.status == "done":
+        _own_ai_now(project)  # 1.2.85: clips made by hand before the clips were found
     if job.kind in PIPE:
         _render_own_clips(project)  # 1.2.82: in Pro projects too
     data = E.load(project)
@@ -525,6 +527,8 @@ def on_job_finished(job: Job) -> None:
         return
     # polish-1: a finished render / import / other job never re-makes clips that already have a video;
     # a new swear check (voices / swearscan) does, its bleeps may differ
+    # (1.2.85: also after the check of one clip made by hand: the other clips' bleep inputs are judged by
+    # the swear file as a whole, so keeping them would leave them "outdated" and their share stuck)
     ensure_renders(project, keep_existing=job.kind not in ("voices", "swearscan"))
     hl = _hl(project)
     if not hl.get("candidates"):
@@ -560,6 +564,20 @@ _installed: list = []
 # their render, by project id. In memory: after a restart, opening the project renders them.
 _own_pending: dict[str, set[str]] = {}
 _own_lock = threading.Lock()
+
+
+_own_ai_later: dict[str, set[str]] = {}  # 1.2.85: "Let the AI write" asked before the clips were found
+
+
+def _own_ai_now(project: Project) -> None:
+    with _own_lock:
+        todo = sorted(_own_ai_later.pop(project.id, set()))
+    if not todo or not _app().llm_available():
+        return
+    hl = state.load_highlights(project) or {}
+    ranks = [c["rank"] for c in hl.get("candidates", []) if c["id"] in todo]
+    if ranks:
+        _app().submit_analyze(project.id, lang=(hl.get("analysis") or {}).get("language"), ranks=ranks)
 
 
 def _render_own_clips(project: Project) -> None:
@@ -964,15 +982,8 @@ def api_edit(project_id: str, cid: str, body: dict) -> dict:
         cur = dict(review["edits"].get(cid) or {})
         start = float(body.get("start", cur.get("start") or cand["start"]))
         end = float(body.get("end", cur.get("end") or cand["end"]))
-        dur = float(project.load_meta().get("duration") or end)
-        start, end = max(0.0, start), min(dur, end)
-        if end - start < 3:
-            raise SharkyClipsError("A clip needs at least 3 seconds.")
-        cap = shortsfmt.clip_max_s()
-        if end - start > cap + 0.05:  # 1.2.82: the platforms' limit (the timeline stops there)
-            lim = shortsfmt.clip_limits()
-            raise SharkyClipsError(f"A clip can be at most {shortsfmt.fmt_len(cap)} long ({shortsfmt.RULES[lim['limited_by']]['name']}).",
-                                   "Move the start or the end handle in.", code="too_long")
+        # 1.2.85: the one server check (5 s .. the platforms' limit, inside the video)
+        start, end = shortsfmt.check_range(start, end, float(project.load_meta().get("duration") or 0))
         cur["start"] = None if abs(start - cand["start"]) < 0.05 else round(start, 2)
         cur["end"] = None if abs(end - cand["end"]) < 0.05 else round(end, 2)
         state.save_review(project, {"edits": {**review["edits"], cid: cur}})
@@ -983,21 +994,25 @@ def api_edit(project_id: str, cid: str, body: dict) -> dict:
 @router.post("/api/easy/projects/{project_id}/clips")
 def api_new_clip(project_id: str, body: dict) -> dict:
     """1.2.82 (phase 11): a clip made by hand from the full video (the range picked on the timeline).
-    It goes through the same steps as the found clips: titles (the AI when it is on, else the
-    templates), the strict swear check when it is on, then the 9:16 render with captions, bleeps and
-    the layout. Never longer than the platforms' limit (shortsfmt.clip_max_s, checked in manual.add)."""
+    It goes through the same steps as the found clips: the strict swear check when it is on, then the
+    9:16 render with captions, bleeps and the layout. Never shorter than 5 s or longer than the
+    platforms' limit (shortsfmt.check_range, in manual.add).
+    1.2.85 body: {start, end, texts: "ai" (default) | "own", nonce}. "ai": the 1.2.84 title system
+    writes title / description / hashtags / tags from the clip's own words (when the AI is there;
+    otherwise the fields stay empty and `ai` says why). "own": the fields start empty (you type
+    them; "Let the AI write" can run later). Works in Easy and Pro mode, also while the video is
+    still being worked on (the clip is made when the clips are found)."""
     from ..edit import manual
 
     A = _app()
     project = _project(project_id)
-    if not (project.dir / "highlights.json").is_file():
-        raise SharkyClipsError("Wait until the clips are found; then you can add your own.")
-    try:
-        start, end = float(body["start"]), float(body["end"])
-    except (KeyError, TypeError, ValueError) as exc:
-        raise SharkyClipsError("Pick the start and the end of your clip first.") from exc
-    cand = manual.add(project, start, end)
+    body = body or {}
+    texts = "own" if body.get("texts") == "own" else "ai"
+    cand = manual.add(project, body.get("start"), body.get("end"), nonce=body.get("nonce"))
     cid = cand["id"]
+    if cand.get("repeat"):  # a double click / a retried request: the clip made the first time
+        return {"clip_id": cid, "job": None, "ai": None, "repeat": True, "view": view(project)}
+    found = (project.dir / "highlights.json").is_file()
     review = state.load_review(project)
     if cid in (review.get("rejected") or []):
         state.save_review(project, {"rejected": [c for c in review["rejected"] if c != cid]})
@@ -1009,21 +1024,73 @@ def api_new_clip(project_id: str, body: dict) -> dict:
         quick = sample.is_sample(project)
     except Exception:  # noqa: BLE001
         pass
-    if not quick and A.llm_available() and config.get("auto_analyze") is not False:
+    if texts == "own":
+        from . import multipost as M
+
+        M.save_clip_store(project, cid, drafts=EMPTY_DRAFTS)  # your own words: nothing written for you
+        ai = {"state": "off"}
+    elif quick or not A.llm_available():
+        ai = {"state": "unavailable", "message": "The AI isn't available right now, so the texts are empty.",
+              "hint": "Type them yourself, or try \"Let the AI write\" again later."}
+    elif not found:
+        with _own_lock:
+            _own_ai_later.setdefault(project.id, set()).add(cid)
+        ai = {"state": "later"}  # written right after the clips are found (_own_ai_now)
+    else:
         hl = state.load_highlights(project) or {}
         lang = (hl.get("analysis") or {}).get("language")
         job = A.submit_analyze(project.id, lang=lang, ranks=[cand["rank"]]).to_dict()  # the render follows it
-    if not quick and E.extras_settings()["swear_strict"] == "auto":
+        ai = {"state": "writing", "job": job["id"]}
+    if found and not quick and E.extras_settings()["swear_strict"] == "auto":
         from .voices_api import submit_swearscan
 
         submit_swearscan(project.id, clip_ids=[cid])
     with _own_lock:
         _own_pending.setdefault(project.id, set()).add(cid)
-    _render_own_clips(project)  # now, or when the titles / swear check end (on_job_finished)
+    if found:
+        _render_own_clips(project)  # now, or when the titles / swear check end (on_job_finished)
     from ..ui import console
 
-    console.print(f"Clip made by hand: {project.id} {cid} {cand['start']:.1f}-{cand['end']:.1f} s", markup=False)
-    return {"clip_id": cid, "job": job, "view": view(project)}
+    console.print(f"Clip made by hand: {project.id} {cid} {cand['start']:.1f}-{cand['end']:.1f} s ({texts})", markup=False)
+    return {"clip_id": cid, "job": job, "ai": ai, "repeat": False, "view": view(project) if found else None}
+
+
+# 1.2.85: "I'll write it myself": the texts start empty (saved as your edit, so no AI text replaces them)
+EMPTY_DRAFTS = {"youtube": {"title": "", "description": "", "hashtags": [], "tags": []},
+                "tiktok": {"caption": ""}, "reels": {"caption": ""}}
+
+
+@router.post("/api/easy/clips/{project_id}/{cid}/write")
+def api_write_texts(project_id: str, cid: str) -> dict:
+    """1.2.85 "Let the AI write" / "Write again" for one clip: the 1.2.84 title system (titles with the
+    editor's score, description, hashtags, YouTube tags) from the clip's own words. Your typed texts
+    are cleared first so the new ones show. Never blocks: without the AI the answer says why and
+    the texts stay as they are."""
+    from . import multipost as M
+
+    A = _app()
+    project = _project(project_id)
+    cand = A._cand(project, cid)
+    try:
+        from .. import sample
+
+        if sample.is_sample(project):
+            raise SharkyClipsError("The sample project has its own texts.")
+    except ImportError:
+        pass
+    if not A.llm_available():
+        return {"ai": {"state": "unavailable", "message": "The AI isn't available right now.",
+                       "hint": "Check that the AI is switched on in Settings, or type the texts yourself."}, "job": None}
+    with M._slock:  # forget your typed texts: the AI's new ones show when they are ready
+        allp = M._store(project)
+        cur = allp.get(cid) or {}
+        cur["drafts"] = {}
+        allp[cid] = cur
+        write_json_atomic(M._store_path(project), allp)
+    hl = state.load_highlights(project) or {}
+    lang = (hl.get("analysis") or {}).get("language")
+    job = A.submit_analyze(project.id, lang=lang, ranks=[cand["rank"]], force=True, meta_only=True).to_dict()
+    return {"ai": {"state": "writing", "job": job["id"]}, "job": job}
 
 
 @router.post("/api/easy/clips/{project_id}/{cid}/nudge")

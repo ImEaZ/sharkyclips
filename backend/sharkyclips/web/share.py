@@ -142,7 +142,12 @@ def _title(project: Project, cand: dict, data: dict, items: dict) -> str:
     prefs = E.clip_prefs(data, cand["id"])
     meta = (items.get(P.key_of(project.id, cand["id"])) or {}).get("meta") or {}
     pub = cand.get("publish") or {}
-    return (prefs.get("title") or meta.get("title") or (pub.get("titles") or [None])[0]
+    typed = (M.clip_store(project, cand["id"])["drafts"].get("youtube") or {}).get("title")
+    if cand.get("manual"):  # 1.2.85: what will be shared (typed or the AI's); "" = not written yet
+        if typed is not None:
+            return typed.strip()
+        return (typed or prefs.get("title") or meta.get("title") or (pub.get("titles") or [""])[0] or "").strip()
+    return (typed or prefs.get("title") or meta.get("title") or (pub.get("titles") or [None])[0]
             or (cand.get("text") or "").strip()[:90] or f"#{cand.get('rank')}")
 
 
@@ -189,6 +194,7 @@ def board(project: Project) -> dict:
             "video": {"kind": "clip", "stamp": str(clip.get("rendered_at") or clip["file"])} if rendered
             else {"kind": "source"} if has_source else {"kind": "none"},
             "status": _status(posts), "posts": posts,
+            "manual": bool(c.get("manual")),  # 1.2.85: made by hand (badge "Manual", no score)
         })
     meta = project.load_meta()
     from .. import history, languages
@@ -204,6 +210,7 @@ def board(project: Project) -> dict:
             "history": before, "space": space.view(project, cards),
             "language": languages.content_language(None, project),
             "language_set": bool(meta.get("content_language")), "has_source": has_source,
+            "source_freed": bool(meta.get("space_freed_at")),
             "kind": meta.get("kind") or "stream"}
 
 

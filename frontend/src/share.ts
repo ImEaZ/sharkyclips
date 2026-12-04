@@ -34,6 +34,8 @@ export interface ShareCard {
   video: { kind: "clip"; stamp: string } | { kind: "source" } | { kind: "none" };
   status: ShareStatus;
   posts: ClipPosts;
+  /** 1.2.85: a clip made by hand ("Manual" badge, no score) */
+  manual?: boolean;
 }
 
 /** What YouTube really allows today (its upload bucket; 100 a day by default). */
@@ -165,6 +167,8 @@ export interface ShareBoard {
   language: string;
   language_set: boolean;
   has_source: boolean;
+  /** 1.2.85: "Free up space" deleted the full video */
+  source_freed?: boolean;
   /** "stream" | "slideshow" (1.2.72) */
   kind?: string;
 }

@@ -166,7 +166,7 @@ export interface PublishView {
   tiktok: TikTokView | null;
   quota: Record<Target, Quota | null>;
   limits: {
-    youtube: { title: number; description: number; max_seconds: number; min_seconds: number };
+    youtube: { title: number; description: number; tags?: number; max_seconds: number; min_seconds: number };
     tiktok: { caption: number; max_seconds: number; min_seconds: number };
     reels: { caption: number; hashtags: number; max_seconds: number; min_seconds: number };
   };

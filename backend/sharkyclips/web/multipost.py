@@ -59,7 +59,7 @@ PLATFORMS = ("youtube", "tiktok", "reels")
 SOCIAL = ("tiktok", "reels")
 NAMES = {"youtube": "YouTube", "tiktok": "TikTok", "reels": "Instagram"}
 LIMITS = {
-    "youtube": {"title": 100, "description": 5000, "max_seconds": 180, "min_seconds": 1},
+    "youtube": {"title": 100, "description": 5000, "tags": 500, "max_seconds": 180, "min_seconds": 1},
     "tiktok": {"caption": PF.CAPTION_MAX["tiktok"], "max_seconds": 600, "min_seconds": 3},
     # 1.2.68: at most 5 hashtags on Instagram (its own advice; more look like spam)
     "reels": {"caption": PF.CAPTION_MAX["reels"], "hashtags": igpace.HASHTAGS, "max_seconds": 900, "min_seconds": 3},
@@ -135,6 +135,24 @@ def _store(project: Project) -> dict:
 def clip_store(project: Project, cid: str) -> dict:
     d = _store(project).get(cid) or {}
     return {"drafts": dict(d.get("drafts") or {}), "tiktok": {**TIKTOK_DEFAULTS, **(d.get("tiktok") or {})}}
+
+
+def take_clip_store(project: Project, cids: list[str]) -> dict:
+    """1.2.85: a deleted clip takes its texts / TikTok choices along (to the trash, back on Restore)."""
+    with _slock:
+        all_ = _store(project)
+        out = {c: all_.pop(c) for c in cids if c in all_}
+        if out:
+            write_json_atomic(_store_path(project), all_)
+        return out
+
+
+def put_clip_store(project: Project, entries: dict) -> None:
+    with _slock:
+        all_ = _store(project)
+        for c, v in (entries or {}).items():
+            all_.setdefault(c, v)
+        write_json_atomic(_store_path(project), all_)
 
 
 def save_clip_store(project: Project, cid: str, drafts: dict | None = None, tiktok: dict | None = None) -> dict:
@@ -245,9 +263,11 @@ def drafts(project: Project, cand: dict) -> dict:
     # 1.2.66: the hashtags can be edited per clip too ("Edit per clip" of Share clips)
     tags = [str(h).lstrip("#") for h in yt["hashtags"] if str(h).strip("# ")] if isinstance(yt.get("hashtags"), list)         else meta.get("hashtags") or []
     full = P.compose_description(desc, tags, None, lang=lang, short=True)
+    # 1.2.85: the YouTube tags can be edited per clip too (typed ones stay as typed, swears masked)
+    ytags = [youtube.censor_text(str(x).strip(), lang) for x in yt["tags"] if str(x).strip()]         if isinstance(yt.get("tags"), list) else list(meta.get("tags") or [])
     out = {"youtube": {"title": youtube.censor_text(title, lang), "description": desc,
                        "full_description": youtube.censor_text(full, lang),
-                       "hashtags": tags, "tags": meta.get("tags") or [],
+                       "hashtags": tags, "tags": ytags, "tags_typed": isinstance(yt.get("tags"), list),
                        "edited": bool(yt)}}
     for p in SOCIAL:
         mine = (saved.get(p) or {}).get("caption")
@@ -255,6 +275,13 @@ def drafts(project: Project, cand: dict) -> dict:
                   else social_caption(project, cand, p, {**meta, "title": social_title, "description": desc, "hashtags": tags}),
                   "edited": mine is not None}
     return out
+
+
+def tags_length(tags: list[str]) -> int:
+    """How YouTube counts its 500-character tag limit: the tags joined by commas, a tag with a
+    space counted with its quotes."""
+    parts = [str(x).strip() for x in tags if str(x).strip()]
+    return sum(len(x) + (2 if " " in x else 0) for x in parts) + max(0, len(parts) - 1)
 
 
 def hashtag_count(text: str) -> int:
@@ -532,6 +559,10 @@ def problems(project: Project, cand: dict, want: list[str], d: dict, tt: dict | 
                 out.append(_problem(p, "title_empty", "edit"))
             elif len(t) > lim["title"]:
                 out.append(_problem(p, "title_too_long", "shorten_title", n=len(t), max=lim["title"]))
+            # 1.2.85: tags you typed are told, never cut quietly; the written ones are fitted at upload
+            # (youtube.clean_tags), as always: blocking those stopped every share of a clip with many tags
+            if d["youtube"].get("tags_typed") and tags_length(d["youtube"].get("tags") or []) > lim["tags"]:
+                out.append(_problem(p, "tags_too_long", "edit", n=tags_length(d["youtube"]["tags"]), max=lim["tags"]))
             if len(d["youtube"]["full_description"]) > lim["description"]:
                 out.append(_problem(p, "description_too_long", "shorten_description",
                                     n=len(d["youtube"]["full_description"]), max=lim["description"]))
@@ -736,7 +767,8 @@ def _youtube_start(project: Project, cand: dict, when: datetime | None, d: dict,
         item = WE._plan_meta(project, cand, E.clip_prefs(E.load(project), cand["id"])) if easy \
             else pub._item_for(project, cand["id"])
     meta = {**item["meta"], "title": youtube.clean_text(d["youtube"]["title"], 100),
-            "description": d["youtube"]["description"], "hashtags": d["youtube"]["hashtags"]}
+            "description": d["youtube"]["description"], "hashtags": d["youtube"]["hashtags"],
+            "tags": d["youtube"].get("tags") or []}
     pub._restart_clip(project.id, cand["id"])
     if after is not None:
         P.put({**P.unschedule(item), "meta": meta, "prep": item.get("prep") or {}, "now": True,

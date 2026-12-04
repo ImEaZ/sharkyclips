@@ -22,7 +22,10 @@ from .procs import no_window
 
 RATIO = 9 / 16
 RATIO_TOL = 0.02
-MIN_S = 3.0
+MIN_S = 3.0  # the platforms' own shortest (the format check before a post)
+# 1.2.85: the shortest clip you can CUT or TRIM yourself (manual clip, the trim timeline): a Short of
+# under 5 s is never worth posting. With clip_max_s() the one place for the editor's limits.
+CLIP_MIN_S = 5.0
 CUT_SLACK_S = 20.0  # up to this much over the limit is cut; more is refused
 RULES = {
     "youtube": {"max_s": 180.0, "max_bytes": 256 * 1024**3, "name": "YouTube Shorts"},
@@ -45,8 +48,44 @@ def clip_max_s(platforms=None) -> float:
 def clip_limits() -> dict:
     """What the UI shows: {"max_s", "min_s", "by": {platform: max_s}, "limited_by": platform}."""
     cap = clip_max_s()
-    return {"max_s": cap, "min_s": MIN_S, "by": {p: float(r["max_s"]) for p, r in RULES.items()},
+    return {"max_s": cap, "min_s": CLIP_MIN_S, "by": {p: float(r["max_s"]) for p, r in RULES.items()},
             "limited_by": next(p for p, r in RULES.items() if float(r["max_s"]) == cap)}
+
+
+def check_range(start, end, duration: float | None = None) -> tuple[float, float]:
+    """1.2.85: THE server check of a range the user cut or trimmed (manual clip, the trim timeline;
+    the UI stops at the same limits, but is never trusted). Returns (start, end) rounded to 0.01 s
+    and inside the video; raises with a clear reason (code too_short / too_long / video_too_short /
+    bad_range) for anything else. The ends are checked with a tiny tolerance so that 5.0 s and
+    180.0 s pass while 4.9 s and 180.1 s are refused."""
+    import math
+
+    try:
+        start, end = float(start), float(end)
+    except (TypeError, ValueError) as exc:
+        raise SharkyClipsError("Pick the start and the end of your clip first.", code="bad_range") from exc
+    if not (math.isfinite(start) and math.isfinite(end)):
+        raise SharkyClipsError("Pick the start and the end of your clip first.", code="bad_range")
+    if end < start:
+        start, end = end, start
+    dur = float(duration or 0)
+    if dur and dur + 1e-6 < CLIP_MIN_S:
+        raise SharkyClipsError(f"This video is only {dur:.1f} seconds long. A clip needs at least {CLIP_MIN_S:g} seconds.",
+                               "Use a longer video.", code="video_too_short")
+    if dur:
+        start, end = max(0.0, start), min(dur, end)
+    else:
+        start = max(0.0, start)
+    start, end = round(start, 2), round(end, 2)
+    if end - start < CLIP_MIN_S - 0.005:
+        raise SharkyClipsError(f"A clip needs at least {CLIP_MIN_S:g} seconds.",
+                               "Set the start and the end further apart.", code="too_short")
+    cap = clip_max_s()
+    if end - start > cap + 0.005:
+        name = RULES[clip_limits()["limited_by"]]["name"]
+        raise SharkyClipsError(f"A clip can be at most {fmt_len(cap)} long ({name}).",
+                               "Move the start or the end in.", code="too_long")
+    return start, end
 
 
 def fmt_len(seconds: float) -> str:

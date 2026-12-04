@@ -129,14 +129,14 @@ def test_full_easy_flow_render_download_edit_upload(yt, downloads, ui_cfg):  # n
 
         # the edit sheet: an AI title, captions off, a shorter cut -> rendered again
         v = c.post(f"/api/easy/clips/{project.id}/c02/edit",
-                   json={"title": "Alt title 2", "subtitles": False, "start": 8.5, "end": 12.0}).json()
+                   json={"title": "Alt title 2", "subtitles": False, "start": 8.5, "end": 14.0}).json()
         card = next(x for x in v["clips"] if x["id"] == "c02")
         assert card["title"] == "Alt title 2" and card["prefs"]["subtitles"] is False
-        assert card["render"]["status"] in ("queued", "rendering") and abs(card["duration"] - 3.5) < 0.01
+        assert card["render"]["status"] in ("queued", "rendering") and abs(card["duration"] - 5.5) < 0.01
         assert c.post(f"/api/easy/clips/{project.id}/c02/edit", json={"start": 8.0, "end": 9.0}).status_code == 400
         _wait(_idle, 300)
         clip2 = state.load_clips(project)["c02"]
-        assert clip2["options"]["subtitles"] == "none" and abs(clip2["end"] - clip2["start"] - 3.5) < 0.05
+        assert clip2["options"]["subtitles"] == "none" and abs(clip2["end"] - clip2["start"] - 5.5) < 0.05
 
         # one-click upload now: prefilled title, description with hashtags, tags, cover
         r = c.post(f"/api/easy/clips/{project.id}/c02/upload", json={"when": "now"}).json()

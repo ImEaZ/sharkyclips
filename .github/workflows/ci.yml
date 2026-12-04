@@ -201,6 +201,10 @@ jobs:
       - name: Browsers (Chromium, Firefox, WebKit) - title editing, scrolling, languages, render, publish
         working-directory: frontend
         run: BROWSERS=chromium,firefox,webkit node scripts/browser-check.mjs http://127.0.0.1:8799 "$LAYOUT_PID"
+      - name: Manual clip editor (keys, handles, limits, texts step; light + dark, 1280x800)
+        # 1.2.85; last: it adds clips to the fixture project
+        working-directory: frontend
+        run: node scripts/manual-clip-check.mjs http://127.0.0.1:8799 "$LAYOUT_PID" "$RUNNER_TEMP/layout-shots"
       - name: Server log (on failure)
         # 1.2.61-62: the fixture server twice stopped answering (API timeouts); its log says why
         if: failure()

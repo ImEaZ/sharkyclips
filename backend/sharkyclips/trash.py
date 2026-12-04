@@ -782,6 +782,9 @@ def delete_clips(project_id: str, cids: list[str], with_posts: bool = False, kin
                 "accepted": [c for c in review["accepted"] if c in cset],
                 "rejected": [c for c in review["rejected"] if c in cset],
                 "clips_json": {c: all_clips[c] for c in want if c in all_clips}, "manual": manual_entries}
+        from .web import multipost as M
+
+        data["multipost"] = M.take_clip_store(project, want)  # 1.2.85: its texts go along
         for m in manual_entries:
             manual.remove(project, m["id"])
         hl = state.load_highlights(project) or hl
@@ -792,8 +795,10 @@ def delete_clips(project_id: str, cids: list[str], with_posts: bool = False, kin
         if all_clips and any(c in all_clips for c in want):
             write_json_atomic(project.dir / "clips.json",
                               {"version": 1, "clips": {k: v for k, v in all_clips.items() if k not in cset}})
-        titles = [((cands[c].get("publish") or {}).get("titles") or [None])[0] or (cands[c].get("text") or "")[:80]
-                  or c for c in want]
+        typed = {c: (((v.get("drafts") or {}).get("youtube") or {}).get("title") or "").strip()
+                 for c, v in (data.get("multipost") or {}).items()}  # 1.2.85: the title you typed first
+        titles = [typed.get(c) or ((cands[c].get("publish") or {}).get("titles") or [None])[0]
+                  or (cands[c].get("text") or "")[:80] or c for c in want]
         rec = {"id": tid, "kind": kind, "project_id": project.id,
                "project_title": project.load_meta().get("title") or project.id, "clip_ids": want, "titles": titles,
                "deleted_at": _iso(_now()), "expires_at": _iso(_now() + timedelta(days=keep_days())),
@@ -899,6 +904,10 @@ def _restore_clips(project: Project, rec: dict, home: Path) -> None:
         cur = (json.loads(path.read_text(encoding="utf-8")).get("clips") or {}) if path.is_file() else {}
         cur.update(data["clips_json"])
         write_json_atomic(path, {"version": 1, "clips": cur})
+    if data.get("multipost"):
+        from .web import multipost as M
+
+        M.put_clip_store(project, data["multipost"])
     _put_plans_back(project, rec.get("plans") or {})
 
 

@@ -74,3 +74,14 @@ export function clock(sec: number): string {
   const rest = (s % 60).toFixed(1).padStart(4, "0");
   return h ? `${h}:${String(m).padStart(2, "0")}:${rest}` : `${m}:${rest}`;
 }
+
+/** 1.2.85: a typed time -> seconds: "1:02:03.4", "2:15", "2:15,5", "135.5" (null when it isn't a time). */
+export function parseClock(text: string): number | null {
+  const s = text.trim().replace(",", ".");
+  if (!s) return null;
+  if (!/^\d+(:\d{1,2}){0,2}(\.\d+)?$/.test(s) && !/^\d*\.\d+$/.test(s)) return null;
+  const parts = s.split(":");
+  let sec = 0;
+  for (const p of parts) sec = sec * 60 + Number(p);
+  return Number.isFinite(sec) ? Math.round(sec * 1000) / 1000 : null;
+}
