@@ -43,6 +43,12 @@ for (const theme of ["light", "dark"]) {
     sessionStorage.setItem("sc-splash-shown", "1");
   }, theme);
   const page = await ctx.newPage();
+  // slow text saves (0.6 s): an answer that arrives after you typed on must never bring back the old text
+  // (CI 1.2.85: the long title's late answer replaced the new title in the field, and Done saved it)
+  await page.route("**/api/publish/**", async (route) => {
+    if (route.request().method() === "PUT") await new Promise((r) => setTimeout(r, 600));
+    await route.continue();
+  });
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => m.type() === "error" && !/favicon|ERR_ABORTED|net::|404/.test(m.text()) && errors.push(m.text()));
@@ -169,12 +175,20 @@ for (const theme of ["light", "dark"]) {
   check((await val('[data-testid="mc-title"]')) === long, "the over-long title is not cut");
   await shot("texts");
   await page.locator('[data-testid="mc-title"]').fill(`Benim başlığım ${theme} ĞÜŞİÖÇ`);
+  await page.waitForTimeout(1200); // the long title's slow save answers meanwhile
+  check((await val('[data-testid="mc-title"]')) === `Benim başlığım ${theme} ĞÜŞİÖÇ`, "a slow save never brings back the old title while you type");
   await page.locator('[data-testid="mc-done"]').click();
   await page.waitForSelector('[data-testid="mc-title"]', { state: "detached", timeout: 10000 });
   await page.waitForSelector('[data-testid="sh-manual-badge"]', { timeout: 20000 }).catch(() => {});
   check((await page.locator('[data-testid="sh-manual-badge"]').count()) > 0, "the manual clip card shows the Manual badge");
-  const typed = await page.evaluate(async (id) => (await (await fetch(`/api/share/${id}`)).json()).clips.filter((c) => c.manual).map((c) => c.title), P);
-  check(typed.includes(`Benim başlığım ${theme} ĞÜŞİÖÇ`), "the typed title is on the card exactly as typed");
+  // the board may take a moment to show the saved texts (a slow CI runner): ask again for up to 10 s
+  const want = `Benim başlığım ${theme} ĞÜŞİÖÇ`;
+  let typed = [];
+  for (let i = 0; i < 20 && !typed.includes(want); i++) {
+    if (i) await page.waitForTimeout(500);
+    typed = await page.evaluate(async (id) => (await (await fetch(`/api/share/${id}`)).json()).clips.filter((c) => c.manual).map((c) => c.title), P);
+  }
+  check(typed.includes(want), `the typed title is on the card exactly as typed (manual cards: ${JSON.stringify(typed)})`);
   await shot("card");
 
   check(!errors.length, `no page errors${errors.length ? ": " + errors.slice(0, 3).join(" | ") : ""}`);

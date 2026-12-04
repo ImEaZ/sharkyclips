@@ -634,6 +634,7 @@ function ClipTexts({
   const [f, setF] = useState<{ title: string; description: string; hashtags: string; tags: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const typed = useRef(false);
+  const edits = useRef(0); // every key you type: a slow save's answer never overwrites newer typing
   const writing = ai?.state === "writing";
 
   const fill = useCallback((v: PublishView, force = false) => {
@@ -696,8 +697,11 @@ function ClipTexts({
   });
   const persist = async () => {
     if (!f || !typed.current) return true;
+    const at = edits.current;
     try {
-      fill(await publishApi.save(pid, cid, { drafts: body(f) }), true);
+      const v = await publishApi.save(pid, cid, { drafts: body(f) });
+      if (edits.current === at) fill(v, true);
+      else setPv(v);
       shareChanged();
       return true;
     } catch (e) {
@@ -707,6 +711,7 @@ function ClipTexts({
   };
   const set = (k: keyof NonNullable<typeof f>, v: string) => {
     typed.current = true;
+    edits.current += 1;
     setF((x) => (x ? { ...x, [k]: v } : x));
   };
   const rewrite = async () => {

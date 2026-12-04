@@ -9,6 +9,110 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## [1.2.86] - 2026-12-04
+A small fix for clips you make yourself: what you type is never replaced by older text.
+
+### Fixed
+- **Your typing stays:** when saving your texts took a moment, the old title could come back in the field while you kept typing, and that old title was saved. Now what you type always stays.
+
+<!-- lang:tr -->
+**Türkçe**
+
+Kendi yaptığın klipler için küçük bir düzeltme: yazdığın şey asla eski bir metinle değişmez.
+
+### Düzeltmeler
+- **Yazdığın kalır:** metinlerin kaydedilmesi biraz sürdüğünde, sen yazmaya devam ederken eski başlık alana geri gelebiliyor ve o eski başlık kaydediliyordu. Artık yazdığın her zaman kalıyor.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+Un pequeño arreglo para los clips que haces tú: lo que escribes nunca se cambia por un texto antiguo.
+
+### Correcciones
+- **Lo que escribes se queda:** cuando guardar tus textos tardaba un momento, el título antiguo podía volver al campo mientras seguías escribiendo, y se guardaba ese título antiguo. Ahora lo que escribes siempre se queda.
+
+</details>
+
+<details><summary>Português</summary>
+
+<!-- lang:pt -->
+Uma pequena correção para os clipes que você mesmo faz: o que você digita nunca é trocado por um texto antigo.
+
+### Correções
+- **O que você digita fica:** quando salvar seus textos demorava um pouco, o título antigo podia voltar ao campo enquanto você continuava digitando, e esse título antigo era salvo. Agora o que você digita sempre fica.
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+Eine kleine Korrektur für eigene Clips: Was du tippst, wird nie durch älteren Text ersetzt.
+
+### Behoben
+- **Dein Text bleibt:** Wenn das Speichern deiner Texte einen Moment dauerte, konnte der alte Titel ins Feld zurückkommen, während du weitergetippt hast, und dieser alte Titel wurde gespeichert. Jetzt bleibt immer, was du tippst.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+Une petite correction pour les clips que tu fais toi-même : ce que tu tapes n'est jamais remplacé par un ancien texte.
+
+### Corrections
+- **Ce que tu tapes reste :** quand l'enregistrement de tes textes prenait un moment, l'ancien titre pouvait revenir dans le champ pendant que tu continuais à taper, et cet ancien titre était enregistré. Maintenant, ce que tu tapes reste toujours.
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+Egy kis javítás a saját klipjeidhez: amit beírsz, azt soha nem cseréli le egy régebbi szöveg.
+
+### Javítások
+- **Amit beírsz, megmarad:** ha a szövegeid mentése eltartott egy pillanatig, a régi cím visszakerülhetett a mezőbe, miközben tovább gépeltél, és a régi cím mentődött el. Most mindig az marad, amit beírsz.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+Небольшое исправление для ваших собственных клипов: то, что вы вводите, больше не заменяется старым текстом.
+
+### Исправления
+- **Ваш текст остаётся:** когда сохранение текстов занимало какое-то время, старое название могло вернуться в поле, пока вы продолжали печатать, и сохранялось именно оно. Теперь всегда остаётся то, что вы ввели.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+إصلاح صغير للمقاطع التي تصنعها بنفسك: ما تكتبه لا يُستبدل أبدًا بنص أقدم.
+
+### إصلاحات
+- **ما تكتبه يبقى:** عندما كان حفظ نصوصك يستغرق لحظة، كان العنوان القديم قد يعود إلى الحقل بينما تواصل الكتابة، فيُحفظ ذلك العنوان القديم. الآن يبقى ما تكتبه دائمًا.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+针对你自己剪的片段的小修复：你输入的内容不会再被旧文字替换。
+
+### 修复
+- **你输入的会保留：**以前保存文字需要一点时间时，你继续输入期间旧标题可能会回到输入框里，最后保存的是旧标题。现在你输入的内容总会保留。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+自分で作ったクリップの小さな修正：入力した内容が古いテキストに置き換わることはなくなりました。
+
+### 修正
+- **入力した内容が残る：**テキストの保存に少し時間がかかったとき、入力を続けている間に古いタイトルが欄に戻り、その古いタイトルが保存されることがありました。今は入力した内容が必ず残ります。
+
+</details>
+
 ## [1.2.85] - 2026-12-04
 This update makes it easy to cut the moments SharkyClips missed. Press "Manual clip", pick the part of the video you want, let the AI write the title and texts (or write them yourself), check them and share.
 
