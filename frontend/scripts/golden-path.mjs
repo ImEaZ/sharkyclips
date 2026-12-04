@@ -1,7 +1,8 @@
 // Golden path, browser part (1.2.80, docs/core-flow-fix.md). Run by backend/tests/e2e/golden_path.py.
 //   node frontend/scripts/golden-path.mjs <app-url> <video-file> <screenshot-dir> [budget-seconds]
 // Easy mode: drop the video on the drop zone -> the project page opens at once with progress ->
-// the steps move on -> clip cards with titles are on the page. Fails on any page error, on a
+// the steps move on -> clip cards with titles are on the page -> one clip is lengthened on its
+// timeline and made again (1.2.82). Fails on any page error, on a
 // drop that "disappears", or on a failed step. Last stdout line: {"project_id": ..., "clips": n}.
 import { createRequire } from "node:module";
 import { mkdirSync } from "node:fs";
@@ -102,8 +103,36 @@ try {
   say(`${cards} clip cards on the page, e.g. "${titles[0]}"`);
   await shot("clips");
 
+  // 5. (1.2.82) edit: the first card's "..." -> Lengthen / shorten -> the end handle 5 s later on the
+  // timeline (past the found cut) -> Save -> the clip is made again with the new end
+  const card = page.locator(".sh-card").first();
+  const cid = await card.getAttribute("data-clip");
+  const before = (await view()).clips.find((c) => c.id === cid);
+  await card.locator(".sh-more-btn").click();
+  await page.locator('[data-testid="sh-edit"]').click();
+  const handle = page.locator('[data-testid="ce-handle-end"]');
+  await handle.waitFor({ timeout: 20000 }).catch(() => fail("the clip timeline did not open"));
+  await shot("timeline");
+  await handle.focus();
+  await page.keyboard.press("Shift+ArrowRight");
+  const save = page.locator('[data-testid="ce-save"]');
+  await page.waitForFunction(() => !document.querySelector('[data-testid="ce-save"]')?.disabled, null, { timeout: 30000 })
+    .catch(() => fail("Save stays disabled after moving the end handle (no source video?)"));
+  await save.click();
+  await handle.waitFor({ state: "detached", timeout: 20000 }).catch(() => fail("the timeline did not close after Save"));
+  let edited;
+  for (;;) {
+    if (Date.now() - t0 > budget) fail("the edited clip was not made again in time");
+    edited = (await view()).clips.find((c) => c.id === cid);
+    if (edited && edited.end > before.end + 1 && edited.render?.has_video && edited.render?.status === "ready") break;
+    if (edited?.render?.status === "error") fail("the edited clip failed to render: " + JSON.stringify(edited.render));
+    await page.waitForTimeout(2000);
+  }
+  say(`edited ${cid}: end ${before.end.toFixed(2)} -> ${edited.end.toFixed(2)} s, made again`);
+  await shot("edited");
+
   if (pageErrors.length) fail("page errors: " + pageErrors.slice(0, 5).join(" | "));
-  console.log(JSON.stringify({ project_id: pid, clips: cards }));
+  console.log(JSON.stringify({ project_id: pid, clips: cards, edited: { id: cid, start: edited.start, end: edited.end, before: before.end } }));
   await browser.close();
 } catch (e) {
   say("FAIL " + e.message);

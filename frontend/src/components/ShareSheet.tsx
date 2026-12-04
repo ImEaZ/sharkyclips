@@ -16,6 +16,7 @@ import { shareApi, shareChanged, whenText, type Overflow, type ShareBoard, type 
 import { useToast } from "../toast";
 import { ConnectDialog, accountsChanged } from "./Accounts";
 import { CaptionFixer } from "./EasyCut";
+import { ClipEditor } from "./ClipEditor";
 import { Icon } from "./Icons";
 import { PlatformIcon } from "./PlatformIcons";
 import { problemText, TikTokDeclaration, TikTokPanel } from "./PublishAll";
@@ -72,6 +73,7 @@ export function ShareSheet({
   const [nowMs, setNowMs] = useState(Date.now());
   const [connect, setConnect] = useState<Target | null>(null);
   const [tab, setTab] = useState<Target | null>(null);
+  const [trim, setTrim] = useState(false); // 1.2.82: the trim timeline for this clip
   const moreRef = useRef<HTMLDivElement>(null);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -319,6 +321,11 @@ export function ShareSheet({
             <div className="shs-grid">
               <div className="shs-left">
                 <Preview pid={pid} card={card} view={view} platform={shown} handle={view?.accounts?.[shown]?.handle ?? null} />
+                {!many && board.has_source && board.kind !== "slideshow" && (
+                  <button type="button" className="btn btn-sm" data-testid="shs-trim" onClick={() => setTrim(true)}>
+                    <Icon name="scissors" /> {t("ce.edit_btn")}
+                  </button>
+                )}
                 {tg.length > 1 && (
                   <div className="shs-preview-tabs" role="group" aria-label={t("ss.preview")}>
                     {tg.map((p) => (
@@ -333,7 +340,7 @@ export function ShareSheet({
                     {cards.map((c, i) => (
                       <li key={c.id} className={i === focus ? "is-on" : ""}>
                         <button type="button" className="shs-strip-pick" aria-pressed={i === focus} onClick={() => setFocus(i)} aria-label={t("ss.pick_clip", { title: c.title })} title={c.title}>
-                          {c.video.kind !== "none" ? <img src={urls.frame(pid, c.peak, 160)} alt="" loading="lazy" /> : <Icon name="film" />}
+                          {c.video.kind !== "none" ? <img src={urls.clipPoster(pid, c.id, c.video.kind === "clip" ? c.video.stamp : `${c.start}-${c.end}`, 320)} alt="" loading="lazy" /> : <Icon name="film" />}
                         </button>
                         <button
                           type="button"
@@ -551,6 +558,18 @@ export function ShareSheet({
           }}
         />
       )}
+      {trim && card && (
+        <ClipEditor
+          pid={pid}
+          cid={card.id}
+          top
+          onClose={() => setTrim(false)}
+          onDone={() => {
+            loadBoard();
+            onChanged?.();
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -584,7 +603,7 @@ function Preview({ pid, card, view, platform, handle }: { pid: string; card: Sha
           ref={vid}
           className="shs-video"
           src={src}
-          poster={urls.frame(pid, card.peak, 640)}
+          poster={urls.clipPoster(pid, card.id, card.video.kind === "clip" ? card.video.stamp : `${card.start}-${card.end}`)}
           playsInline
           loop={card.video.kind === "clip"}
           preload="none"

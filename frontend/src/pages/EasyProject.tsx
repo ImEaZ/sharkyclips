@@ -11,7 +11,7 @@ import { href } from "../router";
 import { shareChanged } from "../share";
 import { ShareBoardView } from "./ShareClips";
 
-export default function EasyProject({ id }: { id: string }) {
+export default function EasyProject({ id, fromLibrary = false }: { id: string; fromLibrary?: boolean }) {
   const { t } = useI18n();
   const { finishedTick } = useJobs();
   const [view, setView] = useState<EasyView | null>(null);
@@ -71,8 +71,9 @@ export default function EasyProject({ id }: { id: string }) {
   const hasClips = view.clips.length > 0;
   return (
     <main className="page ez-page share-page">
-      <a className="ez-back" href={href.library}>
-        <Icon name="chevron-left" size={16} className="flip-rtl" /> {t("easy.new_video")}
+      {/* 1.2.82: opened from the Library -> back to the Library (it said "New video") */}
+      <a className="ez-back" href={fromLibrary ? href.publish() : href.library}>
+        <Icon name="chevron-left" size={16} className="flip-rtl" /> {fromLibrary ? t("easy.nav_library") : t("easy.new_video")}
       </a>
       {!hasClips && (
         <div className="ez-head">

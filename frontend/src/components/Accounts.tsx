@@ -370,7 +370,9 @@ function SocialCard({ a, quota, onChange }: { a: Account; quota: Quota | null | 
             <span className="acc-meta">
               <Icon name="lock" size={12} /> {t("acc.encrypted")}
             </span>
-            <QuotaLine p={p} q={quota} />
+            {/* 1.2.82: Instagram posts by hand / assisted (Meta automation off): no post counter there
+                (it showed "TikTok allows about 50" on the Instagram card) */}
+            {!(p === "reels" && a.meta_off !== false) && <QuotaLine p={p} q={quota} />}
           </div>
         </div>
       )}
@@ -384,7 +386,7 @@ function SocialCard({ a, quota, onChange }: { a: Account; quota: Quota | null | 
           <Icon name="eye" size={14} /> {t("acc.tt_unaudited")}
         </p>
       )}
-      {p === "reels" && a.connected && !a.audited && (
+      {p === "reels" && a.connected && !a.audited && a.meta_off === false && (
         <p className="acc-note" role="note">
           <Icon name="eye" size={14} /> {t("acc.ig_dev_mode")}
         </p>
@@ -402,7 +404,7 @@ function SocialCard({ a, quota, onChange }: { a: Account; quota: Quota | null | 
           </button>
         </div>
       )}
-      {a.connected && !viaBrowser && (
+      {a.connected && !viaBrowser && !(p === "reels" && a.meta_off !== false) && (
         <label className="acc-audit">
           <input
             type="checkbox"
@@ -455,7 +457,13 @@ function YoutubeCard({ a, quota, onChange }: { a: Account; quota: Quota | null |
         <>
           <YoutubeAccount yt={yt} onStatus={status} onDisconnect={() => window.confirm(t("acc.disconnect_yt_q")) && api.youtubeDisconnect().then(status).catch(() => {})} />
           <span className="acc-meta">
-            <Icon name="lock" size={12} /> {t("acc.encrypted")}<Sep /><QuotaLine p="youtube" q={quota} />
+            <Icon name="lock" size={12} /> {t("acc.encrypted")}
+            {quota && (
+              <>
+                <Sep />
+                <QuotaLine p="youtube" q={quota} />
+              </>
+            )}
           </span>
         </>
       ) : (

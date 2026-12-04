@@ -165,6 +165,8 @@ export interface ShareBoard {
   language: string;
   language_set: boolean;
   has_source: boolean;
+  /** "stream" | "slideshow" (1.2.72) */
+  kind?: string;
 }
 
 export interface PlanPlatform {

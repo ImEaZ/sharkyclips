@@ -829,9 +829,16 @@ def analyze_project(project: Project, out_lang: str | None = None, force: bool =
                                                                   if o["start"] >= orig["end"] - 0.01])
                 lo, hi = max(lo, orig["start"] - MAX_SHIFT), min(hi, orig["end"] + MAX_SHIFT)
                 if refine and not c.get("manual"):  # a hand-marked clip keeps its exact cut
+                    from .shortsfmt import clip_max_s
+
+                    # 1.2.82: a clip the post-roll made longer than the mode's usual keeps that length
+                    # (never past the platforms' limit), and its reaction tail: the AI may not cut it
+                    max_len = min(clip_max_s(), max(preset.clip_max, orig["end"] - orig["start"]))
                     start, end = snap_boundaries(
                         transcript, orig["start"] + j["start_shift_s"], orig["end"] + j["end_shift_s"],
-                        lo, hi, preset.clip_min * 0.8, preset.clip_max)
+                        lo, hi, preset.clip_min * 0.8, max_len)
+                    if c.get("post_roll") and end < orig["end"]:
+                        end = min(orig["end"], start + max_len)
                 else:
                     start, end = orig["start"], orig["end"]
                 c["start"], c["end"], c["duration"] = start, end, round(end - start, 2)

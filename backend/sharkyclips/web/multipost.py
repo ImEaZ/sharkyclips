@@ -452,7 +452,9 @@ def accounts() -> dict:
           "health": {"pill": yt_pill, "reason": reason, "message": (so or {}).get("reason") if so else None},
           "audited": True, "has_app": bool(st.get("ready")), "connected_at": st.get("connected_at"),
           "encrypted": True, "stats": st["connected"], "mode": "api"}
-    return {"youtube": yt, "tiktok": PF.account("tiktok"), "reels": PF.account("reels")}
+    # 1.2.82: the Instagram card hides Meta's development-mode note / App Review box / post counter while
+    # Meta automation is off (Instagram is posted by hand or assisted)
+    return {"youtube": yt, "tiktok": PF.account("tiktok"), "reels": {**PF.account("reels"), "meta_off": not PF.META_AUTOMATION}}
 
 
 def _posts_last_day(platform: str) -> int:

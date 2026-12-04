@@ -11,6 +11,7 @@ already holds a finished job (as every real install's does: that is what broke t
   -> the project page opens at once and shows progress
   -> transcription (real Whisper) -> highlights -> titles -> rendered 9:16 clips with bleep checks
   -> the clips are on the page
+  -> one clip is lengthened on its timeline (1.2.82) and made again
   -> one clip is shared to (fake) YouTube through the share sheet's API and arrives there.
 
 Every step has a time limit; any failure exits non-zero with the server log. CI job "Golden path"
@@ -181,8 +182,15 @@ def main() -> int:
         assert not audible, f"swears still audible in {audible}"
         log(f"{len(ready)} clips rendered with titles, {len(checked)} bleep-checked, none audible")
 
-        # 5: share one clip to (fake) YouTube, the share sheet's own call
-        cid = ready[0]["id"]
+        # 4b (1.2.82): the clip lengthened on the timeline was made again with its new end
+        ed = result.get("edited") or {}
+        assert ed.get("id") and ed["end"] > ed["before"] + 1, f"the timeline edit did not stick: {ed}"
+        clip = next(c for c in view["clips"] if c["id"] == ed["id"])
+        assert abs(clip["end"] - ed["end"]) < 0.05 and clip["render"]["has_video"], clip
+        log(f"edited {ed['id']}: end {ed['before']:.2f} -> {ed['end']:.2f} s, rendered again")
+
+        # 5: share the edited clip to (fake) YouTube, the share sheet's own call
+        cid = ed["id"]
         get(app, f"/api/share/{pid}/publish", token, {"clips": [cid], "platforms": ["youtube"], "undo_s": 0})
 
         def shared():

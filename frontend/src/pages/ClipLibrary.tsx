@@ -255,7 +255,7 @@ function Row({
           {row.title}
         </div>
         <div className="lib-meta muted">
-          <a href={href.project(row.project_id)}>{row.project_title}</a>
+          <a href={href.projectFromLibrary(row.project_id)}>{row.project_title}</a>
           <ChannelSource c={row.channel} />
           <span>#{row.rank}</span>
           <span className="mono">{fmtTime(row.duration)}</span>

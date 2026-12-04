@@ -459,8 +459,10 @@ def nudge(ar: Around, cand: dict, start: float, end: float, action: str, tgt: di
         te = min(hi, e + 3.0)
         e = snap_end(ar, min(hi, sentence_end(ar, te - 0.05, 2.0)))
     s, e = max(lo, s), min(hi, e)  # a snapped word end may not run into the neighbour
-    if e - s > 180:
-        e = s + 180
+    from .shortsfmt import clip_max_s
+
+    if e - s > clip_max_s():  # 1.2.82: the platforms' limit, from one place
+        e = s + clip_max_s()
     if e - s < 3.0:
         return round(start, 2), round(end, 2)
     return round(s, 2), round(e, 2)

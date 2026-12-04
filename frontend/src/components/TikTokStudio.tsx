@@ -74,7 +74,8 @@ export function TikTokStudioBox({ a, onChange }: { a: Account; onChange: () => v
   return (
     <div className="tts-box" role="group" aria-labelledby="tts-title">
       <div className="tts-head">
-        <b id="tts-title">{t("tts.title")}</b>
+        {/* 1.2.82: the heading says the mode you really use (it said "automatic posting" in Assisted mode) */}
+        <b id="tts-title">{t(a.mode === "assist" ? "tts.title_assist" : a.mode === "semi" ? "tts.title_semi" : "tts.title")}</b>
         <BrowserPill b={b} />
       </div>
       {logged && b.username && (

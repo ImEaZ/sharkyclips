@@ -105,6 +105,7 @@ def run_highlights(project: Project, mode: str | None = None, top: int | None = 
                 "reasons": c.reasons,
                 "signal_scores": c.signal_scores,
                 "text": c.text,
+                **({"post_roll": c.post_roll} if c.post_roll > 0 else {}),
                 **({"marked": {"source": c.marker.get("source"), "by": c.marker.get("by"), "t": c.peak}}
                    if c.marker is not None else {}),
             }

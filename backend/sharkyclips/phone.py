@@ -287,8 +287,8 @@ def send_clip(project_id: str, clip_id: str, video: Path, title: str, viral_labe
         viral = f"\n🔥 {t('viral')}: {_esc(label(viral_label))} ({int(viral_score)}/100)"
     caption = f"<b>{_esc(title)[:200]}</b>{viral}\n<i>{_esc(project_title)[:80]}</i>"
     markup = {"inline_keyboard": [
-        [{"text": t("upload"), "callback_data": f"u|{tok}"}, {"text": t("plan"), "callback_data": f"p|{tok}"},
-         {"text": t("skip"), "callback_data": f"s|{tok}"}],
+        # 1.2.82: no "Plan" button (uploads go out now); an old message's Plan tap still uploads now
+        [{"text": t("upload"), "callback_data": f"u|{tok}"}, {"text": t("skip"), "callback_data": f"s|{tok}"}],
         [{"text": t("watch"), "callback_data": f"w|{tok}"}]]}
     import json
 

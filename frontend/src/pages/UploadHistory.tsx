@@ -1,7 +1,10 @@
 // 1.2.68 Upload history: every clip shared from SharkyClips (and the ones you marked "I posted
 // it"), newest first: date, game, clip, platform, link. Searchable. Kept after a project is
 // deleted or its files are freed. 1.2.75: an "Uploads" tab with the stats (UploadStats.tsx).
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { ApiError, api, type StuckUpload } from "../api";
+import { href } from "../router";
+import { useToast } from "../toast";
 import { useI18n } from "../i18n";
 import { TARGET_NAME, type Target } from "../multipost";
 import { shareApi, type HistoryRow } from "../share";
@@ -9,6 +12,7 @@ import { Icon } from "../components/Icons";
 import { PlatformIcon } from "../components/PlatformIcons";
 import { UploadStats } from "../components/UploadStats";
 import { LibrarySwitch } from "../components/LibrarySwitch";
+import "../clipedit.css";
 
 const ORDER: Target[] = ["youtube", "tiktok", "reels"];
 
@@ -45,9 +49,75 @@ export default function UploadHistory() {
         ))}
       </div>
       <div role="tabpanel" id={`history-panel-${tab}`} aria-labelledby={`history-tab-${tab}`}>
+        {tab === "list" && <StuckUploads />}
         {tab === "list" ? <HistoryList /> : <UploadStats />}
       </div>
     </main>
+  );
+}
+
+/** 1.2.82: uploads that really stopped (never sent, the clip still there): the reason in plain words and
+ *  ONE fix. Nothing shows when there are none (the old home badge counted clips long out on YouTube). */
+function StuckUploads() {
+  const { t } = useI18n();
+  const toast = useToast();
+  const [items, setItems] = useState<StuckUpload[]>([]);
+  const [busy, setBusy] = useState<string | null>(null);
+  const load = useCallback(() => {
+    api
+      .stuckUploads()
+      .then((r) => setItems(r.items))
+      .catch(() => setItems([]));
+  }, []);
+  useEffect(load, [load]);
+  if (!items.length) return null;
+  const fix = async (it: StuckUpload) => {
+    if (it.fix === "open") {
+      window.location.hash = href.projectFromLibrary(it.project_id).replace(/^#/, "");
+      return;
+    }
+    if (it.fix === "reconnect") {
+      window.location.hash = `${href.settings.replace(/^#/, "")}`;
+      return;
+    }
+    setBusy(it.key);
+    try {
+      await api.retryPublish(it.project_id, it.clip_id);
+      toast({ kind: "ok", text: t("stuck.retrying") });
+      load();
+    } catch (e) {
+      if (e instanceof ApiError) toast({ kind: "err", text: e.message, hint: e.hint });
+    } finally {
+      setBusy(null);
+    }
+  };
+  return (
+    <section className="card stuck-card" aria-labelledby="stuck-h" data-testid="stuck-uploads">
+      <h2 id="stuck-h" className="stuck-title">
+        <Icon name="alert" size={18} /> {t("stuck.title")}
+      </h2>
+      <p className="muted stuck-lede">{t("stuck.lede")}</p>
+      <ul className="stuck-list">
+        {items.map((it) => (
+          <li key={it.key} className="stuck-row">
+            <div className="stuck-text">
+              <b dir="auto">{it.title}</b>
+              <span className="muted" dir="auto">
+                {it.project_title}
+              </span>
+              <span className="stuck-why" dir="auto">
+                {it.reason}
+                {it.hint && <span className="muted"> {it.hint}</span>}
+              </span>
+            </div>
+            <button type="button" className="btn btn-primary btn-sm" onClick={() => fix(it)} disabled={busy === it.key}>
+              {busy === it.key ? <span className="spinner" /> : <Icon name={it.fix === "open" ? "film" : it.fix === "reconnect" ? "link" : "refresh"} />}{" "}
+              {t(`stuck.fix_${it.fix}`)}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

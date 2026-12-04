@@ -67,7 +67,7 @@ function EasyTopBar() {
         <a
           href={href.library}
           aria-current={
-            route.name === "library" || route.name === "project" || route.name === "share" ||
+            route.name === "library" || (route.name === "project" && route.from !== "library") || route.name === "share" ||
             route.name === "slideshows" || route.name === "slideshow"
               ? "page"
               : undefined
@@ -77,7 +77,11 @@ function EasyTopBar() {
         </a>
         <a
           href={href.publish()}
-          aria-current={route.name === "publish" || route.name === "history" ? "page" : undefined}
+          aria-current={
+            route.name === "publish" || route.name === "history" || (route.name === "project" && route.from === "library")
+              ? "page"
+              : undefined
+          }
         >
           {t("easy.nav_library")}
         </a>
@@ -135,9 +139,8 @@ function TopBar() {
         <a
           href={href.library}
           aria-current={
-            ["library", "project", "bestof", "stories", "slideshows", "slideshow"].includes(
-              route.name,
-            )
+            ["library", "project", "bestof", "stories", "slideshows", "slideshow"].includes(route.name) &&
+            !(route.name === "project" && route.from === "library")
               ? "page"
               : undefined
           }
@@ -146,7 +149,7 @@ function TopBar() {
         </a>
         <a
           href={href.publish()}
-          aria-current={route.name === "publish" ? "page" : undefined}
+          aria-current={route.name === "publish" || (route.name === "project" && route.from === "library") ? "page" : undefined}
         >
           {t("nav.publish")}
         </a>
@@ -295,7 +298,7 @@ export default function App() {
       <DevBanner />
       <YoutubeSignedOutBanner />
       <SetupBanner />
-      <IgManualBar showBar={route.name === "publish" || route.name === "history"} />
+      <IgManualBar />
       <AssistBar />
       <ShutdownBanner />
       <div
@@ -309,7 +312,7 @@ export default function App() {
           {route.name === "studio" && <Studio tab={route.tab} />}
           {route.name === "project" &&
             (easy ? (
-              <EasyProject key={route.id} id={route.id} />
+              <EasyProject key={route.id} id={route.id} fromLibrary={route.from === "library"} />
             ) : (
               <ProjectPage key={route.id} id={route.id} />
             ))}

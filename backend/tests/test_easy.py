@@ -42,10 +42,11 @@ def test_easy_is_the_default_and_settings_are_remembered(ui_cfg):
     s = E.settings()
     assert s["mode"] == "easy" and s["upload_when"] == "now" and s["open_folder"] is True
     with _client() as c:
+        # 1.2.82: no upload planning any more: an old client asking for "auto" still uploads at once
         r = c.put("/api/easy/settings", json={"mode": "pro", "upload_when": "auto", "tour_done": True}).json()
-        assert r["mode"] == "pro" and r["upload_when"] == "auto" and r["tour_done"] is True
+        assert r["mode"] == "pro" and r["upload_when"] == "now" and r["tour_done"] is True
         assert c.put("/api/easy/settings", json={"mode": "nonsense"}).json()["mode"] == "pro"
-        assert c.get("/api/easy/settings").json()["upload_when"] == "auto"
+        assert c.get("/api/easy/settings").json()["upload_when"] == "now"
 
 
 def test_content_type_detection():
@@ -140,7 +141,7 @@ def test_full_easy_flow_render_download_edit_upload(yt, downloads, ui_cfg):  # n
         # one-click upload now: prefilled title, description with hashtags, tags, cover
         r = c.post(f"/api/easy/clips/{project.id}/c02/upload", json={"when": "now"}).json()
         assert r["status"] == "uploading"
-        assert config.get("easy_upload_when") == "now"
+        assert E.settings()["upload_when"] == "now"  # 1.2.82: always now (no planning)
         _wait(_idle, 120)
         assert len(yt.videos) == 1
         vid, video = next(iter(yt.videos.items()))

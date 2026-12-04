@@ -30,6 +30,28 @@ export interface Meta {
   llm: { available: boolean };
   /** 1.2.74: short OS label for "Send feedback" (e.g. "Windows 11 (AMD64, build 26100)") */
   system?: string;
+  /** 1.2.82: the platforms' length limits (shortsfmt.clip_limits): no clip is ever longer than max_s */
+  clip_limits?: ClipLimits;
+}
+
+export interface ClipLimits {
+  max_s: number;
+  min_s: number;
+  by: Record<string, number>;
+  limited_by: string;
+}
+
+/** 1.2.82: an upload that really stopped (Library > Upload history), with one fix */
+export interface StuckUpload {
+  key: string;
+  project_id: string;
+  clip_id: string;
+  title: string;
+  project_title: string;
+  reason: string;
+  hint: string | null;
+  fix: "retry" | "reconnect" | "open";
+  at: string | null;
 }
 
 export interface Job {
@@ -1905,6 +1927,7 @@ export const api = {
   publishNow: (pid: string, cid: string) => req<{ ok: boolean; queued?: boolean; privacy?: Privacy }>("POST", `${L(pid, cid)}/publish-now`),
   cancelPublish: (pid: string, cid: string) => req<{ ok: boolean; deleted: boolean }>("POST", `${L(pid, cid)}/cancel`),
   retryPublish: (pid: string, cid: string) => req<{ ok: boolean; publish_at: string | null }>("POST", `${L(pid, cid)}/retry`),
+  stuckUploads: () => req<{ items: StuckUpload[] }>("GET", "/api/library/stuck"),
   covers: (pid: string, cid: string) => req<CoverInfo>("GET", `${L(pid, cid)}/covers`),
   playlists: (refresh = false) => req<{ items: Playlist[]; connected: boolean }>("GET", `/api/youtube/playlists${refresh ? "?refresh=true" : ""}`),
   createPlaylist: (title: string) => req<Playlist>("POST", "/api/youtube/playlists", { title }),
@@ -1953,7 +1976,10 @@ export const urls = {
   brandLogo: (pid: string, rev = 0) => `/api/brand/${encodeURIComponent(pid)}/logo?v=${rev}`,
   cover: (pid: string, cid: string, kind: CoverKind, frame: "wide" | "tall", text: string, lang: string | null, v = 0) =>
     `${L(pid, cid)}/cover.jpg?${new URLSearchParams({ kind, frame, text, ...(lang ? { lang } : {}), v: String(v) })}`,
-  clipThumb: (pid: string, cid: string) => `${P(pid)}/clips/${encodeURIComponent(cid)}/thumbnail.jpg?kind=auto`,
+  clipThumb: (pid: string, cid: string) => `${P(pid)}/clips/${encodeURIComponent(cid)}/poster.jpg?w=640`,
+  /** 1.2.82: the first frame of the video that will be shared (the source frame at the start before it is made) */
+  clipPoster: (pid: string, cid: string, stamp = "", w = 640) =>
+    `${P(pid)}/clips/${encodeURIComponent(cid)}/poster.jpg?w=${w}${stamp ? `&v=${encodeURIComponent(stamp)}` : ""}`,
 };
 
 // ---------------------------------------------------------------- 1.2.51: Channel style + full video
@@ -2604,6 +2630,9 @@ export const easyApi = {
   edit: (pid: string, cid: string, body: { title?: string; subtitles?: boolean; music?: boolean; start?: number; end?: number; banner?: string | null }) =>
     req<EasyView>("POST", `${EZ(pid, cid)}/edit`, body),
   discard: (pid: string, cid: string) => req<EasyView>("POST", `${EZ(pid, cid)}/discard`),
+  /** 1.2.82: a clip made by hand from the full video (same titles / captions / bleeps / layout as the others) */
+  newClip: (pid: string, start: number, end: number) =>
+    req<{ clip_id: string; job: Job | null; view: EasyView }>("POST", `${EP(pid)}/clips`, { start, end }),
   nudge: (pid: string, cid: string, action: NudgeAction) => req<EasyView>("POST", `${EZ(pid, cid)}/nudge`, { action }),
   smart: (pid: string, on: boolean) => req<EasyView>("POST", `${EP(pid)}/smart`, { on }),
   vote: (pid: string, cid: string, value: number) => req<EasyView>("POST", `${EZ(pid, cid)}/vote`, { value }),

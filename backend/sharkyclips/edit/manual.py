@@ -16,7 +16,7 @@ import numpy as np
 from ..errors import SharkyClipsError
 from ..project import Project, read_json, write_json_atomic
 
-MIN_S, MAX_S = 2.0, 300.0
+MIN_S = 3.0  # 1.2.82: the platforms' shortest (shortsfmt.MIN_S); the longest is shortsfmt.clip_max_s()
 _lock = threading.RLock()
 
 
@@ -114,8 +114,12 @@ def add(project: Project, start: float, end: float) -> dict:
         start, end = max(0.0, start), min(duration, end)
     if end - start < MIN_S:
         raise SharkyClipsError(f"A clip needs at least {MIN_S:g} seconds.", "Set the in point (I) and the out point (O) further apart.")
-    if end - start > MAX_S:
-        raise SharkyClipsError("A clip can be at most 5 minutes long.")
+    from ..shortsfmt import clip_limits, clip_max_s, fmt_len, RULES
+
+    if end - start > clip_max_s() + 0.05:  # 1.2.82: the platforms' limit (was 5 minutes: too long for Shorts)
+        name = RULES[clip_limits()["limited_by"]]["name"]
+        raise SharkyClipsError(f"A clip can be at most {fmt_len(clip_max_s())} long ({name}).",
+                               "Move the start or the end in.", code="too_long")
     with _lock:
         clips = load(project)
         n = max([int(c["id"][1:]) for c in clips if c["id"][1:].isdigit()] + [0]) + 1

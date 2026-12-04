@@ -120,9 +120,9 @@ export function AutoClipCard() {
           <span className="field-label">{t("auto.publish")}</span>
           <Segmented<WatchPublish>
             block
-            value={w.publish}
+            value={w.publish === "plan" ? "now" /* 1.2.82: no planning; an old "plan" uploads now */ : w.publish}
             label={t("auto.publish")}
-            options={(["off", "plan", "now"] as WatchPublish[]).map((v) => ({ value: v, label: t(`auto.publish.${v}`) }))}
+            options={(["off", "now"] as WatchPublish[]).map((v) => ({ value: v, label: t(`auto.publish.${v}`) }))}
             onChange={(v) => run(() => liveApi.watch({ publish: v }))}
           />
           <span className="field-hint">

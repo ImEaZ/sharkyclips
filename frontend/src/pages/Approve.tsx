@@ -46,7 +46,7 @@ export default function Approve() {
   const cur = clips?.[0] ?? null;
 
   const act = useCallback(
-    async (action: "upload" | "plan" | "skip") => {
+    async (action: "upload" | "skip") => {
       if (!cur || busy) return;
       if (action !== "skip" && !youtube) {
         toast({ kind: "err", text: t("approve.no_youtube") });
@@ -181,9 +181,6 @@ export default function Approve() {
           <div className="approve-actions">
             <button className="btn btn-lg approve-skip" disabled={busy} onClick={() => act("skip")}>
               <Icon name="x" /> {t("approve.skip")}
-            </button>
-            <button className="btn btn-lg" disabled={busy || !youtube} onClick={() => act("plan")}>
-              <Icon name="calendar" /> {t("approve.plan")}
             </button>
             <button className="btn btn-lg btn-primary" disabled={busy || !youtube} onClick={() => act("upload")}>
               <Icon name="upload" /> {t("approve.upload")}

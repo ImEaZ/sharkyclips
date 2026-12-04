@@ -17,6 +17,8 @@ import { Icon } from "../components/Icons";
 import { PlatformIcon } from "../components/PlatformIcons";
 import { Modal, ProgressBar } from "../components/ui";
 import { ShareSheet } from "../components/ShareSheet";
+import { ClipEditor } from "../components/ClipEditor";
+import "../clipedit.css";
 import { ManualUpload } from "../components/ManualUpload";
 import { assistApi, assistKey, type AssistAction } from "../assist";
 import { AlreadyShared } from "../components/SharedBefore";
@@ -52,6 +54,8 @@ export function ShareBoardView({ id, easy = false, onMissing }: { id: string; ea
   const [sheet, setSheet] = useState<string[] | null>(null);
   const [manual, setManual] = useState<{ cid: string; title: string; platform: Target } | null>(null);
   const [freeOpen, setFreeOpen] = useState(false);
+  // 1.2.82: the trim timeline: a clip id, or "" = make a new clip from the full video
+  const [editing, setEditing] = useState<string | null>(null);
   const [playing, setPlaying] = useState<string | null>(null);
   const [pending, setPending] = useState<Record<string, number>>({}); // cid -> undo timer
   const pendingRef = useRef(pending);
@@ -160,7 +164,7 @@ export function ShareBoardView({ id, easy = false, onMissing }: { id: string; ea
   // keyboard: Esc clears the selection, Ctrl+A picks every clip shown
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
-      if (sheet || manual || document.querySelector('[aria-modal="true"]')) return;
+      if (sheet || manual || editing !== null || document.querySelector('[aria-modal="true"]')) return;
       const el = e.target as HTMLElement | null;
       if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable || el.tagName === "SELECT")) {
         if (!(el.tagName === "INPUT" && (el as HTMLInputElement).type === "checkbox")) return;
@@ -230,7 +234,12 @@ export function ShareBoardView({ id, easy = false, onMissing }: { id: string; ea
           ))}
         </div>
         <div className="share-selbtns">
-          <button type="button" className="btn" onClick={() => setSel(shown.map((c) => c.id))} disabled={!shown.length}>
+          {board.has_source && board.kind !== "slideshow" && (
+            <button type="button" className="btn" data-testid="ce-new" onClick={() => setEditing("")}>
+              <Icon name="scissors" /> {t("ce.new_btn")}
+            </button>
+          )}
+          <button type="button" className="btn" data-testid="share-select-all" onClick={() => setSel(shown.map((c) => c.id))} disabled={!shown.length}>
             <Icon name="check" /> {t("share.select_all")}
           </button>
           {sel.length > 0 && (
@@ -260,6 +269,7 @@ export function ShareBoardView({ id, easy = false, onMissing }: { id: string; ea
               pending={c.id in pending}
               onShare={() => setSheet([c.id])}
               onManual={() => setManual({ cid: c.id, title: c.title, platform: firstUsable })}
+              onEdit={board.has_source && board.kind !== "slideshow" ? () => setEditing(c.id) : null}
               onRetry={() => retry([c.id])}
               onUnschedule={() => unschedule([c.id])}
             />
@@ -294,6 +304,7 @@ export function ShareBoardView({ id, easy = false, onMissing }: { id: string; ea
         />
       )}
       {freeOpen && <FreeSpaceDialog pid={id} onClose={() => setFreeOpen(false)} onDone={load} />}
+      {editing !== null && <ClipEditor pid={id} cid={editing || null} onClose={() => setEditing(null)} onDone={load} />}
     </div>
   );
 }
@@ -418,6 +429,7 @@ function Tile({
   pending,
   onShare,
   onManual,
+  onEdit,
   onRetry,
   onUnschedule,
 }: {
@@ -430,6 +442,7 @@ function Tile({
   pending: boolean;
   onShare: () => void;
   onManual: () => void;
+  onEdit: (() => void) | null;
   onRetry: () => void;
   onUnschedule: () => void;
 }) {
@@ -490,6 +503,7 @@ function Tile({
     <li
       className={`sh-card kind-${kind}${selected ? " is-selected" : ""}${shared ? " is-shared" : ""}`}
       aria-labelledby={titleId}
+      data-clip={c.id}
     >
       <div className="sh-media" onMouseEnter={enter} onMouseLeave={leave}>
         {playing && hasVideo ? (
@@ -505,7 +519,8 @@ function Tile({
             aria-label={c.title}
           />
         ) : hasVideo ? (
-          <img className="sh-thumb" src={urls.frame(pid, c.peak, 640)} alt="" loading="lazy" decoding="async" />
+          // 1.2.82: the real first frame of the video that will be shared (not the wide game picture)
+          <img className="sh-thumb" src={urls.clipPoster(pid, c.id, c.video.kind === "clip" ? c.video.stamp : `${c.start}-${c.end}`)} alt="" loading="lazy" decoding="async" />
         ) : (
           <div className="sh-thumb sh-nofile">
             <Icon name="film" size={26} />
@@ -660,14 +675,65 @@ function Tile({
               <Icon name="upload" /> {shared || kind === "scheduled" ? t("share.share_more") : t("share.share")}
             </button>
           )}
-          {hasVideo && (
-            <button type="button" className="link-btn sh-manual" onClick={onManual} aria-describedby={titleId}>
-              <Icon name="download" size={13} /> {t("share.manual")}
-            </button>
-          )}
+          {/* 1.2.82: ONE clear Share; "Upload manually" and "Lengthen / shorten" live in the "..." menu */}
+          {hasVideo && <CardMenu title={c.title} onManual={onManual} onEdit={onEdit} />}
         </div>
       </div>
     </li>
+  );
+}
+
+// ---------------------------------------------------------------- the card's "..." menu (1.2.82)
+
+function CardMenu({ title, onManual, onEdit }: { title: string; onManual: () => void; onEdit: (() => void) | null }) {
+  const { t } = useI18n();
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent) => !box.current?.contains(e.target as Node) && setOpen(false);
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      setOpen(false);
+      box.current?.querySelector<HTMLButtonElement>(".sh-more-btn")?.focus();
+    };
+    window.addEventListener("mousedown", close);
+    window.addEventListener("keydown", esc);
+    return () => {
+      window.removeEventListener("mousedown", close);
+      window.removeEventListener("keydown", esc);
+    };
+  }, [open]);
+  const pick = (fn: () => void) => () => {
+    setOpen(false);
+    fn();
+  };
+  return (
+    <div className="sh-more" ref={box}>
+      <button
+        type="button"
+        className="btn btn-ghost icon-btn sh-more-btn"
+        aria-expanded={open}
+        aria-label={t("ce.more", { title })}
+        title={t("ce.more", { title })}
+        onClick={() => setOpen((v) => !v)}
+      >
+        <Icon name="more" />
+      </button>
+      {open && (
+        <div className="sh-more-pop">
+          {onEdit && (
+            <button type="button" data-testid="sh-edit" onClick={pick(onEdit)}>
+              <Icon name="scissors" size={15} /> {t("ce.edit_btn")}
+            </button>
+          )}
+          <button type="button" data-testid="sh-manual" onClick={pick(onManual)}>
+            <Icon name="download" size={15} /> {t("share.manual")}
+          </button>
+        </div>
+      )}
+    </div>
   );
 }
 

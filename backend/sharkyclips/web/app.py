@@ -21,7 +21,7 @@ from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
-from .. import __version__, config, feedback, governor, languages, startup
+from .. import __version__, config, feedback, governor, languages, shortsfmt, startup
 from ..clips import LAYOUTS, SUBTITLE_STYLES, ClipOptions, Facecam, first_sentence, render_clip
 from ..edit import bleepcheck
 from ..errors import SharkyClipsError, require_tool
@@ -583,7 +583,6 @@ def submit_upload(project_id: str, cid: str, body: dict, job_id: str | None = No
         if live:  # e.g. the other A/B variant was uploaded meanwhile
             raise SharkyClipsError("This clip is already on YouTube: SharkyClips uploads each clip once.",
                                    f"It is here: {live.get('url')}")
-        from .. import shortsfmt
 
         send = path
         fixed: list[str] = []
@@ -960,6 +959,7 @@ def api_meta(request: Request) -> dict:
         "workspace": str(config.workspace_dir()) if _is_local(request) else None,
         "llm": {"available": llm_available()},
         "system": feedback.system_label(),  # 1.2.74: "Send feedback" fills it into the GitHub form
+        "clip_limits": shortsfmt.clip_limits(),  # 1.2.82: the trim timeline stops at the platforms' limit
     }
 
 
@@ -2621,6 +2621,34 @@ def api_clip_video(project_id: str, cid: str, download: bool = False):
     return FileResponse(path, media_type="video/mp4",
                         filename=f"{title}-{clip['file']}" if download else None,
                         content_disposition_type="attachment" if download else "inline")
+
+
+@app.get("/api/projects/{project_id}/clips/{cid}/poster.jpg")
+def api_clip_poster(project_id: str, cid: str, w: int = 640):
+    """1.2.82: the card's picture = the real first frame of the video that will be shared (layout,
+    facecam, captions, hook), not a frame of the wide source. Before the clip is made: the source
+    frame at the clip's (trimmed) start."""
+    project = _project(project_id)
+    cand = _cand(project, cid)
+    width = 320 if w <= 320 else 640 if w <= 640 else 1080
+    clip = state.load_clips(project).get(cid)
+    path = project.dir / "clips" / clip["file"] if clip and clip.get("file") else None
+    if path is not None and path.is_file():
+        dest = project.cache_dir / "frames" / f"poster_{cid}_{width}.jpg"
+        if not dest.is_file() or dest.stat().st_mtime < path.stat().st_mtime:
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            tmp = dest.with_name(dest.stem + ".tmp.jpg")
+            cmd = [require_tool("ffmpeg"), "-y", "-hide_banner", "-loglevel", "error", "-i", str(path),
+                   "-frames:v", "1", "-vf", f"scale={width}:-2", "-q:v", "3", str(tmp)]
+            res = subprocess.run(cmd, capture_output=True, timeout=60, **no_window())
+            if res.returncode != 0 or not tmp.is_file():
+                raise HTTPException(500, "Could not extract a frame")
+            tmp.replace(dest)
+        return FileResponse(dest, media_type="image/jpeg", headers={"Cache-Control": "no-cache"})
+    eff = state.effective_cand(cand, state.load_review(project))
+    t = round(float(eff["start"]) + 0.05, 1)
+    path = _frame(project, t, 1280, project.cache_dir / "frames" / f"1280_{t:.1f}.jpg")
+    return FileResponse(path, media_type="image/jpeg", headers={"Cache-Control": "no-cache"})
 
 
 def _frame(project: Project, t: float, width: int, dest: Path) -> Path:

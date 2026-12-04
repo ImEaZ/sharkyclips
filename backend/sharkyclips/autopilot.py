@@ -157,7 +157,7 @@ def on_clips_ready(project, ready: list[dict], upload, when: str = "auto") -> di
 def health(probe: bool = False) -> dict:
     """{"state": ok|warn|error, "code", "fix": connect|reconnect|library|None, ...} for the pill.
     probe=True refreshes the sign-in now (free) instead of trusting the stored token."""
-    from . import publishing as P, youtube
+    from . import youtube
     from .errors import SharkyClipsError
 
     out: dict = {"state": "ok", "code": "connected", "fix": None, "channel": None,
@@ -190,14 +190,9 @@ def health(probe: bool = False) -> dict:
         last = _load()["checked"]
         if last and last.get("ok") is False and last.get("at", 0) > time.time() - 2 * CHECK_EVERY_S:
             out.update(state="warn", code="offline", message=last.get("error"))
-    try:
-        attention = [it for it in P.load().values() if it.get("attention")]
-    except Exception:  # noqa: BLE001
-        attention = []
-    if attention:
-        out.update(state="warn" if out["state"] == "ok" else out["state"], code="attention",
-                   count=len(attention), fix="library")
-    elif (st.get("lock") or {}).get("state") == "locked":
+    # 1.2.82: stopped uploads are no longer a pill / badge here ("8 uploads need you" opened an
+    # unrelated YouTube dialog): they are listed with their reason and one fix in Library > Upload history
+    if (st.get("lock") or {}).get("state") == "locked":
         out.update(code="locked")
     return out
 

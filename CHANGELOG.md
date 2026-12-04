@@ -9,6 +9,286 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## [1.2.82] - 2026-12-04
+Clips now keep the talk and laughter after a big moment, and you can make a clip longer or shorter on a timeline. You can also cut your own clip from the full video.
+
+### New
+- **Lengthen or shorten a clip:** open "…" on a clip card and choose "Lengthen / shorten". Drag the start and the end on a timeline. You can go past the part SharkyClips found. You see the change at once, and the clip is made again only when you save.
+- **Make your own clip:** choose "Make your own clip", pick any part of the full video and save. It gets a title, captions, bleeps and the same layout as the other clips.
+
+### Improved
+- **The reaction stays in the clip:** after a big moment, the clip goes on while you and your friends still talk or laugh, and it ends at the next quiet moment. A sentence is never cut in half.
+- **One length limit for every app:** no clip is longer than 3 minutes (the YouTube Shorts limit), so every clip fits Shorts, Reels and TikTok. The timeline stops there and tells you why.
+- **Clip pictures:** the picture on a clip card is now the real first frame of the video you share.
+- **Better Turkish titles:** titles no longer use misheard or broken words, and a quote is used only when the words were said clearly.
+- **A calmer Library:** no Instagram reminder strip, no Autopilot hint and no "Planned" tab. Upload planning is gone from Settings, Autopilot and the phone bot. Your clips go out when you share them.
+- **Stopped uploads:** only Library > Upload history shows uploads that really stopped, with the reason and one button to fix them.
+- **Clip cards:** "Upload manually" moved into the "…" menu next to the Share button.
+
+### Fixed
+- **A wrong "uploads are waiting" badge** on the home screen opened an unrelated YouTube window. It is gone. Clips that are already on YouTube, or whose project you deleted, no longer count as stopped.
+- **Back to the Library:** when you open a clip from the Library, the top menu keeps Library selected and the back link takes you to the Library.
+- **Account settings:** Instagram no longer shows a wrong "posts in the last 24 hours" number or Meta app notes while Meta automation is off. The TikTok heading now matches its mode (Assisted).
+- **A clip you make by hand** is always made, also while other tasks of the project are still running.
+
+<!-- lang:tr -->
+**Türkçe**
+
+Klipler artık büyük bir anın ardından gelen konuşmayı ve gülüşmeyi içinde tutuyor; bir klibi zaman çizelgesinde uzatıp kısaltabiliyorsun. Tam videodan kendi klibini de kesebiliyorsun.
+
+### Yeni
+- **Klibi uzat ya da kısalt:** klip kartında "…" menüsünü aç ve "Uzat / kısalt"ı seç. Zaman çizelgesinde başlangıcı ve bitişi sürükle. SharkyClips'in bulduğu bölümün dışına da çıkabilirsin. Değişikliği hemen görürsün; klip yalnızca kaydettiğinde yeniden yapılır.
+- **Kendi klibini yap:** "Kendi klibini yap"ı seç, tam videodan istediğin bölümü işaretle ve kaydet. Başlığı, altyazısı, bip sesleri ve diğer kliplerle aynı düzeni olur.
+
+### İyileştirmeler
+- **Tepki klipte kalıyor:** büyük bir andan sonra sen ve arkadaşların konuşmaya ya da gülmeye devam ettikçe klip sürüyor ve bir sonraki sessiz anda bitiyor. Hiçbir cümle yarıda kesilmiyor.
+- **Her uygulama için tek süre sınırı:** hiçbir klip 3 dakikadan (YouTube Shorts sınırı) uzun değil; böylece her klip Shorts, Reels ve TikTok'a uyuyor. Zaman çizelgesi orada duruyor ve nedenini söylüyor.
+- **Klip resimleri:** klip kartındaki resim artık paylaşacağın videonun gerçek ilk karesi.
+- **Daha iyi Türkçe başlıklar:** başlıklarda artık yanlış duyulmuş ya da bozuk sözcükler yok; alıntı yalnızca sözler net söylendiyse kullanılıyor.
+- **Daha sakin Kitaplık:** Instagram hatırlatma şeridi, Otopilot ipucu ve "Planlandı" sekmesi yok. Yükleme planlama Ayarlar'dan, Otopilot'tan ve telefon botundan kalktı. Kliplerin paylaştığında yayınlanıyor.
+- **Duran yüklemeler:** gerçekten duran yüklemeleri yalnızca Kitaplık > Yükleme geçmişi gösteriyor; nedeniyle ve düzeltmek için tek bir düğmeyle.
+- **Klip kartları:** "Elle yükle", Paylaş düğmesinin yanındaki "…" menüsüne taşındı.
+
+### Düzeltmeler
+- **Ana ekrandaki yanlış "yüklemeler bekliyor" rozeti** ilgisiz bir YouTube penceresi açıyordu. Kaldırıldı. Zaten YouTube'da olan ya da projesini sildiğin klipler artık durmuş sayılmıyor.
+- **Kitaplık'a dönüş:** Kitaplık'tan bir klip açtığında üst menüde Kitaplık seçili kalıyor ve geri bağlantısı seni Kitaplık'a götürüyor.
+- **Hesap ayarları:** Meta otomasyonu kapalıyken Instagram artık yanlış bir "son 24 saatteki paylaşımlar" sayısı ya da Meta uygulama notları göstermiyor. TikTok başlığı artık moduyla (Destekli) uyuşuyor.
+- **Elle yaptığın klip** projenin başka işleri sürerken de her zaman yapılıyor.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+Los clips ahora conservan la charla y las risas después de un gran momento, y puedes alargar o acortar un clip en una línea de tiempo. También puedes cortar tu propio clip del video completo.
+
+### Nuevo
+- **Alarga o acorta un clip:** abre "…" en la tarjeta de un clip y elige "Alargar / acortar". Arrastra el inicio y el final en una línea de tiempo. Puedes ir más allá de la parte que encontró SharkyClips. Ves el cambio al instante, y el clip solo se vuelve a hacer cuando guardas.
+- **Haz tu propio clip:** elige "Crea tu propio clip", marca cualquier parte del video completo y guarda. Recibe título, subtítulos, pitidos y el mismo diseño que los demás clips.
+
+### Mejoras
+- **La reacción se queda en el clip:** después de un gran momento, el clip sigue mientras tú y tus amigos siguen hablando o riendo, y termina en el siguiente momento de silencio. Nunca se corta una frase por la mitad.
+- **Un solo límite de duración para todas las apps:** ningún clip dura más de 3 minutos (el límite de YouTube Shorts), así que todos caben en Shorts, Reels y TikTok. La línea de tiempo se detiene ahí y te dice por qué.
+- **Imágenes de los clips:** la imagen de la tarjeta ahora es el primer fotograma real del video que compartes.
+- **Mejores títulos en turco:** los títulos ya no usan palabras mal oídas o rotas, y una cita solo se usa si las palabras se dijeron con claridad.
+- **Una Biblioteca más tranquila:** sin franja de recordatorio de Instagram, sin consejo del Piloto automático y sin pestaña "Planificado". La planificación de subidas desapareció de Ajustes, del Piloto automático y del bot del teléfono. Tus clips salen cuando los compartes.
+- **Subidas detenidas:** solo Biblioteca > Historial de subidas muestra las subidas que de verdad se detuvieron, con el motivo y un botón para arreglarlas.
+- **Tarjetas de clips:** "Subir a mano" pasó al menú "…" junto al botón Compartir.
+
+### Correcciones
+- **Una insignia errónea de "subidas en espera"** en la pantalla de inicio abría una ventana de YouTube sin relación. Ya no está. Los clips que ya están en YouTube, o cuyo proyecto borraste, ya no cuentan como detenidos.
+- **Volver a la Biblioteca:** cuando abres un clip desde la Biblioteca, el menú superior mantiene Biblioteca seleccionada y el enlace de volver te lleva a la Biblioteca.
+- **Ajustes de cuentas:** Instagram ya no muestra un número erróneo de "publicaciones en las últimas 24 horas" ni notas de la app de Meta mientras la automatización de Meta está apagada. El título de TikTok ahora coincide con su modo (Asistido).
+- **Un clip que haces a mano** siempre se hace, también mientras otras tareas del proyecto siguen en marcha.
+
+</details>
+
+<details><summary>Português</summary>
+
+<!-- lang:pt -->
+Os clipes agora mantêm a conversa e as risadas depois de um grande momento, e você pode deixar um clipe mais longo ou mais curto numa linha do tempo. Você também pode cortar o seu próprio clipe do vídeo completo.
+
+### Novo
+- **Alongue ou encurte um clipe:** abra "…" no cartão de um clipe e escolha "Alongar / encurtar". Arraste o início e o fim numa linha do tempo. Você pode ir além da parte que o SharkyClips encontrou. Você vê a mudança na hora, e o clipe só é refeito quando você salva.
+- **Faça o seu próprio clipe:** escolha "Crie seu próprio clipe", marque qualquer parte do vídeo completo e salve. Ele ganha título, legendas, bipes e o mesmo layout dos outros clipes.
+
+### Melhorias
+- **A reação fica no clipe:** depois de um grande momento, o clipe continua enquanto você e seus amigos ainda falam ou riem, e termina no próximo momento de silêncio. Nenhuma frase é cortada no meio.
+- **Um só limite de duração para todos os apps:** nenhum clipe passa de 3 minutos (o limite do YouTube Shorts), então todos cabem no Shorts, Reels e TikTok. A linha do tempo para ali e diz por quê.
+- **Imagens dos clipes:** a imagem do cartão agora é o primeiro quadro real do vídeo que você compartilha.
+- **Títulos em turco melhores:** os títulos não usam mais palavras mal ouvidas ou quebradas, e uma citação só é usada quando as palavras foram ditas com clareza.
+- **Uma Biblioteca mais calma:** sem faixa de lembrete do Instagram, sem dica do Piloto automático e sem a aba "Agendado". O agendamento de envios saiu das Configurações, do Piloto automático e do bot do celular. Seus clipes saem quando você os compartilha.
+- **Envios parados:** só Biblioteca > Histórico de envios mostra os envios que pararam de verdade, com o motivo e um botão para resolver.
+- **Cartões de clipes:** "Enviar manualmente" foi para o menu "…" ao lado do botão Compartilhar.
+
+### Correções
+- **Um selo errado de "envios aguardando"** na tela inicial abria uma janela do YouTube sem relação. Ele sumiu. Clipes que já estão no YouTube, ou cujo projeto você apagou, não contam mais como parados.
+- **Voltar para a Biblioteca:** quando você abre um clipe pela Biblioteca, o menu de cima mantém Biblioteca selecionada e o link de voltar leva você à Biblioteca.
+- **Configurações de contas:** o Instagram não mostra mais um número errado de "publicações nas últimas 24 horas" nem notas do app da Meta enquanto a automação da Meta está desligada. O título do TikTok agora combina com o modo (Assistido).
+- **Um clipe que você faz à mão** é sempre feito, também enquanto outras tarefas do projeto ainda estão rodando.
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+Clips behalten jetzt das Gerede und Lachen nach einem großen Moment, und du kannst einen Clip auf einer Zeitleiste verlängern oder kürzen. Du kannst auch deinen eigenen Clip aus dem ganzen Video schneiden.
+
+### Neu
+- **Clip verlängern oder kürzen:** öffne "…" auf einer Clip-Karte und wähle "Verlängern / kürzen". Ziehe Anfang und Ende auf einer Zeitleiste. Du kannst über den Teil hinausgehen, den SharkyClips gefunden hat. Du siehst die Änderung sofort, und der Clip wird erst beim Speichern neu erstellt.
+- **Eigenen Clip machen:** wähle "Eigenen Clip erstellen", markiere einen beliebigen Teil des ganzen Videos und speichere. Er bekommt Titel, Untertitel, Pieptöne und dasselbe Layout wie die anderen Clips.
+
+### Verbessert
+- **Die Reaktion bleibt im Clip:** nach einem großen Moment läuft der Clip weiter, solange du und deine Freunde noch reden oder lachen, und endet in der nächsten ruhigen Stelle. Kein Satz wird mittendrin abgeschnitten.
+- **Ein Längenlimit für alle Apps:** kein Clip ist länger als 3 Minuten (das Limit von YouTube Shorts), also passt jeder Clip zu Shorts, Reels und TikTok. Die Zeitleiste hält dort an und sagt dir, warum.
+- **Clip-Bilder:** das Bild auf einer Clip-Karte ist jetzt das echte erste Bild des Videos, das du teilst.
+- **Bessere türkische Titel:** Titel nutzen keine falsch gehörten oder kaputten Wörter mehr, und ein Zitat kommt nur, wenn die Wörter deutlich gesagt wurden.
+- **Eine ruhigere Bibliothek:** kein Instagram-Erinnerungsstreifen, kein Autopilot-Hinweis und kein Tab "Geplant". Das Planen von Uploads ist aus den Einstellungen, dem Autopiloten und dem Handy-Bot verschwunden. Deine Clips gehen raus, wenn du sie teilst.
+- **Gestoppte Uploads:** nur Bibliothek > Upload-Verlauf zeigt Uploads, die wirklich gestoppt sind, mit dem Grund und einem Knopf zum Beheben.
+- **Clip-Karten:** "Von Hand hochladen" ist ins Menü "…" neben dem Teilen-Knopf gewandert.
+
+### Behoben
+- **Ein falsches Abzeichen "Uploads warten"** auf dem Startbildschirm öffnete ein YouTube-Fenster ohne Bezug. Es ist weg. Clips, die schon auf YouTube sind oder deren Projekt du gelöscht hast, zählen nicht mehr als gestoppt.
+- **Zurück zur Bibliothek:** wenn du einen Clip aus der Bibliothek öffnest, bleibt Bibliothek im oberen Menü ausgewählt, und der Zurück-Link führt dich zur Bibliothek.
+- **Konto-Einstellungen:** Instagram zeigt keine falsche Zahl "Beiträge in den letzten 24 Stunden" und keine Hinweise zur Meta-App mehr, solange die Meta-Automatik aus ist. Die TikTok-Überschrift passt jetzt zu ihrem Modus (Unterstützt).
+- **Ein Clip, den du von Hand machst,** wird immer erstellt, auch wenn andere Aufgaben des Projekts noch laufen.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+Les clips gardent maintenant les paroles et les rires après un grand moment, et tu peux allonger ou raccourcir un clip sur une ligne de temps. Tu peux aussi couper ton propre clip dans la vidéo complète.
+
+### Nouveau
+- **Allonger ou raccourcir un clip :** ouvre "…" sur la carte d'un clip et choisis "Allonger / raccourcir". Fais glisser le début et la fin sur une ligne de temps. Tu peux aller au-delà de la partie trouvée par SharkyClips. Tu vois le changement tout de suite, et le clip n'est refait que quand tu enregistres.
+- **Faire ton propre clip :** choisis "Créer ton propre clip", marque n'importe quelle partie de la vidéo complète et enregistre. Il reçoit un titre, des sous-titres, des bips et la même mise en page que les autres clips.
+
+### Améliorations
+- **La réaction reste dans le clip :** après un grand moment, le clip continue tant que tes amis et toi parlez ou riez encore, et il se termine au prochain moment calme. Une phrase n'est jamais coupée en deux.
+- **Une seule limite de durée pour toutes les applis :** aucun clip ne dépasse 3 minutes (la limite des YouTube Shorts), donc chaque clip convient à Shorts, Reels et TikTok. La ligne de temps s'arrête là et te dit pourquoi.
+- **Images des clips :** l'image de la carte est maintenant la vraie première image de la vidéo que tu partages.
+- **De meilleurs titres en turc :** les titres n'utilisent plus de mots mal entendus ou cassés, et une citation n'est utilisée que si les mots ont été dits clairement.
+- **Une Bibliothèque plus calme :** plus de bande de rappel Instagram, plus de conseil du Pilote automatique et plus d'onglet "Planifié". La planification des envois a disparu des Réglages, du Pilote automatique et du bot du téléphone. Tes clips partent quand tu les partages.
+- **Envois arrêtés :** seul Bibliothèque > Historique des envois montre les envois vraiment arrêtés, avec la raison et un bouton pour les réparer.
+- **Cartes de clips :** "Envoyer à la main" est passé dans le menu "…" à côté du bouton Partager.
+
+### Corrections
+- **Un faux badge "envois en attente"** sur l'écran d'accueil ouvrait une fenêtre YouTube sans rapport. Il a disparu. Les clips déjà sur YouTube, ou dont tu as supprimé le projet, ne comptent plus comme arrêtés.
+- **Retour à la Bibliothèque :** quand tu ouvres un clip depuis la Bibliothèque, le menu du haut garde Bibliothèque sélectionnée et le lien de retour te ramène à la Bibliothèque.
+- **Réglages des comptes :** Instagram n'affiche plus un faux nombre de "publications des dernières 24 heures" ni de notes sur l'appli Meta quand l'automatisation Meta est désactivée. Le titre TikTok correspond maintenant à son mode (Assisté).
+- **Un clip que tu fais à la main** est toujours fait, même pendant que d'autres tâches du projet tournent encore.
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+A klipek most megtartják a nagy pillanat utáni beszélgetést és nevetést, és egy idővonalon hosszabbra vagy rövidebbre veheted a klipet. A teljes videóból saját klipet is vághatsz.
+
+### Új
+- **Klip hosszabbítása vagy rövidítése:** nyisd meg a "…" menüt egy klipkártyán, és válaszd a "Hosszabbítás / rövidítés" lehetőséget. Húzd az elejét és a végét az idővonalon. Túlmehetsz azon a részen, amit a SharkyClips talált. A változást azonnal látod, és a klip csak mentéskor készül el újra.
+- **Saját klip készítése:** válaszd a "Saját klip készítése" lehetőséget, jelöld ki a teljes videó bármely részét, és mentsd. Kap címet, feliratot, sípolást és ugyanazt az elrendezést, mint a többi klip.
+
+### Fejlesztések
+- **A reakció a klipben marad:** egy nagy pillanat után a klip addig megy, amíg te és a barátaid még beszéltek vagy nevettek, és a következő csendes pillanatnál ér véget. Egy mondat sincs félbevágva.
+- **Egy hosszkorlát minden apphoz:** egyik klip sem hosszabb 3 percnél (a YouTube Shorts korlátja), így minden klip jó a Shortsra, a Reelsre és a TikTokra. Az idővonal ott megáll, és megmondja, miért.
+- **Klipképek:** a klipkártya képe most a megosztott videó valódi első képkockája.
+- **Jobb török címek:** a címek már nem használnak rosszul hallott vagy hibás szavakat, és idézet csak akkor kerül bele, ha a szavak tisztán elhangzottak.
+- **Nyugodtabb Könyvtár:** nincs Instagram-emlékeztető sáv, nincs Robotpilóta-tipp és nincs "Ütemezett" fül. A feltöltések ütemezése eltűnt a Beállításokból, a Robotpilótából és a telefonos botból. A klipjeid akkor mennek ki, amikor megosztod őket.
+- **Leállt feltöltések:** csak a Könyvtár > Feltöltési előzmények mutatja a valóban leállt feltöltéseket, az okkal és egy javító gombbal.
+- **Klipkártyák:** a "Kézi feltöltés" a Megosztás gomb melletti "…" menübe került.
+
+### Javítások
+- **Egy hibás "várakozó feltöltések" jelvény** a kezdőképernyőn egy oda nem illő YouTube-ablakot nyitott meg. Eltűnt. Azok a klipek, amelyek már fent vannak a YouTube-on, vagy amelyek projektjét törölted, többé nem számítanak leálltnak.
+- **Vissza a Könyvtárba:** ha a Könyvtárból nyitsz meg egy klipet, a felső menüben a Könyvtár marad kiválasztva, és a vissza hivatkozás a Könyvtárba visz.
+- **Fiókbeállítások:** az Instagram már nem mutat hibás "bejegyzések az elmúlt 24 órában" számot és Meta-alkalmazás megjegyzéseket, amíg a Meta-automatizálás ki van kapcsolva. A TikTok fejléce most egyezik a módjával (Segített).
+- **A kézzel készített klip** mindig elkészül, akkor is, ha a projekt más feladatai még futnak.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+Теперь клипы сохраняют разговоры и смех после яркого момента, а клип можно удлинить или укоротить на шкале времени. Также можно вырезать свой клип из полного видео.
+
+### Новое
+- **Удлинить или укоротить клип:** откройте «…» на карточке клипа и выберите «Удлинить / укоротить». Перетаскивайте начало и конец на шкале времени. Можно выйти за пределы части, которую нашёл SharkyClips. Изменение видно сразу, а клип делается заново только после сохранения.
+- **Сделать свой клип:** выберите «Сделать свой клип», отметьте любую часть полного видео и сохраните. Он получит название, субтитры, запикивание и такой же вид, как другие клипы.
+
+### Улучшения
+- **Реакция остаётся в клипе:** после яркого момента клип продолжается, пока вы с друзьями ещё говорите или смеётесь, и заканчивается в следующей тихой паузе. Ни одна фраза не обрывается на середине.
+- **Одно ограничение длины для всех приложений:** ни один клип не длиннее 3 минут (ограничение YouTube Shorts), поэтому любой клип подходит для Shorts, Reels и TikTok. Шкала времени останавливается там и объясняет почему.
+- **Картинки клипов:** картинка на карточке теперь настоящий первый кадр видео, которым вы делитесь.
+- **Лучшие турецкие названия:** в названиях больше нет неверно услышанных или испорченных слов, а цитата берётся, только если слова сказаны чётко.
+- **Спокойная Библиотека:** нет полосы-напоминания об Instagram, нет подсказки Автопилота и нет вкладки «Запланировано». Планирование загрузок убрано из Настроек, Автопилота и бота для телефона. Клипы выходят, когда вы ими делитесь.
+- **Остановленные загрузки:** только Библиотека > История загрузок показывает загрузки, которые действительно остановились, с причиной и одной кнопкой для исправления.
+- **Карточки клипов:** «Загрузить вручную» переехало в меню «…» рядом с кнопкой «Поделиться».
+
+### Исправления
+- **Ошибочный значок «загрузки ждут»** на главном экране открывал не относящееся к делу окно YouTube. Его больше нет. Клипы, которые уже есть на YouTube или проект которых вы удалили, больше не считаются остановленными.
+- **Возврат в Библиотеку:** если открыть клип из Библиотеки, в верхнем меню остаётся выбранной Библиотека, а ссылка «назад» ведёт в Библиотеку.
+- **Настройки аккаунтов:** Instagram больше не показывает неверное число «публикаций за последние 24 часа» и заметки о приложении Meta, пока автоматизация Meta выключена. Заголовок TikTok теперь совпадает с его режимом (С помощником).
+- **Клип, сделанный вручную,** теперь всегда создаётся, даже пока другие задачи проекта ещё идут.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+أصبحت المقاطع تحتفظ بالكلام والضحك بعد اللحظة الكبيرة، ويمكنك إطالة المقطع أو تقصيره على خط زمني. ويمكنك أيضًا قص مقطعك الخاص من الفيديو الكامل.
+
+### جديد
+- **أطل المقطع أو قصّره:** افتح "…" على بطاقة المقطع واختر "إطالة / تقصير". اسحب البداية والنهاية على الخط الزمني. يمكنك تجاوز الجزء الذي وجده SharkyClips. ترى التغيير فورًا، ولا يُصنع المقطع من جديد إلا عند الحفظ.
+- **اصنع مقطعك الخاص:** اختر "اصنع مقطعك الخاص"، وحدد أي جزء من الفيديو الكامل، ثم احفظ. يحصل على عنوان وترجمة وصفير وتنسيق مثل باقي المقاطع.
+
+### تحسينات
+- **تبقى ردة الفعل في المقطع:** بعد اللحظة الكبيرة، يستمر المقطع ما دمت أنت وأصدقاؤك تتكلمون أو تضحكون، وينتهي عند لحظة الهدوء التالية. لا تُقطع أي جملة في منتصفها.
+- **حد واحد للطول لكل التطبيقات:** لا يزيد أي مقطع عن 3 دقائق (حد YouTube Shorts)، لذلك يناسب كل مقطع Shorts وReels وTikTok. يتوقف الخط الزمني عند هذا الحد ويخبرك بالسبب.
+- **صور المقاطع:** الصورة على بطاقة المقطع أصبحت الإطار الأول الحقيقي للفيديو الذي تشاركه.
+- **عناوين تركية أفضل:** لم تعد العناوين تستخدم كلمات مسموعة خطأ أو مكسورة، ولا يُستخدم الاقتباس إلا إذا قيلت الكلمات بوضوح.
+- **مكتبة أهدأ:** لا شريط تذكير بإنستغرام، ولا تلميح للطيار الآلي، ولا تبويب "مجدول". اختفت جدولة الرفع من الإعدادات والطيار الآلي وبوت الهاتف. تُنشر مقاطعك عندما تشاركها.
+- **عمليات الرفع المتوقفة:** فقط المكتبة > سجل الرفع يعرض عمليات الرفع التي توقفت فعلًا، مع السبب وزر واحد لإصلاحها.
+- **بطاقات المقاطع:** انتقل "رفع يدوي" إلى قائمة "…" بجانب زر المشاركة.
+
+### إصلاحات
+- **شارة خاطئة "عمليات رفع بانتظارك"** في الشاشة الرئيسية كانت تفتح نافذة YouTube لا علاقة لها. أُزيلت. المقاطع الموجودة على YouTube أصلًا، أو التي حذفت مشروعها، لم تعد تُحسب متوقفة.
+- **العودة إلى المكتبة:** عندما تفتح مقطعًا من المكتبة، تبقى المكتبة محددة في القائمة العلوية ويعيدك رابط الرجوع إلى المكتبة.
+- **إعدادات الحسابات:** لم يعد إنستغرام يعرض رقمًا خاطئًا لـ "المنشورات في آخر 24 ساعة" ولا ملاحظات تطبيق Meta عندما تكون أتمتة Meta متوقفة. أصبح عنوان TikTok يطابق وضعه (بمساعدة).
+- **المقطع الذي تصنعه يدويًا** يُصنع دائمًا، حتى أثناء عمل مهام أخرى للمشروع.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+片段现在会保留精彩时刻之后的聊天和笑声，你还可以在时间轴上把片段拉长或缩短。你也可以从完整视频中剪出自己的片段。
+
+### 新功能
+- **拉长或缩短片段：**打开片段卡片上的"…"，选择"加长 / 缩短"。在时间轴上拖动开头和结尾，可以超出 SharkyClips 找到的部分。你会立刻看到变化，只有保存时才会重新制作片段。
+- **制作自己的片段：**选择"自己做一个片段"，标出完整视频中的任意一段并保存。它会和其他片段一样获得标题、字幕、哔声和相同的布局。
+
+### 改进
+- **反应留在片段里：**精彩时刻之后，只要你和朋友还在说话或大笑，片段就会继续，并在下一个安静的时刻结束。句子绝不会被切成两半。
+- **所有应用一个时长上限：**任何片段都不超过 3 分钟（YouTube Shorts 的上限），所以每个片段都适合 Shorts、Reels 和 TikTok。时间轴会停在那里并告诉你原因。
+- **片段图片：**片段卡片上的图片现在是你要分享的视频的真实第一帧。
+- **更好的土耳其语标题：**标题不再使用听错或残缺的词，只有话说得清楚时才会引用。
+- **更安静的媒体库：**没有 Instagram 提醒条、没有自动驾驶提示，也没有"已计划"标签。上传计划已从设置、自动驾驶和手机机器人中移除。你分享时片段就会发布。
+- **已停止的上传：**只有"媒体库 > 上传记录"会显示真正停止的上传，并附上原因和一个修复按钮。
+- **片段卡片：**"手动上传"移到了分享按钮旁边的"…"菜单中。
+
+### 修复
+- **主屏幕上错误的"有上传在等待"徽章**会打开一个无关的 YouTube 窗口。现在已移除。已经在 YouTube 上的片段，或你删除了其项目的片段，不再算作已停止。
+- **返回媒体库：**从媒体库打开片段时，顶部菜单保持选中"媒体库"，返回链接会带你回到媒体库。
+- **账户设置：**Meta 自动化关闭时，Instagram 不再显示错误的"过去 24 小时的发布数"或 Meta 应用说明。TikTok 标题现在与其模式（辅助）一致。
+- **你手动制作的片段**现在总会被制作，即使项目的其他任务仍在运行。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+クリップが大きな見せ場のあとの会話や笑い声を残すようになり、タイムライン上でクリップを長くしたり短くしたりできます。フル動画から自分のクリップを切り出すこともできます。
+
+### 新機能
+- **クリップを長く・短くする：**クリップカードの「…」を開き、「長くする / 短くする」を選びます。タイムラインで開始と終了をドラッグします。SharkyClips が見つけた部分の外まで広げられます。変更はすぐに見られ、クリップは保存したときだけ作り直されます。
+- **自分のクリップを作る：**「自分でクリップを作る」を選び、フル動画の好きな部分を選んで保存します。ほかのクリップと同じように、タイトル、字幕、ピー音、同じレイアウトが付きます。
+
+### 改善
+- **リアクションがクリップに残る：**大きな見せ場のあと、あなたや友だちが話したり笑ったりしている間はクリップが続き、次の静かなところで終わります。文が途中で切れることはありません。
+- **すべてのアプリで共通の長さの上限：**どのクリップも 3 分（YouTube ショートの上限）を超えないので、すべてのクリップがショート、リール、TikTok に合います。タイムラインはそこで止まり、理由を伝えます。
+- **クリップの画像：**クリップカードの画像が、シェアする動画の本当の最初のフレームになりました。
+- **より良いトルコ語のタイトル：**タイトルに聞き間違いや崩れた言葉が使われなくなり、引用ははっきり話された言葉のときだけ使われます。
+- **落ち着いたライブラリ：**Instagram のリマインダー帯、オートパイロットのヒント、「予定済み」タブがなくなりました。アップロードの予約は設定、オートパイロット、スマホのボットからなくなりました。クリップはシェアしたときに公開されます。
+- **止まったアップロード：**本当に止まったアップロードは「ライブラリ > アップロード履歴」だけに表示され、理由と直すためのボタンが 1 つ付きます。
+- **クリップカード：**「手動でアップロード」はシェアボタンの横の「…」メニューに移りました。
+
+### 修正
+- **ホーム画面の誤った「アップロードが待っています」バッジ**が、関係のない YouTube のウィンドウを開いていました。なくなりました。すでに YouTube にあるクリップや、プロジェクトを削除したクリップは、止まったものとして数えられなくなりました。
+- **ライブラリに戻る：**ライブラリからクリップを開くと、上のメニューでライブラリが選ばれたままになり、戻るリンクでライブラリに戻れます。
+- **アカウント設定：**Meta の自動化がオフの間、Instagram に誤った「過去 24 時間の投稿数」や Meta アプリの注意書きが表示されなくなりました。TikTok の見出しがモード（アシスト）と一致するようになりました。
+- **手動で作ったクリップ**は、プロジェクトのほかの作業が動いている間でも必ず作られます。
+
+</details>
+
 ## [1.2.81] - 2026-12-04
 SharkyClips is simpler now: drop a video, check your clips, share them. We removed extras that got in the way and fixed problems with titles, share status and old projects.
 

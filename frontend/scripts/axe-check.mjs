@@ -60,8 +60,29 @@ const SCREENS = [
   ["easy-project", "easy", `#/p/${P}`, ".share-grid"],
   // 1.2.68: Upload manually, Free up space, Upload history
   ["manual-upload", "easy", `#/p/${P}`, ".share-grid", async (page) => {
-    await page.locator(".sh-card .sh-actions .sh-manual").first().click();
+    // 1.2.82: Upload manually is in the card's "..." menu
+    await page.locator(".sh-card .sh-more-btn").first().click();
+    await page.waitForSelector(".sh-more-pop");
+    await page.locator('[data-testid="sh-manual"]').first().click();
     await page.waitForSelector(".mu-tabs");
+  }],
+  // 1.2.82: the card's "..." menu, the clip timeline (a handle moved) and "Make your own clip"
+  ["card-menu", "easy", `#/p/${P}`, ".share-grid", async (page) => {
+    await page.locator(".sh-card .sh-more-btn").first().click();
+    await page.waitForSelector(".sh-more-pop");
+  }],
+  ["clip-timeline", "easy", `#/p/${P}`, ".share-grid", async (page) => {
+    if (await page.locator(".sh-more-pop").count()) await page.keyboard.press("Escape"); // same URL: no reload
+    await page.locator(".sh-card .sh-more-btn").first().click();
+    await page.locator('[data-testid="sh-edit"]').first().click();
+    const h = page.locator('[data-testid="ce-handle-end"]');
+    await h.waitFor();
+    await h.focus();
+    await page.keyboard.press("Shift+ArrowRight"); // a moved handle (Save enabled)
+  }],
+  ["clip-new", "easy", `#/p/${P}`, ".share-grid", async (page) => {
+    await page.locator('[data-testid="ce-new"]').click();
+    await page.waitForSelector('[data-testid="ce-handle-end"]');
   }],
   ["free-space", "pro", `#/p/${P}/share`, ".share-space", async (page) => {
     await page.locator(".share-space .btn").click();
@@ -85,12 +106,12 @@ const SCREENS = [
   // 1.2.66 Share clips: the board, a selection, the platform step and the summary
   ["share", "pro", `#/p/${P}/share`, ".share-grid"],
   ["share-selected", "easy", `#/p/${P}/share`, ".share-grid", async (page) => {
-    await page.locator(".share-selbtns .btn").first().click(); // Select all
+    await page.locator('[data-testid="share-select-all"]').click(); // Select all
     await page.waitForSelector(".sh-card.is-selected");
   }],
   // 1.2.79 the calm share sheet: compose (with More options open) and the 10-second undo countdown
   ["share-sheet", "pro", `#/p/${P}/share`, ".share-grid", async (page) => {
-    await page.locator(".share-selbtns .btn").first().click();
+    await page.locator('[data-testid="share-select-all"]').click();
     await page.locator(".share-go").click();
     await page.waitForSelector(".shs-tiles");
     await page.locator(".shs-more-btn").click();

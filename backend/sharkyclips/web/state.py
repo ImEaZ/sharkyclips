@@ -228,6 +228,10 @@ def effective_cand(cand: dict, review: dict) -> dict:
     end = float(e.get("end", cand["end"]))
     if end - start < 1.0:
         start, end = float(cand["start"]), float(cand["end"])
+    # 1.2.82: whatever wrote the trim (Pro, Easy, an old review.json), no clip runs past the platforms' limit
+    from ..shortsfmt import cap_range
+
+    start, end = cap_range(start, end)
     music = review.get("music") or {}
     return {**cand, "start": start, "end": end, "duration": round(end - start, 2),
             "edit": {"deleted": e.get("deleted") or [], "music": music.get(cid) if cid in music else None,

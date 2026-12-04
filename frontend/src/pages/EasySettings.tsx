@@ -68,20 +68,9 @@ export default function EasySettings() {
 
       <LanguageSpeedCard />
 
+      {meta?.is_local && (
       <section className="card ez-set-card" aria-labelledby="ez-set-pub">
         <h2 id="ez-set-pub">{t("easy.set_publishing")}</h2>
-        <div className="toggle-line">
-          <span>
-            <b>{t("easy.set_auto_plan")}</b>
-            <span className="muted ez-hint">{t("easy.set_auto_plan_hint")}</span>
-          </span>
-          <Toggle
-            checked={settings?.upload_when === "auto"}
-            onChange={(v) => update({ upload_when: v ? "auto" : "now" })}
-            label={t("easy.set_auto_plan")}
-          />
-        </div>
-        {meta?.is_local && (
           <div className="toggle-line">
             <span>
               <b>{t("easy.set_open_folder")}</b>
@@ -91,8 +80,8 @@ export default function EasySettings() {
             </span>
             <Toggle checked={settings?.open_folder !== false} onChange={(v) => update({ open_folder: v })} label={t("easy.set_open_folder")} />
           </div>
-        )}
       </section>
+      )}
 
       <AutopilotCard />
 

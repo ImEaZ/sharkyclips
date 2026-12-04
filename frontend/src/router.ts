@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 export type StudioTab = "music" | "brand" | "words" | "games";
 export type Route =
   | { name: "library" }
-  | { name: "project"; id: string }
+  | { name: "project"; id: string; from?: "library" }
   | { name: "bestof"; id: string }
   | { name: "stories"; id: string }
   | { name: "share"; id: string }
@@ -21,12 +21,15 @@ export type Route =
   | { name: "slideshow"; id: string };
 
 function parse(): Route {
-  const h = window.location.hash.replace(/^#\/?/, "");
+  // 1.2.82: "?from=library" = opened from the Library (the top bar keeps Library lit, Back goes there)
+  const [path, query = ""] = window.location.hash.replace(/^#\/?/, "").split("?");
+  const from = new URLSearchParams(query).get("from") === "library" ? "library" : undefined;
+  const h = path;
   const [a, b, c] = h.split("/");
   if (a === "p" && b && c === "bestof") return { name: "bestof", id: decodeURIComponent(b) };
   if (a === "p" && b && c === "stories") return { name: "stories", id: decodeURIComponent(b) };
   if (a === "p" && b && c === "share") return { name: "share", id: decodeURIComponent(b) };
-  if (a === "p" && b) return { name: "project", id: decodeURIComponent(b) };
+  if (a === "p" && b) return { name: "project", id: decodeURIComponent(b), ...(from ? { from } : {}) };
   if (a === "settings") return { name: "settings" };
   if (a === "approve") return { name: "approve" };
   if (a === "studio") return { name: "studio", tab: b === "brand" || b === "words" || b === "games" ? b : "music" };
@@ -69,6 +72,8 @@ export const href = {
   publish: (view: "list" | "calendar" = "list") => (view === "calendar" ? "#/library/calendar" : "#/library"),
   // 1.2.72: a slideshow's id starts with "slideshow_" (stream ids never have an underscore)
   project: (id: string) => (id.startsWith("slideshow_") ? `#/slideshow/${encodeURIComponent(id)}` : `#/p/${encodeURIComponent(id)}`),
+  /** 1.2.82: a project opened from the Library */
+  projectFromLibrary: (id: string) => (id.startsWith("slideshow_") ? href.project(id) : `#/p/${encodeURIComponent(id)}?from=library`),
   bestof: (id: string) => `#/p/${encodeURIComponent(id)}/bestof`,
   stories: (id: string) => `#/p/${encodeURIComponent(id)}/stories`,
   share: (id: string) => `#/p/${encodeURIComponent(id)}/share`,

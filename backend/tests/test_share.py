@@ -267,11 +267,16 @@ def test_a_platform_the_clip_cannot_go_to_is_left_out_not_the_whole_batch(share)
     import json
 
     data = json.loads(hl.read_text())
-    data["candidates"][0].update(end=data["candidates"][0]["start"] + 700.0, duration=700.0)  # TikTok: 600 s max
+    # 1.2.82: a 700 s clip (an old trim) is capped to the platforms' limit (shortsfmt.clip_max_s): it fits all
+    data["candidates"][0].update(end=data["candidates"][0]["start"] + 700.0, duration=700.0)
     hl.write_text(json.dumps(data))
     p = _client().post(f"/api/share/{project.id}/plan", json={"clips": ["c01", "c02"], "platforms": ["tiktok", "reels"]}).json()
     r1, r2 = p["rows"]
-    assert [x["platform"] for x in r1["platforms"]] == ["reels"] and r1["dropped"][0]["code"] == "too_long"
+    assert r1["duration"] <= 180 and [x["platform"] for x in r1["platforms"]] == ["tiktok", "reels"]
+    # a clip too short for TikTok and Reels (3 s minimum) is left out, the other clip still goes
+    data["candidates"][0].update(end=data["candidates"][0]["start"] + 2.0, duration=2.0)
+    hl.write_text(json.dumps(data))
+    p = _client().post(f"/api/share/{project.id}/plan", json={"clips": ["c01", "c02"], "platforms": ["tiktok", "reels"]}).json()
+    r1, r2 = p["rows"]
+    assert r1["skipped"] == "cant" and {x["code"] for x in r1["dropped"]} == {"too_short"}
     assert [x["platform"] for x in r2["platforms"]] == ["tiktok", "reels"] and p["problems"] == 0
-    p = _client().post(f"/api/share/{project.id}/plan", json={"clips": ["c01"], "platforms": ["tiktok"]}).json()
-    assert p["rows"][0]["skipped"] == "cant" and p["count"] == 0

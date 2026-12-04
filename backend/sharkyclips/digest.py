@@ -127,7 +127,7 @@ def _worked(items: list[dict]) -> list[dict]:
 
 
 def weekly(now: datetime | None = None) -> dict:
-    from . import autopilot, config, lengthfit, publishing as P, youtube
+    from . import config, lengthfit, publishing as P, youtube
 
     now = now or datetime.now(timezone.utc)
     allshorts = shorts(now)
@@ -153,8 +153,7 @@ def weekly(now: datetime | None = None) -> dict:
     elif any(w["dim"] == "hook" and w["ratio"] >= 1.3 for w in worked):
         w = next(w for w in worked if w["dim"] == "hook")
         sug = {"code": "hook", "value": w["value"], "ratio": w["ratio"]}
-    elif len(week) < limit * WEEK * 0.5 and not autopilot.enabled():
-        sug = {"code": "autopilot", "n": len(week), "possible": limit * WEEK}
+    # 1.2.82: no "you published 4 of 700 possible shorts: let Autopilot plan the rest" nag any more
     elif any(w["dim"] == "game" for w in worked):
         w = next(w for w in worked if w["dim"] == "game")
         sug = {"code": "game", "value": w["value"], "ratio": w["ratio"]}

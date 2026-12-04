@@ -62,7 +62,7 @@ const SCREENS = [
   // 1.2.75: the Uploads stats tab too
   { name: "history", mode: "pro", hash: "#/history", ready: ".history-page .history-tools", tabs: [null, "#history-tab-stats"] },
   { name: "easy-history", mode: "easy", hash: "#/history", ready: ".history-page .history-tools", tabs: [null, "#history-tab-stats"] },
-  { name: "easy-library", mode: "easy", hash: "#/library", ready: ".ez-tabs", tabs: [null, ".ez-tabs button:nth-child(3)"] },
+  { name: "easy-library", mode: "easy", hash: "#/library", ready: ".ez-tabs", tabs: [null, ".ez-tabs button:nth-child(2)"] },
   { name: "easy-settings", mode: "easy", hash: "#/settings", ready: ".ez-settings" },
   { name: "approve", mode: "easy", hash: "#/approve", ready: ".approve-card, .approve-empty" },
   { name: "project", mode: "pro", hash: `#/p/${P}`, ready: ".side-tabs", tabs: [null, ".side-tablist button:nth-child(2)"] },

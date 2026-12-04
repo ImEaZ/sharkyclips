@@ -1141,6 +1141,45 @@ def api_cancel(project_id: str, cid: str) -> dict:
     return {"ok": True, "deleted": deleted}
 
 
+STUCK_FIX = {"reconnect": "reconnect", "edit": "open", "wait": "retry", "retry": "retry", "rerender": "retry",
+             "reschedule": "retry"}
+
+
+def stuck() -> list[dict]:
+    """1.2.82: the uploads that really stopped and need you: never uploaded (no video id), the clip and
+    its project still there. One reason and ONE fix each ("retry" / "reconnect" / "open" the clip).
+    An item whose clip is already on YouTube, or whose project you deleted, is not stuck (it used to
+    show as "8 uploads need you" for clips that were long out)."""
+    from ..project import get_project
+
+    out = []
+    for key, it in P.load().items():
+        if not it.get("attention") or it.get("video_id"):
+            continue
+        try:
+            project = get_project(it["project_id"])
+            cand = _app()._cand(project, it["clip_id"])
+        except Exception:  # noqa: BLE001 - deleted on purpose: nothing to fix
+            continue
+        if state.live_upload(project, it["clip_id"]):
+            continue
+        err = it.get("error") or {}
+        meta = it.get("meta") or {}
+        out.append({"key": key, "project_id": project.id, "clip_id": it["clip_id"],
+                    "title": meta.get("title") or ((cand.get("publish") or {}).get("titles") or [""])[0]
+                    or (cand.get("text") or "")[:80] or it["clip_id"],
+                    "project_title": project.load_meta().get("title") or project.id,
+                    "reason": err.get("message") or "This upload stopped.", "hint": err.get("hint"),
+                    "fix": STUCK_FIX.get(err.get("fix") or "retry", "retry"), "at": err.get("at")})
+    out.sort(key=lambda r: r.get("at") or "", reverse=True)
+    return out
+
+
+@router.get("/api/library/stuck")
+def api_stuck() -> dict:
+    return {"items": stuck()}
+
+
 @router.post("/api/library/{project_id}/{cid}/retry")
 def api_retry(project_id: str, cid: str) -> dict:
     """The fix button of a clip that needs attention."""

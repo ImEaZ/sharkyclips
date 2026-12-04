@@ -12,9 +12,11 @@ import { href } from "../router";
 import { Sep } from "../components/ui";
 
 type Tab = "ready" | "planned" | "live";
-const TABS: Tab[] = ["ready", "planned", "live"];
+// 1.2.82: no "Planned" tab (no planning: you share right away). A clip YouTube still holds for a
+// time set before is not lost: it shows under "Live" once it is out, and in Upload history now.
+const TABS: Tab[] = ["ready", "live"];
 
-/** Easy mode Library: three simple tabs, big thumbnails, minimal text. */
+/** Easy mode Library: two simple tabs, big thumbnails, minimal text. */
 export default function EasyLibrary() {
   const { t, lang } = useI18n();
   const { finishedTick } = useJobs();
@@ -78,7 +80,7 @@ export default function EasyLibrary() {
           <ul className="ez-lib-grid">
             {rows.map((r) => (
               <li key={r.key} className="ez-lib-item">
-                <a href={tab === "live" && r.url ? r.url : href.project(r.project_id)} target={tab === "live" && r.url ? "_blank" : undefined} rel="noreferrer">
+                <a href={tab === "live" && r.url ? r.url : href.projectFromLibrary(r.project_id)} target={tab === "live" && r.url ? "_blank" : undefined} rel="noreferrer">
                   <span className="ez-lib-thumb">
                     <img src={urls.clipThumb(r.project_id, r.clip_id)} alt="" loading="lazy" />
                     <span className="ez-dur mono">{fmtTime(r.duration)}</span>

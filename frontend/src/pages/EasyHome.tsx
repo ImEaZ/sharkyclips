@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LanguageSwitcher } from "../components/LanguageSwitcher";
-import { ConnectionPill } from "../components/EasyAuto";
 import { api, ApiError, easyApi, uploadEasyFile, urls, type EasyProjectRow, type Mode } from "../api";
 import { clientLog, fileInfo, onDroppedVideo } from "../importFlow";
 import { EasyProgress, ModeChip } from "../components/Easy";
@@ -203,7 +202,6 @@ export default function EasyHome() {
   return (
     <main className="page ez-page">
       <div className="ez-hero">
-        <ConnectionPill />
         <h1 className="display">{t("easy.create_title")}</h1>
         <p className="lede">{t("easy.create_lede")}</p>
         <div className="ez-lang">

@@ -45,6 +45,7 @@ class Candidate:
     text: str = ""
     marker: dict | None = None  # live marker (hotkey / "!clip" / spoken phrase) this clip was made for
     headline: dict | None = None  # {"code", "value"?}: the one reason shown on the card
+    post_roll: float = 0.0  # 1.2.82: seconds the smart post-roll added after the found end (the aftermath)
 
     @property
     def duration(self) -> float:
@@ -358,6 +359,73 @@ def trim_dead_tail(ctx: AnalysisContext, s: float, e: float, earliest: float) ->
     return last + DEAD_TAIL_KEEP if tail < speech - DEAD_TAIL_DB else e
 
 
+# ------------------------------------------------------- smart post-roll (1.2.82)
+
+POST_GAP_S = 2.0  # a pause shorter than this between two words: the talk goes on
+POST_EXTRA_S = 30.0  # the aftermath adds at most this much after the found end
+POST_HYPE = 0.12  # ... and only while the moment still echoes (hype above this share of the peak, or laughs)
+POST_LIVE_SIGNALS = ("laughter", "voice")
+
+
+def _clean_after(words, i: int) -> bool:
+    """Is the end of word i a clean place to stop (a full stop, or a real pause after it)?"""
+    if words[i].ends_sentence or i + 1 >= len(words):
+        return True
+    return words[i + 1].start - words[i].end >= CLEAN_GAP_S
+
+
+def post_roll(ctx: AnalysisContext, hype: HypeCurve, curve: np.ndarray, p: int, s: float, e: float,
+              cap: float | None = None) -> float:
+    """The reaction after a moment belongs to the clip (the friend laughing at your K/D/A after the
+    pentakill): while the talk / laughter goes on (pauses < POST_GAP_S) and the moment still echoes,
+    the end moves on to the next natural silence. Sentences are always finished; when the limit
+    (platforms, POST_EXTRA_S) comes first, the clip ends at the last finished sentence before it, or
+    keeps its end. Returns the new end (e when nothing changes)."""
+    from ..shortsfmt import clip_max_s
+
+    words, starts = ctx.words, ctx.word_starts
+    if not words or ctx.mode.boundary != "reaction" or not len(curve):
+        return e
+    cap = clip_max_s() if cap is None else min(cap, clip_max_s())
+    limit = min(ctx.duration, s + cap, e + POST_EXTRA_S)
+    k = int(np.searchsorted(starts, e + 0.05, side="right")) - 1  # the clip's last word
+    while k >= 0 and words[k].end > e + 0.05:
+        k -= 1
+    if k < 0 or words[k].end < s:
+        return e
+    floor = float(np.median(curve))
+    thr = floor + POST_HYPE * (float(curve[min(p, len(curve) - 1)]) - floor)
+    live_sig = [hype.results[n].scores for n in POST_LIVE_SIGNALS if n in hype.results]
+
+    def live(a: float, b: float) -> bool:
+        i0, i1 = max(0, int(a)), max(int(a) + 1, int(np.ceil(b)) + 1)
+        if i0 < len(curve) and float(curve[i0:i1].max()) >= thr:
+            return True
+        return any(i0 < len(sc) and float(np.max(sc[i0:i1])) >= 0.5 for sc in live_sig)
+
+    ext, hit_limit = k, False
+    for j in range(k + 1, len(words)):
+        w, prev = words[j], words[ext]
+        gap = w.start - prev.end
+        if gap >= POST_GAP_S:
+            break  # a natural silence
+        if w.end > limit:
+            hit_limit = True
+            break
+        mid_sentence = not prev.ends_sentence and gap < CLEAN_GAP_S
+        if not (mid_sentence or live(prev.end, w.end)):
+            break  # the moment is over and the sentence is done
+        ext = j
+    if hit_limit or not _clean_after(words, ext):
+        # never cut a sentence: back to the last finished one inside the limit (or the old end)
+        while ext > k and not _clean_after(words, ext):
+            ext -= 1
+    if ext <= k:
+        return e
+    nxt = words[ext + 1].start - 0.02 if ext + 1 < len(words) else ctx.duration
+    return round(min(words[ext].end + 0.35, nxt, limit), 2)
+
+
 def refine(ctx: AnalysisContext, start: float, end: float, peak: float,
            must: tuple[float, float] | None = None, max_end: float | None = None) -> tuple[float, float]:
     """Snap to word boundaries. `must` = (latest start, earliest end) that keep a whole game
@@ -468,10 +536,14 @@ def pick_candidates(ctx: AnalysisContext, hype: HypeCurve, top: int | None = Non
         s, e = refine(ctx, s, e, p, must)
         if e - s < min(mode.clip_min * 0.5, ctx.duration * 0.5):
             continue
+        found_end = e
+        e = post_roll(ctx, hype, curve, p, s, e)
         if any(s < c.end + 1.0 and e > c.start - 1.0 for c in chosen):  # NMS: no overlap
-            continue
+            e = found_end  # the aftermath runs into another clip: keep the found end
+            if any(s < c.end + 1.0 and e > c.start - 1.0 for c in chosen):
+                continue
         chosen.append(Candidate(peak=float(p), start=s, end=e, raw=float(curve[p]),
-                                raw_unsmoothed=float(hype.combined[p])))
+                                raw_unsmoothed=float(hype.combined[p]), post_roll=round(e - found_end, 2)))
 
     # Big game moments (triple kill and up, steals, extractions) are always offered, even when
     # nobody reacted loudly enough to put them in the top N.
@@ -482,10 +554,14 @@ def pick_candidates(ctx: AnalysisContext, hype: HypeCurve, top: int | None = Non
         s, e = _initial_window(curve, p, mode, ctx.duration)
         s, e, must = fit_spans(s, e, p, spans, mode, ctx.duration)
         s, e = refine(ctx, s, e, p, must)
+        found_end = e
+        e = post_roll(ctx, hype, curve, p, s, e)
         if any(s < c.end + 1.0 and e > c.start - 1.0 for c in chosen):
-            continue
+            e = found_end
+            if any(s < c.end + 1.0 and e > c.start - 1.0 for c in chosen):
+                continue
         chosen.append(Candidate(peak=float(p), start=s, end=e, raw=float(curve[p]),
-                                raw_unsmoothed=float(hype.combined[p])))
+                                raw_unsmoothed=float(hype.combined[p]), post_roll=round(e - found_end, 2)))
 
     if not chosen:
         return []

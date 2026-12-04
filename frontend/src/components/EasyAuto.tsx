@@ -10,7 +10,7 @@ import { ConnectPrompt } from "./YoutubeConnect";
 
 /** 1.2.34: the YouTube connection at a glance: green / amber / red, one tap to fix. */
 export function ConnectionPill() {
-  const { t, num } = useI18n();
+  const { t } = useI18n();
   const [h, setH] = useState<EasyHealth | null>(null);
   const [open, setOpen] = useState(false);
   const [checking, setChecking] = useState(false);
@@ -26,9 +26,7 @@ export function ConnectionPill() {
       ? h.channel
         ? t("easy2.yt_ok_channel", { channel: h.channel })
         : t("easy2.yt_ok")
-      : h.code === "attention"
-        ? t("easy2.yt_attention", { n: num(h.count ?? 0) })
-        : t(`easy2.yt_${h.code}`);
+      : t(`easy2.yt_${h.code}`);
   return (
     <>
       <button type="button" className={`ez-pill ez-pill-${h.state}`} onClick={() => setOpen(true)} aria-haspopup="dialog">
@@ -46,11 +44,6 @@ export function ConnectionPill() {
                 load(true);
               }}
             />
-          )}
-          {h.fix === "library" && (
-            <a className="btn btn-primary" href={href.publish()} onClick={() => setOpen(false)}>
-              {t("easy2.yt_open_library")}
-            </a>
           )}
           {!h.fix && (
             <button
@@ -99,7 +92,7 @@ export function AutopilotCard() {
     }
   };
 
-  const steps = ["rec", "clips", "bleeps", "texts", "covers", "plan"] as const;
+  const steps = ["rec", "clips", "bleeps", "texts", "covers", "share"] as const; // 1.2.82: shared right away, no planning
   return (
     <section className="card ez-set-card ez-ap" aria-labelledby="ez-set-ap">
       <div className="toggle-line">
@@ -210,11 +203,8 @@ export function WeeklyDigestCard() {
   const sugText =
     s.code === "length" || s.code === "length_auto" || s.code === "hook" || s.code === "game"
       ? t(`easy2.dg_sug_${s.code}`, { v: value(s.code === "length_auto" ? "length" : s.code, s.value ?? ""), x: num(s.ratio ?? 1, 1) })
-      : s.code === "autopilot"
-        ? t("easy2.dg_sug_autopilot", { n: num(s.n ?? 0), max: num(s.possible ?? 0) })
-        : t(`easy2.dg_sug_${s.code}`);
-  const action =
-    s.code === "connect" || s.code === "autopilot" ? href.settings : s.code === "publish_ready" ? null : null;
+      : t(`easy2.dg_sug_${s.code}`);
+  const action = s.code === "connect" ? href.settings : null;
   return (
     <section className="card ez-digest" aria-labelledby="ez-digest-h">
       <h2 id="ez-digest-h">{t("easy2.dg_title")}</h2>

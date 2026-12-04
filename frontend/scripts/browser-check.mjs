@@ -76,7 +76,7 @@ for (const name of wanted) {
   // (1.2.79: the title field at the top of the share sheet; the board polls under it)
   await go(`${base}/#/p/${P}/share`);
   await page.waitForSelector(".share-grid", { timeout: 30000 });
-  await page.locator(".share-selbtns .btn").first().click();
+  await page.locator('[data-testid="share-select-all"]').click();
   await page.locator(".share-go").click();
   await page.waitForSelector(".shs-tiles");
   const input = page.locator('[data-testid="share-title-input"]').first();

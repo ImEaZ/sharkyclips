@@ -33,6 +33,37 @@ OK_VIDEO = ("h264",)
 OK_AUDIO = ("aac",)
 
 
+# 1.2.82 (phase 11): THE one place for the platforms' length limits. Every path that makes or changes a
+# clip (the automatic cut, the post-roll, the trim timeline, a clip made by hand, the one-tap nudges, the
+# AI's boundary shift, the render itself) is capped by clip_max_s(): a clip always fits every platform.
+def clip_max_s(platforms=None) -> float:
+    """The longest a clip may be: the shortest limit of the given platforms (default: all of them)."""
+    names = [p for p in (platforms or RULES) if p in RULES] or list(RULES)
+    return min(float(RULES[p]["max_s"]) for p in names)
+
+
+def clip_limits() -> dict:
+    """What the UI shows: {"max_s", "min_s", "by": {platform: max_s}, "limited_by": platform}."""
+    cap = clip_max_s()
+    return {"max_s": cap, "min_s": MIN_S, "by": {p: float(r["max_s"]) for p, r in RULES.items()},
+            "limited_by": next(p for p, r in RULES.items() if float(r["max_s"]) == cap)}
+
+
+def fmt_len(seconds: float) -> str:
+    """180 -> "3 minutes", 90 -> "90 seconds" (for messages)."""
+    s = int(round(seconds))
+    return f"{s // 60} minutes" if s >= 120 and s % 60 == 0 else f"{s} seconds"
+
+
+def cap_range(start: float, end: float, platforms=None) -> tuple[float, float]:
+    """(start, end) with end pulled in so the clip never runs past the limit."""
+    start, end = float(start), float(end)
+    cap = clip_max_s(platforms)
+    if end - start > cap:
+        end = start + cap
+    return start, end
+
+
 def probe(path: Path) -> dict:
     from .audio import probe as _probe
 

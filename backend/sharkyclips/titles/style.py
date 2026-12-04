@@ -855,8 +855,10 @@ def hook_end(title: str) -> int:
 
 def check_title(title: str, *, lang: str, fmt: str, clip_text: str, forbidden=None,
                 example_titles: list[str] | None = None, used: list[str] | None = None,
-                too_similar=None, rules: dict | None = None) -> list[str]:
-    """Rule problems of one finished title ([] = fine). `rules`: see fix_title (Channel style)."""
+                too_similar=None, rules: dict | None = None,
+                allowed: set[str] | frozenset[str] = frozenset()) -> list[str]:
+    """Rule problems of one finished title ([] = fine). `rules`: see fix_title (Channel style).
+    `allowed`: names / game words the word checks accept."""
     r = {"case": "upper", "emoji_lo": 2, "emoji_hi": 2, "punct": True, **(rules or {})}
     errs = []
     body, paren, em = split_title(title)
@@ -883,6 +885,15 @@ def check_title(title: str, *, lang: str, fmt: str, clip_text: str, forbidden=No
     q = quote_of(title)
     if q and not quote_in_transcript(q, clip_text):
         errs.append(f'the quote "{q}" must be words really said in the CLIP lines')
+    # 1.2.82: misheard / spoken forms ("DİYEREKSİN", "NE DENECEZ", "NOLDUKI") never reach a title
+    ok = set(allowed) | MILD_OK
+    plain = re.sub(r"\S*\*\S*", " ", lower_title(body + " " + paren, lang))
+    broken = lexicon.broken_words(plain, lang, ok)
+    if broken:
+        errs.append(f"write standard, grammatical {lang.upper()} words, not spoken or misheard forms: {', '.join(broken[:3])}")
+    elif q and (unclear := lexicon.unclear_words(re.sub(r"\S*\*\S*", " ", lower_title(q, lang)), lang, ok)):
+        errs.append(f'the quote "{q}" has unclear words ({", ".join(unclear[:3])}): quote only a clearly said line, '
+                    "or write the title without a quote")
     if fmt == "short" and hook_end(title) > SHORT_HOOK + 5:
         errs.append(f"Shorts: put the hook first, it must end within the first {SHORT_HOOK} characters")
     if too_similar:
@@ -1009,8 +1020,10 @@ def _quotable(clip_text: str, lang: str, allowed: set[str] | frozenset[str] = fr
         n = len(s.split())
         if not (2 <= n <= 7 and re.search(r"[^\W\d_]{3}", s)):
             continue
-        if lexicon.available() and lexicon.unknown_words(re.sub(r"\S*\*\S*", " ", s), lang, allowed | MILD_OK):
-            continue
+        clean = re.sub(r"\S*\*\S*", " ", s)
+        if lexicon.available() and (lexicon.unknown_words(clean, lang, allowed | MILD_OK)
+                                    or lexicon.unclear_words(clean, lang, allowed | MILD_OK)):
+            continue  # 1.2.82: a line with a misheard word is no quote
         out.append(s)
     out.sort(key=lambda s: (0 if s.endswith(("!", "?")) else 1, abs(len(s.split()) - 4)))
     return list(dict.fromkeys(out))[:8]
@@ -1087,6 +1100,9 @@ def title_task(p: dict, *, fmt: str, gid: str | None, game_name: str, what_happe
         "(prefer quotes without swears)",
         f"- gaming terms stay as Turkish streamers write them, never translated: {', '.join(keep_terms()[:24])}",
         "- Turkish: correct spelling and vowel harmony (kurtarırdın, Delta Force'ta), apostrophe before suffixes on names",
+        "- grammatical, standard Turkish whose words make sense together; never spoken or misheard forms "
+        "(DİYEREKSİN, DENECEZ, NOLDU: write DİYEREK, DENECEK, NE OLDU)",
+        "- quote a line only when its words are clear and make sense; if it sounds misheard, write the title without a quote",
         f"- only about {game_name}: never name another game" if game_name else "- never name or guess a game",
         "- never name a map, weapon, character or person that is not in the facts or the CLIP lines",
         "- no hashtags",
@@ -1146,9 +1162,10 @@ For every title return i, the corrected text and keep:
 - NEVER translate gaming terms; keep them as streamers write them: {', '.join(keep_terms()[:30])}
 - wrong translations must become the gaming term: iki katil -> double kill, revize -> revive
 - a quote in double quotes keeps the words that were said (only fix their spelling)
+- spoken or misheard forms become standard Turkish (denecez -> denecek, diyereksin -> diyerek, noldu -> ne oldu)
 - keep the emojis, the brackets and the "!" / "?!" exactly; don't add facts
 - names: {', '.join(terms[:20]) or '(none)'}
-- keep=false only for nonsense or a near-duplicate of an earlier title"""
+- keep=false only for nonsense (also a quote whose words make no sense) or a near-duplicate of an earlier title"""
 
 
 # ------------------------------------------------------------------ descriptions
@@ -1477,7 +1494,8 @@ def write_titles(model, p: dict, *, system: str, context: str, lang: str, lang_l
             core = fix_title(text, lang, moment, names=name_words, rules=rules)
             errs = check_title(core, lang=lang, fmt=fmt, clip_text=clip_text, forbidden=forbidden,
                                example_titles=example_titles, used=used_titles + avoid, too_similar=too_similar,
-                               rules=rules)
+                               rules=rules, allowed=(glossary.allowed if glossary is not None else frozenset())
+                               | {lexicon.lower(w, lang) for k in keep_terms() for w in k.split()})
             final = core
             if tpl:
                 protected = {lexicon.lower(w, lang) for x in terms for w in re.findall(r"[^\W\d_]+", x)}

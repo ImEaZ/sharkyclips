@@ -74,9 +74,9 @@ def ui_mode() -> str:
 
 
 def settings() -> dict:
-    when = config.get("easy_upload_when")
+    # 1.2.82: no planning: uploads go out now (an old "auto" in config.json is kept but ignored)
     return {"mode": ui_mode(), "tour_done": bool(config.get("easy_tour_done")),
-            "upload_when": when if when in WHEN else "now",
+            "upload_when": "now",
             "open_folder": config.get("easy_open_folder") is not False,
             "downloads": str(downloads_root()), **fx_settings(),
             "auto_clip": bool(config.get("auto_clip_enabled")),
@@ -90,8 +90,6 @@ def save_settings(body: dict) -> dict:
         changes["ui_mode"] = body["mode"]
     if "tour_done" in body:
         changes["easy_tour_done"] = bool(body["tour_done"])
-    if body.get("upload_when") in WHEN:
-        changes["easy_upload_when"] = body["upload_when"]
     if "open_folder" in body:
         changes["easy_open_folder"] = bool(body["open_folder"])
     if "replay" in body:

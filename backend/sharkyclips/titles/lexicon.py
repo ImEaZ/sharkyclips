@@ -196,6 +196,51 @@ def unknown_words(text: str, lang: str, allowed: set[str] | frozenset[str] = fro
     return out
 
 
+# 1.2.82 (polish item 8): Whisper's misheard / slangy forms ("DİYEREKSİN", "NE DENECEZ", "NOLDUKI")
+# pass known_score through a common stem. These spoken forms are never in the word list themselves.
+TR_BROKEN = [
+    re.compile(r"(?:arak|erek)(?:s[ıiuü]n|[ıiuü]m|[ıiuü]z|lar|ler)$"),  # diyereksin: a converb takes no person
+    re.compile(r"(?:caz|cez|cam|cem)$"),                                # denecez, gidecem: spoken future
+    re.compile(r"[ıiuü]yo[mnz]$"),                                       # biliyom, napıyon
+    re.compile(r"^nol(?:du|cak|ur|sun|muş)"),                             # noldu = ne oldu
+    re.compile(r"(?:d|t)[ıiuü]k[iı]$"),                                   # nolduki: "ki" glued on
+]
+
+
+def _listed(word: str, lang: str, allowed) -> bool:
+    w = lower(word, lang)
+    if len(w) <= 2 or "*" in w or any(ch.isdigit() for ch in w) or w in allowed:
+        return True
+    if zipf(w, lang) > 0:
+        return True
+    return bool(re.fullmatch(r"[a-z]+", w)) and lang != "en" and zipf(w, "en") >= LOAN_ZIPF
+
+
+def broken_words(text: str, lang: str, allowed: set[str] | frozenset[str] = frozenset()) -> list[str]:
+    """Spoken or misheard Turkish forms that are not standard words ("diyereksin", "denecez")."""
+    if lang != "tr" or not available():
+        return []
+    out = []
+    for w in re.findall(r"[\w*]+", text):
+        lw = lower(w, lang)
+        if not _listed(lw, lang, allowed) and any(r.search(lw) for r in TR_BROKEN) and lw not in out:
+            out.append(lw)
+    return out
+
+
+def unclear_words(text: str, lang: str, allowed: set[str] | frozenset[str] = frozenset()) -> list[str]:
+    """Words of a quote that are not in the word list at all: Whisper probably misheard them, so the
+    title should not put them in quote marks."""
+    if lang in ("zh", "ja") or not available():
+        return []
+    out = []
+    for w in re.findall(r"[\w*]+", text):
+        lw = lower(w, lang)
+        if not _listed(lw, lang, allowed) and lw not in out:
+            out.append(lw)
+    return out
+
+
 # ------------------------------------------------------------------ fixes
 
 

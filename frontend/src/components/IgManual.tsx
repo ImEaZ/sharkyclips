@@ -16,35 +16,16 @@ function when(iso: string | null, lang: string): string {
   return new Date(iso).toLocaleString(lang, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 }
 
-/** polish-1: the strip shows only in the Library (showBar); the guide still opens from anywhere. */
-export function IgManualBar({ showBar }: { showBar: boolean }) {
-  const { t } = useI18n();
-  const { state } = useAppState();
+/** 1.2.82: no strip any more ("Instagram posts waiting for you: 1" nagged in the Library); the guide
+ *  still opens from anywhere (the share sheet / card asks for it with the "sc-ig-manual" event). */
+export function IgManualBar() {
   const [open, setOpen] = useState(false);
-  const s = state?.instagram_manual ?? null;
   useEffect(() => {
     const on = () => setOpen(true);
     window.addEventListener("sc-ig-manual", on);
     return () => window.removeEventListener("sc-ig-manual", on);
   }, []);
-  return (
-    <>
-      {showBar && s && (s.due > 0 || s.paused > 0) && (
-        <div className={`igm-bar${s.due > 0 ? " igm-bar-due" : ""}`} role="status">
-          <Icon name={s.due > 0 ? "bell" : "pause"} size={15} />
-          <span className="igm-bar-text">
-            {s.due > 0 && <b>{t("igm.bar_due", { n: s.due })}</b>}
-            {s.due > 0 && s.paused > 0 && ", "}
-            {s.paused > 0 && <span>{t("igm.bar_paused", { n: s.paused })}</span>}
-          </span>
-          <button type="button" className="btn btn-sm" onClick={() => setOpen(true)}>
-            {t("igm.bar_open")}
-          </button>
-        </div>
-      )}
-      {open && <IgManualDialog onClose={() => setOpen(false)} />}
-    </>
-  );
+  return open ? <IgManualDialog onClose={() => setOpen(false)} /> : null;
 }
 
 function IgManualDialog({ onClose }: { onClose: () => void }) {

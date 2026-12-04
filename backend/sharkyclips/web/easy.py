@@ -8,13 +8,14 @@ new state is <project>/easy.json (easy.py). Included by app.py (before its /api 
 from __future__ import annotations
 
 import shutil
+import threading
 import time
 import zipfile
 from pathlib import Path
 
 from fastapi import APIRouter, Request
 
-from .. import config, easy as E, publishing as P, shaping
+from .. import config, easy as E, publishing as P, shaping, shortsfmt
 from ..errors import SharkyClipsError
 from ..project import MODES, Project
 from . import state
@@ -59,12 +60,14 @@ def ranked(project: Project, hl: dict | None = None, review: dict | None = None)
             tm = None
     mode = hl.get("mode") or "gaming"
 
-    def key(c):  # the clips you marked live come first
+    def key(c):  # the clips you marked live and the ones you made by hand (1.2.82, newest first) come first
         s = (c.get("publish") or {}).get("viral_score")
         if tm is not None and c["id"] not in fixed:
             from .. import taste
 
             s = taste.adjust(s, taste.taste(c, mode, tm))
+        if c.get("manual"):
+            return (False, 0.0, -float(c["rank"]))
         return (not c.get("marked"), -(s if s is not None else -1), c["rank"])
 
     return sorted(out, key=key)
@@ -245,7 +248,8 @@ def _ensure_renders(project: Project, auto: bool, only: str | None, explicit: bo
         mode = hl.get("mode") or project.load_meta().get("mode") or "gaming"
         ups = state.load_uploads(project) or {}
         # a new length target (the channel's views) reshapes the clips that aren't uploaded yet
-        todo = [c["id"] for c in top if (not only or c["id"] == only) and shaping.needs_shape(
+        # 1.2.82: a clip made by hand keeps exactly the range you picked (no smart reshaping)
+        todo = [c["id"] for c in top if (not only or c["id"] == only) and not c.get("manual") and shaping.needs_shape(
             shape_of(data, c["id"]), c, None if ups.get(c["id"]) else shaping.target(mode, c))]
         if todo:
             submit_shape(project.id, todo)
@@ -497,6 +501,8 @@ def on_job_finished(job: Job) -> None:
         project = get_project(pid)
     except SharkyClipsError:
         return
+    if job.kind in PIPE:
+        _render_own_clips(project)  # 1.2.82: in Pro projects too
     data = E.load(project)
     if not data["easy"]:
         return
@@ -549,6 +555,20 @@ def on_job_finished(job: Job) -> None:
 
 
 _installed: list = []
+
+# 1.2.82: clips made by hand that wait for the project's running jobs (titles, swear check) before
+# their render, by project id. In memory: after a restart, opening the project renders them.
+_own_pending: dict[str, set[str]] = {}
+_own_lock = threading.Lock()
+
+
+def _render_own_clips(project: Project) -> None:
+    if pipeline_busy(project.id):
+        return
+    with _own_lock:
+        todo = sorted(_own_pending.pop(project.id, set()))
+    for cid in todo:
+        ensure_renders(project, auto=False, only=cid, explicit=True)
 
 
 def install(jobs) -> None:
@@ -948,13 +968,62 @@ def api_edit(project_id: str, cid: str, body: dict) -> dict:
         start, end = max(0.0, start), min(dur, end)
         if end - start < 3:
             raise SharkyClipsError("A clip needs at least 3 seconds.")
-        if end - start > 180:
-            raise SharkyClipsError("Shorts can be up to 3 minutes long.")
+        cap = shortsfmt.clip_max_s()
+        if end - start > cap + 0.05:  # 1.2.82: the platforms' limit (the timeline stops there)
+            lim = shortsfmt.clip_limits()
+            raise SharkyClipsError(f"A clip can be at most {shortsfmt.fmt_len(cap)} long ({shortsfmt.RULES[lim['limited_by']]['name']}).",
+                                   "Move the start or the end handle in.", code="too_long")
         cur["start"] = None if abs(start - cand["start"]) < 0.05 else round(start, 2)
         cur["end"] = None if abs(end - cand["end"]) < 0.05 else round(end, 2)
         state.save_review(project, {"edits": {**review["edits"], cid: cur}})
     ensure_renders(project, auto=False, only=cid, explicit=True)  # the user changed this clip
     return view(project)
+
+
+@router.post("/api/easy/projects/{project_id}/clips")
+def api_new_clip(project_id: str, body: dict) -> dict:
+    """1.2.82 (phase 11): a clip made by hand from the full video (the range picked on the timeline).
+    It goes through the same steps as the found clips: titles (the AI when it is on, else the
+    templates), the strict swear check when it is on, then the 9:16 render with captions, bleeps and
+    the layout. Never longer than the platforms' limit (shortsfmt.clip_max_s, checked in manual.add)."""
+    from ..edit import manual
+
+    A = _app()
+    project = _project(project_id)
+    if not (project.dir / "highlights.json").is_file():
+        raise SharkyClipsError("Wait until the clips are found; then you can add your own.")
+    try:
+        start, end = float(body["start"]), float(body["end"])
+    except (KeyError, TypeError, ValueError) as exc:
+        raise SharkyClipsError("Pick the start and the end of your clip first.") from exc
+    cand = manual.add(project, start, end)
+    cid = cand["id"]
+    review = state.load_review(project)
+    if cid in (review.get("rejected") or []):
+        state.save_review(project, {"rejected": [c for c in review["rejected"] if c != cid]})
+    job = None
+    quick = False
+    try:
+        from .. import sample
+
+        quick = sample.is_sample(project)
+    except Exception:  # noqa: BLE001
+        pass
+    if not quick and A.llm_available() and config.get("auto_analyze") is not False:
+        hl = state.load_highlights(project) or {}
+        lang = (hl.get("analysis") or {}).get("language")
+        job = A.submit_analyze(project.id, lang=lang, ranks=[cand["rank"]]).to_dict()  # the render follows it
+    if not quick and E.extras_settings()["swear_strict"] == "auto":
+        from .voices_api import submit_swearscan
+
+        submit_swearscan(project.id, clip_ids=[cid])
+    with _own_lock:
+        _own_pending.setdefault(project.id, set()).add(cid)
+    _render_own_clips(project)  # now, or when the titles / swear check end (on_job_finished)
+    from ..ui import console
+
+    console.print(f"Clip made by hand: {project.id} {cid} {cand['start']:.1f}-{cand['end']:.1f} s", markup=False)
+    return {"clip_id": cid, "job": job, "view": view(project)}
 
 
 @router.post("/api/easy/clips/{project_id}/{cid}/nudge")
