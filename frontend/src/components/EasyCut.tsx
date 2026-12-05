@@ -274,7 +274,7 @@ export function CaptionFixer({ pid, cid, onChanged }: { pid: string; cid: string
             className={`ez-capword${w.mine ? " mine" : ""}${w.swear ? " swear" : ""}`}
             dir="auto"
             disabled={w.swear || busy}
-            aria-label={w.swear ? t("easy2.cap_swear") : t("easy2.cap_edit", { w: w.word })}
+            aria-label={w.swear ? `${w.word}: ${t("easy2.cap_swear")}` : t("easy2.cap_edit", { w: w.word })}
             onClick={() => {
               setText(w.word);
               setEdit(w.key);

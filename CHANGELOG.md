@@ -9,6 +9,112 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## [1.2.92] - 2026-12-05
+A small fix for screen readers when you edit caption words.
+
+### Fixed
+- **Bleeped words with a screen reader:** when you share a clip, a bleeped word in the caption list is now read out with the word you see, not only as "Bleeped word".
+- **Japanese:** the label of a bleeped caption word was translated wrongly; it now says what it is.
+
+<!-- lang:tr -->
+**Türkçe**
+
+Altyazı kelimelerini düzenlerken ekran okuyucular için küçük bir düzeltme.
+
+### Düzeltmeler
+- **Ekran okuyucuyla biplenen kelimeler:** bir klibi paylaşırken altyazı listesindeki biplenen kelime artık yalnızca "Biplenen kelime" olarak değil, gördüğün kelimeyle birlikte okunuyor.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+Un pequeño arreglo para lectores de pantalla al editar las palabras de los subtítulos.
+
+### Correcciones
+- **Palabras con pitido y lector de pantalla:** al compartir un clip, una palabra con pitido en la lista de subtítulos ahora se lee con la palabra que ves, no solo como "Palabra censurada".
+
+</details>
+
+<details><summary>Português</summary>
+
+<!-- lang:pt -->
+Uma pequena correção para leitores de tela ao editar as palavras das legendas.
+
+### Correções
+- **Palavras com bipe e leitor de tela:** ao compartilhar um clipe, uma palavra com bipe na lista de legendas agora é lida com a palavra que você vê, e não só como "Palavra censurada".
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+Eine kleine Korrektur für Screenreader beim Bearbeiten von Untertitelwörtern.
+
+### Behoben
+- **Gepiepste Wörter mit Screenreader:** Wenn du einen Clip teilst, wird ein gepiepstes Wort in der Untertitelliste jetzt mit dem Wort vorgelesen, das du siehst, und nicht nur als „Gepiepstes Wort“.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+Une petite correction pour les lecteurs d'écran quand tu modifies les mots des sous-titres.
+
+### Corrections
+- **Mots bipés avec un lecteur d'écran :** quand tu partages un clip, un mot bipé dans la liste des sous-titres est maintenant lu avec le mot que tu vois, et pas seulement comme « Mots injurieux ».
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+Egy kis javítás képernyőolvasókhoz a feliratszavak szerkesztésekor.
+
+### Javítások
+- **Kisípolt szavak képernyőolvasóval:** egy klip megosztásakor a feliratlista kisípolt szavát most a látott szóval együtt olvassa fel, nem csak „Kisípolt szó”-ként.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+Небольшое исправление для программ чтения с экрана при правке слов в субтитрах.
+
+### Исправления
+- **Запиканные слова и программа чтения с экрана:** когда вы делитесь клипом, запиканное слово в списке субтитров теперь читается вместе со словом, которое вы видите, а не только как «Запиканное слово».
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+إصلاح صغير لقارئات الشاشة عند تعديل كلمات الترجمة.
+
+### إصلاحات
+- **الكلمات المحجوبة بصفير مع قارئ الشاشة:** عند مشاركة مقطع، تُقرأ الكلمة المحجوبة بصفير في قائمة الترجمة الآن مع الكلمة التي تراها، وليس فقط كـ"كلمة مُصفَّرة".
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+编辑字幕词语时针对读屏软件的小修复。
+
+### 修复
+- **用读屏软件时的消音词：**分享片段时，字幕列表里被消音的词现在会连同你看到的那个词一起读出来，而不只是读"已消音的词"。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+字幕の単語を編集するときのスクリーンリーダー向けの小さな修正。
+
+### 修正
+- **スクリーンリーダーでのピー音の単語：**クリップを共有するとき、字幕リストのピー音が入った単語は、「ピー音の単語」だけでなく、表示されている単語と一緒に読み上げられるようになりました。
+- **日本語：**ピー音の入った字幕の単語のラベルが誤訳されていましたが、正しい表示になりました。
+
+</details>
+
 ## [1.2.91] - 2026-12-05
 A small fix for Quick pick: it now works better with screen readers.
 

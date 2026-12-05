@@ -37,7 +37,7 @@ def _quiet(monkeypatch):
     config.update(auto_analyze=False, easy_swear_strict=False)
     monkeypatch.setattr(A, "llm_available", lambda: False)
     yield
-    _wait(_idle, 120)
+    _wait(_idle, 300)  # slow CI runners (macOS VideoToolbox) finish the background renders later
     config.update(auto_analyze=None, easy_swear_strict=None)
     for d in set(config.workspace_dir().iterdir()) - before:
         if d.is_dir():

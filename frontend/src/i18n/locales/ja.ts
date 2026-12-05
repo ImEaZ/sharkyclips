@@ -2357,7 +2357,7 @@ const ja: Record<string, string> = {
   "easy2.cap_title": "キャプションの単語を修正",
   "easy2.cap_hint": "誤った単語にタップし、正しいものを入力します。SharkyClips はこれを次のクリップ用に記憶します。",
   "easy2.cap_edit": "\"{w}\" を修正",
-  "easy2.cap_swear": "語られた言葉",
+  "easy2.cap_swear": "ピー音の単語",
   "easy2.cap_fixed": "キャプション修正：クリップが再作成中",
   "easy2.cap_learned": "学習済み：「{a}」→「{b}」（以降のクリップすべて）",
   "easy2.cap_learned_glossary": "学習済み：「{a}」→「{b}」「{b}」が辞書に登録されました",
