@@ -170,6 +170,19 @@ def _platforms_view() -> dict:
     return out
 
 
+def title_choice(project: Project, cand: dict, data: dict | None = None, items: dict | None = None) -> dict:
+    """1.2.89: the clip's 3 title options and which one is its title now (None = your own title)."""
+    from .. import youtube
+    from ..titles import options
+
+    pub = cand.get("publish") or {}
+    if not pub.get("title_options"):
+        return {"options": [], "pick": None}
+    cur = _title(project, cand, data if data is not None else E.load(project), items if items is not None else P.load())
+    # letters only: a saved preview title ("... 🔥 #Shorts", ALL CAPS) is still that option
+    return options.view(pub, cur, norm=lambda x: options.key(youtube.clean_text(str(x or ""), 100)))
+
+
 def board(project: Project) -> dict:
     from . import easy as WE
 
@@ -195,6 +208,7 @@ def board(project: Project) -> dict:
             else {"kind": "source"} if has_source else {"kind": "none"},
             "status": _status(posts), "posts": posts,
             "manual": bool(c.get("manual")),  # 1.2.85: made by hand (badge "Manual", no score)
+            "title_choice": title_choice(project, c, data, items),  # 1.2.89: 3 options, one tap
         })
     meta = project.load_meta()
     from .. import history, languages

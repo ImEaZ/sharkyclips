@@ -70,7 +70,10 @@ def _ingest_file(path_text: str) -> tuple[Project, dict]:
         console.print(f"Source {'linked' if method == 'hardlink' else 'copied'} -> {dest}")
     else:
         console.print(f"Source already in workspace: {existing.name}")
-    return project, {"type": "file", "value": str(src), "title": src.stem}
+    from .game.lolmatch import file_times
+
+    # 1.2.89: the original's times (when the recording started / ended) find its LoL match data
+    return project, {"type": "file", "value": str(src), "title": src.stem, "file_times": file_times(src)}
 
 
 # ------------------------------------------------------------------------ URL
@@ -331,4 +334,8 @@ def ingest(source: str, mode: str = "gaming") -> Project:
         "sharkyclips_version": __version__,
     }
     project.save_meta(meta)
+    if src_info.get("type") == "file":
+        from .game import lolmatch
+
+        lolmatch.attach(project)  # 1.2.89: the LoL match events of this recording (when there are)
     return project

@@ -2054,6 +2054,28 @@ def api_publish_regenerate(project_id: str, cid: str) -> dict:
     return submit_titles(project.id, cid).to_dict()
 
 
+@app.get("/api/lol/status")
+def api_lol_status() -> dict:
+    """1.2.89: the LoL match recorder: state, last match file, its CPU use (diagnostics)."""
+    from ..game import lolive
+
+    return lolive.status()
+
+
+@app.get("/api/projects/{project_id}/match-data")
+def api_match_data(project_id: str) -> dict:
+    """1.2.89: was LoL match data found for this video, and how sure is the match (diagnostics)."""
+    from ..game import lolmatch
+
+    project = _project(project_id)
+    p = lolmatch.events_path(project)
+    try:
+        d = read_json(p) if p.is_file() else {"used": False, "why": "not_checked"}
+    except (OSError, ValueError):
+        d = {"used": False, "why": "unreadable"}
+    return {k: v for k, v in d.items() if k != "events"} | {"events": len(d.get("events") or [])}
+
+
 @app.post("/api/projects/{project_id}/candidates/{cid}/titles/vote")
 def api_title_vote(project_id: str, cid: str, body: dict) -> dict:
     """Thumbs up / down on one title. Liked titles become few-shot examples next time."""
@@ -2938,6 +2960,14 @@ def _start_publishing() -> None:
     from .live import install as install_live
 
     install_live()  # auto clips after a stream, live markers (1.2.17)
+    try:  # 1.2.89: LoL match events from the game's local Live Client Data API (light, no GPU)
+        from ..game import lolive
+
+        lolive.install()
+    except Exception as exc:  # noqa: BLE001 - never stops the server
+        from ..ui import console
+
+        console.print(f"LoL match data: recorder not started ({exc})", markup=False)
     from .channels_api import install as install_channels
 
     install_channels(jobs)  # channel monitoring: a stream's VOD -> clips (1.2.57)

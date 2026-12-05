@@ -1,7 +1,7 @@
 // 1.2.66 "Share clips" board + 1.2.68 "share now": everything goes now, up to what YouTube
 // really allows today; a choice for the rest; manual uploads; history; free up space.
 import { req } from "./api";
-import type { ClipPosts, PostError, PostMode, Target } from "./multipost";
+import type { ClipPosts, PostError, PostMode, Target, TitleChoice } from "./multipost";
 
 export type ShareKind = "not_shared" | "scheduled" | "working" | "shared" | "failed";
 
@@ -36,6 +36,8 @@ export interface ShareCard {
   posts: ClipPosts;
   /** 1.2.85: a clip made by hand ("Manual" badge, no score) */
   manual?: boolean;
+  /** 1.2.89: 3 title options, one tap */
+  title_choice?: TitleChoice;
 }
 
 /** What YouTube really allows today (its upload bucket; 100 a day by default). */

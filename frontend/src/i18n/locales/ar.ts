@@ -3553,6 +3553,11 @@ const ar: Record<string, string> = {
   "easy2.ap_step_share": "يُنشر فورًا",
   "tts.title_assist": "TikTok Studio (نشر بالمساعدة)",
   "tts.title_semi": "TikTok Studio (نشر يدوي)",
+  "topt.label": "اقتراحات العنوان",
+  "topt.again": "اكتب من جديد",
+  "topt.writing": "جارٍ الكتابة…",
+  "topt.again_failed": "تعذّرت كتابة عناوين جديدة. تبقى العناوين القديمة.",
+  "topt.own": "يُستخدم عنوانك الخاص. اضغط على اقتراح لاستخدامه بدلًا منه.",
 };
 
 export default ar;

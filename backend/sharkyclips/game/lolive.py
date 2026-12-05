@@ -1,0 +1,646 @@
+"""League of Legends match recorder (1.2.89): the game's own Live Client Data API, read in the
+background while a match runs, so clips and titles can say exactly what happened.
+
+While "League of Legends.exe" (the match process; LeagueClient.exe is the lobby and is ignored)
+runs, SharkyClips asks the game's local API about once a second:
+
+    /liveclientdata/eventdata?eventID=N   new events (kills, multikills, ace, dragon, baron, ...)
+    /liveclientdata/gamestats             the game clock (game time -> real time)
+    /liveclientdata/activeplayername      who is playing on this PC (once)
+    /liveclientdata/allgamedata           champion, team, game mode (at the start and at the end)
+
+Only 127.0.0.1, only what the game itself shows the player, nothing is ever sent anywhere (Riot's
+rules: no information that gives an advantage). The port is 2999 by default; when that doesn't
+answer, the ports the match process listens on are tried. The certificate is self-signed.
+
+When the match ends (GameEnd event, the game closes or crashes, the API goes silent) the events go
+into one JSON file: <settings>/lol_matches/ (always, the matcher reads it) and next to the
+recordings (the watched / OBS recording folder) when there is one. Spectator / replay games are not
+recorded (there is no active player). A partial file is kept every few seconds, so a SharkyClips
+crash keeps what it saw (finished on the next start).
+
+Light by design: no GPU, one or two small requests a second while a match runs, a cheap process
+check every few seconds otherwise; heavy jobs still stop for the game (governor), this doesn't.
+Every step is logged as one line ("LoL match data: ..."), and status() / <settings>/lol_matches/
+recorder.json say what happened last (the next real match can be checked afterwards).
+"""
+
+from __future__ import annotations
+
+import http.client
+import json
+import os
+import ssl
+import threading
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Callable
+
+from .. import config
+from ..project import read_json, write_json_atomic
+
+GAME_EXE = "league of legends.exe"  # the match process (not LeagueClient.exe)
+DEFAULT_PORT = 2999
+POLL_S = 1.0  # one event request a second while a match runs
+IDLE_S = 4.0  # how often the process list is checked while no match runs
+CLOCK_EVERY_S = 10.0  # the game clock is re-read this often after the first samples
+LOST_S = 25.0  # the API silent this long = the match is over (crash, closed)
+SPECTATOR_TRIES = 8  # activeplayername failing this often while the game answers = spectator / replay
+PARTIAL_EVERY_S = 10.0
+FILE_VERSION = 1
+EVENT_NAMES = {"GameStart", "GameEnd", "MinionsSpawning", "FirstBrick", "FirstBlood", "TurretKilled",
+               "InhibKilled", "InhibRespawningSoon", "InhibRespawned", "DragonKill", "HeraldKill",
+               "BaronKill", "HordeKill", "AtakhanKill", "ChampionKill", "Multikill", "Ace"}
+
+_ctx = ssl.create_default_context()
+_ctx.check_hostname = False
+_ctx.verify_mode = ssl.CERT_NONE  # the game's own self-signed certificate, 127.0.0.1 only
+
+
+def matches_dir() -> Path:
+    return config.config_dir() / "lol_matches"
+
+
+def _log(text: str) -> None:
+    try:
+        from ..ui import console
+
+        console.print(f"LoL match data: {text}", markup=False)
+    except Exception:  # noqa: BLE001 - logging never breaks the recorder
+        pass
+
+
+def _iso(ts: float) -> str:
+    return datetime.fromtimestamp(ts, timezone.utc).isoformat(timespec="milliseconds")
+
+
+# ===================================================================== process + port
+
+
+class ProcessWatch:
+    """Finds the match process cheaply: only processes started since the last look get their name
+    read (the full list of pids costs about a millisecond)."""
+
+    def __init__(self, exe: str = GAME_EXE):
+        self.exe = exe.lower()
+        self.known: set[int] = set()
+        self.pid: int | None = None
+
+    def find(self) -> int | None:
+        import psutil
+
+        if self.pid is not None:
+            try:
+                p = psutil.Process(self.pid)
+                if p.is_running() and p.name().lower() == self.exe:
+                    return self.pid
+            except (psutil.Error, OSError):
+                pass
+            self.pid = None
+        try:
+            pids = set(psutil.pids())
+        except Exception:  # noqa: BLE001
+            return None
+        new = pids - self.known
+        self.known = pids
+        for pid in new:
+            try:
+                if psutil.Process(pid).name().lower() == self.exe:
+                    self.pid = pid
+                    return pid
+            except (psutil.Error, OSError):
+                continue
+        return None
+
+
+def listen_ports(pid: int | None) -> list[int]:
+    """TCP ports the process listens on (local addresses only)."""
+    if pid is None:
+        return []
+    try:
+        import psutil
+
+        p = psutil.Process(pid)
+        conns = p.net_connections(kind="tcp") if hasattr(p, "net_connections") else p.connections(kind="tcp")
+    except Exception:  # noqa: BLE001 - no access / gone
+        return []
+    out = set()
+    for c in conns:
+        if c.status == "LISTEN" and c.laddr and c.laddr.ip in ("127.0.0.1", "0.0.0.0", "::1", "::"):
+            out.add(int(c.laddr.port))
+    return sorted(out)
+
+
+def default_port() -> int | None:
+    """2999 (Riot's documented port); tests set SHARKYCLIPS_LOL_DEFAULT_PORT=0 so a real game on the
+    dev PC is never read by a test."""
+    v = os.environ.get("SHARKYCLIPS_LOL_DEFAULT_PORT")
+    if v is None:
+        return DEFAULT_PORT
+    try:
+        n = int(v)
+    except ValueError:
+        return DEFAULT_PORT
+    return n or None
+
+
+class Client:
+    """One keep-alive HTTPS connection to 127.0.0.1:<port> (no TLS handshake every second)."""
+
+    def __init__(self, port: int, timeout: float = 1.0):
+        self.port = port
+        self.timeout = timeout
+        self.conn: http.client.HTTPSConnection | None = None
+
+    def close(self) -> None:
+        if self.conn is not None:
+            try:
+                self.conn.close()
+            except Exception:  # noqa: BLE001
+                pass
+            self.conn = None
+
+    def get(self, path: str) -> tuple[int, object]:
+        """(HTTP status, parsed JSON or None). Raises OSError when nothing answers."""
+        for attempt in (0, 1):
+            if self.conn is None:
+                self.conn = http.client.HTTPSConnection("127.0.0.1", self.port, timeout=self.timeout, context=_ctx)
+            try:
+                self.conn.request("GET", path, headers={"Accept": "application/json"})
+                r = self.conn.getresponse()
+                body = r.read()
+            except (OSError, http.client.HTTPException) as exc:
+                self.close()
+                if attempt:
+                    raise OSError(str(exc)) from exc
+                continue
+            try:
+                data = json.loads(body.decode("utf-8", "replace")) if body else None
+            except ValueError:
+                data = None
+            return r.status, data
+        raise OSError("no answer")
+
+
+def probe(port: int, timeout: float = 0.5) -> bool:
+    """Does a Live Client Data API answer on this port?"""
+    c = Client(port, timeout)
+    try:
+        st, data = c.get("/liveclientdata/gamestats")
+        return st == 200 and isinstance(data, dict) and "gameTime" in data
+    except OSError:
+        return False
+    finally:
+        c.close()
+
+
+def find_port(pid: int | None, first: int | None = None) -> int | None:
+    tried = []
+    first = default_port() if first is None else (first or None)
+    if first:
+        tried.append(first)
+        if probe(first):
+            return first
+    for port in listen_ports(pid):
+        if port in tried:
+            continue
+        tried.append(port)
+        if probe(port):
+            return port
+    return None
+
+
+# ===================================================================== one match
+
+
+def _names_of(entry: dict) -> set[str]:
+    out = set()
+    for k in ("summonerName", "riotId", "riotIdGameName"):
+        v = str(entry.get(k) or "").strip()
+        if v:
+            out.add(v.casefold())
+            out.add(v.split("#", 1)[0].casefold())
+    return out
+
+
+class Match:
+    """What one match collected (written as the match file)."""
+
+    def __init__(self, port: int, now: float):
+        self.port = port
+        self.started_seen = now  # when SharkyClips first saw it
+        self.events: list[dict] = []
+        self.last_id = -1
+        self.offsets: list[float] = []  # wall time - game time samples
+        self.player: str | None = None
+        self.player_names: set[str] = set()
+        self.champion: str | None = None
+        self.team: str | None = None
+        self.mode: str | None = None
+        self.map: str | None = None
+        self.result: str | None = None
+        self.spectator = False
+        self.ap_fails = 0
+        self.obs_start: float | None = None
+        self.last_ok = now
+        self.last_clock = 0.0
+        self.last_partial = 0.0
+        self.end_reason: str | None = None
+        self.polls = 0
+        self.errors = 0
+
+    def game_start(self) -> float | None:
+        if not self.offsets:
+            return None
+        s = sorted(self.offsets)
+        return s[len(s) // 2]
+
+    def to_dict(self) -> dict:
+        start = self.game_start()
+        evs = []
+        for e in self.events:
+            x = dict(e)
+            if start is not None:
+                x["wall"] = round(start + float(e.get("EventTime") or 0), 3)
+            evs.append(x)
+        return {
+            "version": FILE_VERSION, "kind": "lol_live_events", "source": "Live Client Data API (127.0.0.1)",
+            "player": self.player, "champion": self.champion, "team": self.team, "mode": self.mode,
+            "map": self.map, "result": self.result,
+            "game_start_wall": round(start, 3) if start is not None else None,
+            "game_start_iso": _iso(start) if start is not None else None,
+            "clock_samples": len(self.offsets),
+            "clock_spread_s": round(max(self.offsets) - min(self.offsets), 3) if len(self.offsets) > 1 else None,
+            "obs_record_start": round(self.obs_start, 3) if self.obs_start else None,
+            "seen_from": _iso(self.started_seen), "seen_to": _iso(self.last_ok),
+            "end_reason": self.end_reason, "events": evs,
+        }
+
+
+# ===================================================================== the recorder
+
+
+class Recorder:
+    """tick() does one step (the thread calls it in a loop; tests call it directly)."""
+
+    def __init__(self, find_pid: Callable[[], int | None] | None = None,
+                 port_first: int | None = None, record_dirs: Callable[[], list[str]] | None = None,
+                 out_dir: Callable[[], Path] | None = None, clock: Callable[[], float] = time.time,
+                 obs_status: Callable[[], dict | None] | None = None):
+        self._pw = ProcessWatch()
+        self.find_pid = find_pid or self._pw.find
+        self.port_first = port_first
+        self.record_dirs = record_dirs or _record_dirs
+        self.out_dir = out_dir or matches_dir
+        self.clock = clock
+        self.obs_status = obs_status if obs_status is not None else _obs_status
+        self.match: Match | None = None
+        self.client: Client | None = None
+        self.pid: int | None = None
+        self.state = "idle"  # idle | waiting_api | recording | spectator | ended
+        self.last_file: str | None = None
+        self.last_note: str | None = None
+        self.last_port: int | None = None
+        self.port_tries = 0
+        self.cpu_s = 0.0
+        self.ticks = 0
+        self.started = clock()
+        self._stop = threading.Event()
+        self._thread: threading.Thread | None = None
+        self._lock = threading.RLock()
+
+    # ---------------------------------------------------------------- lifecycle
+    def start(self) -> None:
+        if self._thread is not None:
+            return
+        self.recover()
+        self._thread = threading.Thread(target=self._loop, name="sharkyclips-lol-events", daemon=True)
+        self._thread.start()
+
+    def stop(self) -> None:
+        self._stop.set()
+        if self._thread is not None:
+            self._thread.join(timeout=5)
+            self._thread = None
+        with self._lock:
+            if self.match is not None:
+                self._finish("app_closed")
+
+    def _loop(self) -> None:
+        while not self._stop.is_set():
+            try:
+                wait = self.tick()
+            except Exception as exc:  # noqa: BLE001 - the recorder never stops the app
+                self.last_note = f"error: {exc}"[:200]
+                wait = IDLE_S
+            self._stop.wait(wait)
+
+    # ---------------------------------------------------------------- one step
+    def tick(self) -> float:
+        """One step; returns how long to wait before the next one."""
+        t_cpu = time.thread_time()
+        with self._lock:
+            try:
+                return self._tick()
+            finally:
+                self.cpu_s += time.thread_time() - t_cpu
+                self.ticks += 1
+
+    def _tick(self) -> float:
+        now = self.clock()
+        pid = self.find_pid()
+        if pid is None:
+            if self.match is not None:
+                self._finish("game_closed")
+            if self.state != "idle":
+                self.state = "idle"
+                self._close_client()
+            self.pid = None
+            return IDLE_S
+        if pid != self.pid:  # a new match process
+            if self.match is not None:
+                self._finish("game_closed")
+            self.pid = pid
+            self.state = "waiting_api"
+            self.port_tries = 0
+            self._close_client()
+            _log(f"match process found (pid {pid}), looking for the game's local data")
+        if self.state in ("ended", "spectator"):
+            return IDLE_S
+        if self.client is None:
+            port = find_port(pid, self.port_first)
+            self.port_tries += 1
+            if port is None:
+                if self.port_tries in (1, 15):
+                    _log("the game's local data doesn't answer yet (loading screen?)")
+                self.last_note = "no_api"
+                return IDLE_S if self.port_tries > 30 else 2.0
+            self.client = Client(port)
+            self.last_port = port
+            self.match = Match(port, now)
+            self.state = "recording"
+            _log(f"reading match events on 127.0.0.1:{port}")
+        return self._poll(now)
+
+    def _poll(self, now: float) -> float:
+        m, c = self.match, self.client
+        assert m is not None and c is not None
+        m.polls += 1
+        try:
+            if not m.player and not m.spectator:
+                st, name = c.get("/liveclientdata/activeplayername")
+                if st == 200 and isinstance(name, str) and name.strip():
+                    m.player = name.strip()
+                    m.player_names = {m.player.casefold(), m.player.split("#", 1)[0].casefold()}
+                    self._game_info(m, c)
+                else:
+                    m.ap_fails += 1
+                    if m.ap_fails >= SPECTATOR_TRIES:
+                        m.spectator = True
+            if m.spectator:  # watching someone else's game / a replay: nothing of yours to record
+                _log("spectator or replay game: not recorded")
+                self.state = "spectator"
+                self.match = None
+                self.last_note = "spectator"
+                self._close_client()
+                return IDLE_S
+            if not m.offsets or len(m.offsets) < 5 or now - m.last_clock >= CLOCK_EVERY_S:
+                t0 = self.clock()
+                st, gs = c.get("/liveclientdata/gamestats")
+                t1 = self.clock()
+                if st == 200 and isinstance(gs, dict) and gs.get("gameTime") is not None:
+                    m.offsets.append((t0 + t1) / 2 - float(gs["gameTime"]))
+                    m.offsets = m.offsets[-60:]
+                    m.mode = gs.get("gameMode") or m.mode
+                    m.map = gs.get("mapName") or m.map
+                    m.last_clock = now
+            st, data = c.get(f"/liveclientdata/eventdata?eventID={m.last_id + 1}")
+            if st != 200 or not isinstance(data, dict):
+                raise OSError(f"eventdata HTTP {st}")
+            for e in data.get("Events") or []:
+                if not isinstance(e, dict):
+                    continue
+                eid = int(e.get("EventID", -1))
+                if eid <= m.last_id:
+                    continue
+                m.last_id = eid
+                if e.get("EventName") not in EVENT_NAMES:
+                    continue
+                m.events.append({**e, "seen": round(now, 3)})
+                if e.get("EventName") == "GameEnd":
+                    m.result = str(e.get("Result") or "") or None
+            m.last_ok = now
+        except OSError as exc:
+            m.errors += 1
+            if now - m.last_ok >= LOST_S:
+                self._finish("api_silent")
+                self.state = "ended"
+                return IDLE_S
+            self.last_note = f"api error: {exc}"[:200]
+            return POLL_S
+        if m.result:
+            self._game_info(m, c)
+            self._finish("game_end")
+            self.state = "ended"
+            return IDLE_S
+        if now - m.last_partial >= PARTIAL_EVERY_S:
+            m.last_partial = now
+            self._write_partial(m)
+        return POLL_S
+
+    def _game_info(self, m: Match, c: Client) -> None:
+        try:
+            st, d = c.get("/liveclientdata/allgamedata")
+        except OSError:
+            return
+        if st != 200 or not isinstance(d, dict):
+            return
+        gd = d.get("gameData") or {}
+        m.mode = gd.get("gameMode") or m.mode
+        m.map = gd.get("mapName") or m.map
+        for p in d.get("allPlayers") or []:
+            if not isinstance(p, dict):
+                continue
+            names = _names_of(p)
+            if names & m.player_names:
+                m.champion = p.get("championName") or m.champion
+                m.team = p.get("team") or m.team
+                m.player_names |= names
+        if m.obs_start is None:
+            try:
+                rs = self.obs_status()
+            except Exception:  # noqa: BLE001
+                rs = None
+            if rs and rs.get("active") and rs.get("ms"):
+                m.obs_start = self.clock() - float(rs["ms"]) / 1000.0
+
+    # ---------------------------------------------------------------- files
+    def _partial_path(self) -> Path:
+        return self.out_dir() / "in_progress.json"
+
+    def _write_partial(self, m: Match) -> None:
+        try:
+            d = m.to_dict()
+            d["player_names"] = sorted(m.player_names)
+            write_json_atomic(self._partial_path(), d)
+        except OSError:
+            pass
+
+    def _finish(self, reason: str) -> None:
+        m = self.match
+        self.match = None
+        self._close_client()
+        if m is None:
+            return
+        m.end_reason = reason
+        game_events = [e for e in m.events if e.get("EventName") not in ("GameStart", "MinionsSpawning")]
+        if not game_events and not m.result:
+            _log(f"match ended ({reason}) without events: no file written")
+            self.last_note = f"no_events:{reason}"
+            self._partial_path().unlink(missing_ok=True)
+            return
+        d = m.to_dict()
+        d["player_names"] = sorted(m.player_names)
+        self.last_file = write_match(d, self.out_dir(), self.record_dirs())
+        self._partial_path().unlink(missing_ok=True)
+        self.last_note = f"saved:{reason}"
+        _log(f"saved {len(m.events)} events ({m.champion or '?'}, {m.mode or '?'}, "
+             f"{m.result or reason}) -> {self.last_file}")
+        self._save_status()
+
+    def _close_client(self) -> None:
+        if self.client is not None:
+            self.client.close()
+            self.client = None
+
+    def recover(self) -> None:
+        """A match file left half-written by a crash / restart becomes a real file now."""
+        p = self._partial_path()
+        try:
+            if not p.is_file():
+                return
+            d = read_json(p)
+            if d.get("events"):
+                d["end_reason"] = "interrupted"
+                self.last_file = write_match(d, self.out_dir(), self.record_dirs())
+                _log(f"finished an interrupted match file -> {self.last_file}")
+            p.unlink(missing_ok=True)
+        except (OSError, ValueError):
+            pass
+
+    # ---------------------------------------------------------------- status
+    def status(self) -> dict:
+        with self._lock:
+            up = max(1e-6, self.clock() - self.started)
+            m = self.match
+            return {"state": self.state, "pid": self.pid, "port": self.last_port, "note": self.last_note,
+                    "last_file": self.last_file, "recording": bool(m),
+                    "events": len(m.events) if m else 0, "champion": m.champion if m else None,
+                    "mode": m.mode if m else None,
+                    "cpu_percent": round(100.0 * self.cpu_s / up, 4), "ticks": self.ticks,
+                    "running": self._thread is not None}
+
+    def _save_status(self) -> None:
+        try:
+            write_json_atomic(self.out_dir() / "recorder.json",
+                              {**self.status(), "at": _iso(self.clock())})
+        except OSError:
+            pass
+
+
+def _record_dirs() -> list[str]:
+    try:
+        from .. import watch
+
+        return watch.folders()
+    except Exception:  # noqa: BLE001
+        return []
+
+
+def _obs_status() -> dict | None:
+    try:
+        from .. import obs
+
+        return obs.record_status(timeout=0.8)
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def file_name(d: dict) -> str:
+    ts = d.get("game_start_wall") or time.time()
+    stamp = datetime.fromtimestamp(float(ts)).strftime("%Y-%m-%d_%H-%M-%S")
+    return f"lol-match_{stamp}.events.json"
+
+
+def write_match(d: dict, out: Path, record_dirs: list[str]) -> str:
+    """The match file into <settings>/lol_matches (always) and next to the recordings (when the
+    recording folder exists). Returns the path next to the recordings, else the settings one."""
+    name = file_name(d)
+    out.mkdir(parents=True, exist_ok=True)
+    main = out / name
+    write_json_atomic(main, d)
+    shown = str(main)
+    for folder in record_dirs[:1]:
+        try:
+            f = Path(folder)
+            if f.is_dir():
+                write_json_atomic(f / name, d)
+                shown = str(f / name)
+        except OSError:
+            continue
+    return shown
+
+
+def list_matches(extra_dirs: list[Path] | None = None) -> list[tuple[Path, dict]]:
+    """Every match file SharkyClips knows (settings folder + extra folders), newest first, each once."""
+    seen: dict[str, tuple[Path, dict]] = {}
+    for folder in [matches_dir(), *(extra_dirs or [])]:
+        try:
+            files = sorted(Path(folder).glob("lol-match_*.events.json"))
+        except OSError:
+            continue
+        for p in files:
+            if p.name in seen:
+                continue
+            try:
+                d = read_json(p)
+            except (OSError, ValueError):
+                continue
+            if d.get("kind") == "lol_live_events":
+                seen[p.name] = (p, d)
+    return sorted(seen.values(), key=lambda x: -float(x[1].get("game_start_wall") or 0))
+
+
+# ===================================================================== the app's one recorder
+
+_recorder: Recorder | None = None
+
+
+def install() -> Recorder | None:
+    """Started with the web server (not in tests: SHARKYCLIPS_LIVE_LOOP=0 / SHARKYCLIPS_LOL_EVENTS=0)."""
+    global _recorder
+    if os.environ.get("SHARKYCLIPS_LIVE_LOOP") == "0" or os.environ.get("SHARKYCLIPS_LOL_EVENTS") == "0":
+        return None
+    if config.get("lol_events_enabled") is False:
+        return None
+    if _recorder is None:
+        _recorder = Recorder()
+        _recorder.start()
+        _log("recorder on (waits for a League of Legends match)")
+    return _recorder
+
+
+def get() -> Recorder | None:
+    return _recorder
+
+
+def status() -> dict:
+    r = _recorder
+    base = r.status() if r is not None else {"state": "off", "running": False}
+    files = list_matches()
+    base["matches"] = [{"file": p.name, "champion": d.get("champion"), "mode": d.get("mode"),
+                        "result": d.get("result"), "events": len(d.get("events") or []),
+                        "start": d.get("game_start_iso"), "end_reason": d.get("end_reason")}
+                       for p, d in files[:5]]
+    return base

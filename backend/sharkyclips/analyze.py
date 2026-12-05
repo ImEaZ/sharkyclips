@@ -820,6 +820,10 @@ def analyze_project(project: Project, out_lang: str | None = None, force: bool =
                     record_speed(profile, model.model, time.perf_counter() - t0, "analysis")
                 tw = titles_mod.refilter(tw, out_lang, has_profanity,
                                          forbidden=_forbidden(gid), mild_ok=bool(mine))
+                # 1.2.89: 3 options to pick from (Write again: new ones first)
+                tw = _title_options(tw, meta, c, out_lang, facts, j, gid, used_titles,
+                                    avoid=[o.get("text") for o in (c.get("publish") or {}).get("title_options") or []]
+                                    if meta_only else ())
             except SharkyClipsError as exc:  # one bad clip must not stop the batch
                 console.print(f"[yellow]#{c['rank']}: skipped ({exc.message[:160]})[/]")
                 failed.append({"rank": c["rank"], "error": exc.message})
@@ -873,6 +877,7 @@ def analyze_project(project: Project, out_lang: str | None = None, force: bool =
                 # (the new list is already filled with event titles when the AI wrote too few)
                 old_cover = pub.get("cover_text") or ""
                 pub.update({"titles": [t["text"] for t in tw["titles"]], "title_styles": [t["style"] for t in tw["titles"]],
+                            "title_options": tw.get("options") or [],
                             "title_checks": tw.get("checks"), "hashtags": hashtags, "tags": tags,
                             "cover_text": cover_text or old_cover, "language": out_lang,
                             "metadata_at": datetime.now(timezone.utc).isoformat(timespec="seconds")})
@@ -890,6 +895,7 @@ def analyze_project(project: Project, out_lang: str | None = None, force: bool =
                                    "trend_fit": calibrate(j["trend_fit_score"]), "length_fit": lf},
                     "titles": [t["text"] for t in tw["titles"]],
                     "title_styles": [t["style"] for t in tw["titles"]],
+                    "title_options": tw.get("options") or [],
                     "title_checks": tw.get("checks"),
                     "hashtags": hashtags, "tags": tags,
                     "hook_text": tw["hook_text"] or " ".join(j["hook_text"].split()[:5]),
@@ -1248,12 +1254,30 @@ def regenerate_titles(project: Project, cid: str) -> dict:
         tw = _write_titles(model, meta, mode, c, transcript, out_lang, j, gl, others,
                            avoid=list(pub["titles"]), temperature=0.95, fast=llm.fast_analysis(),
                            game=game, facts=facts, bank=bank, mine=mine)
+    tw = _title_options(tw, meta, c, out_lang, facts, j, game["id"] if gaming else None, others,
+                        avoid=[o.get("text") for o in pub.get("title_options") or []] or list(pub["titles"][:3]))
     if tw["titles"]:
         pub["titles"] = [t["text"] for t in tw["titles"]]
         pub["title_styles"] = [t["style"] for t in tw["titles"]]
+        pub["title_options"] = tw.get("options") or []
         pub["title_checks"] = tw["checks"]
     write_json_atomic(hl_path, hl)
     return pub
+
+
+def _title_options(tw: dict, meta: dict, c: dict, lang: str, facts: dict | None, j: dict, gid: str | None,
+                   used: list[str], avoid=()) -> dict:
+    """1.2.89: the title system's list with 3 different options first (safe titles fill up)."""
+    from .titles import options, quality, templates
+
+    try:
+        extra = templates.titles(c, None, lang)
+    except Exception:  # noqa: BLE001
+        extra = []
+    return options.with_options(tw, facts=facts or {}, moment=j.get("moment_type"), lang=lang,
+                                what=j.get("what_happens") or "",
+                                champion=quality.champion_in(meta.get("title") or "", gid),
+                                used=used, avoid=[a for a in avoid if a], extra=extra)
 
 
 def _regen_setup(project: Project, cid: str) -> dict:

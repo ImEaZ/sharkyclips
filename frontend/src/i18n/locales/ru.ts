@@ -3676,6 +3676,11 @@ const ru: Record<string, string> = {
   "easy2.ap_step_share": "Публикуется сразу",
   "tts.title_assist": "TikTok Studio (публикация с помощью)",
   "tts.title_semi": "TikTok Studio (публикация вручную)",
+  "topt.label": "Варианты названия",
+  "topt.again": "Написать заново",
+  "topt.writing": "Пишем…",
+  "topt.again_failed": "Не удалось написать новые названия. Старые остаются.",
+  "topt.own": "Используется ваше название. Нажмите на вариант, чтобы выбрать его.",
 };
 
 export default ru;

@@ -3574,6 +3574,11 @@ const tr: Record<string, string> = {
   "easy2.ap_step_share": "Hemen paylaşılır",
   "tts.title_assist": "TikTok Studio (destekli paylaşım)",
   "tts.title_semi": "TikTok Studio (elle paylaşım)",
+  "topt.label": "Başlık seçenekleri",
+  "topt.again": "Yeniden yaz",
+  "topt.writing": "Yazılıyor…",
+  "topt.again_failed": "Yeni başlıklar yazılamadı. Eskiler duruyor.",
+  "topt.own": "Kendi yazdığın başlık kullanılıyor. Yerine kullanmak için bir seçeneğe dokun.",
 };
 
 export default tr;

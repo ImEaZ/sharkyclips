@@ -29,10 +29,16 @@ class GameSignal(Signal):
     version = 1
 
     def check(self, ctx) -> None:
-        from ...game import SCANNABLE, ocr, resolve
+        from ...game import SCANNABLE, lolmatch, ocr, resolve
 
         info = resolve(ctx.project)
         ctx.game_info = info
+        ctx.live_match = None
+        if info["game"] in ("lol", None) and info["choice"] in ("auto", "lol"):
+            # 1.2.89: the game's own match events (exact), no screen reading needed
+            ctx.live_match = lolmatch.ensure(ctx.project)
+            if ctx.live_match is not None:
+                return
         if not info["game"]:
             if info["choice"] == "other":
                 raise SignalUnavailable("game set to Other")
@@ -49,15 +55,20 @@ class GameSignal(Signal):
         from ...ui import time_progress
 
         info = ctx.game_info
-        gid = info["game"]
-        with time_progress() as prog:
-            task = prog.add_task("Reading the game HUD", total=ctx.duration)  # job stage "reading_hud"
-            sc = game.scan(ctx.project, gid, on_progress=lambda d, _total: prog.update(task, completed=d))
-        try:
-            hits, sound_info = game.sound_matches(ctx.project, gid)
-        except Exception as exc:  # a broken reference clip must not stop the analysis
-            hits, sound_info = [], {"error": str(exc)}
-        events = game.combine(gid, sc, hits)
+        live = getattr(ctx, "live_match", None)
+        if live is not None:
+            gid, sc, sound_info = "lol", {"stats": {}}, {}
+            events = [dict(e) for e in live["events"]]
+        else:
+            gid = info["game"]
+            with time_progress() as prog:
+                task = prog.add_task("Reading the game HUD", total=ctx.duration)  # job stage "reading_hud"
+                sc = game.scan(ctx.project, gid, on_progress=lambda d, _total: prog.update(task, completed=d))
+            try:
+                hits, sound_info = game.sound_matches(ctx.project, gid)
+            except Exception as exc:  # a broken reference clip must not stop the analysis
+                hits, sound_info = [], {"error": str(exc)}
+            events = game.combine(gid, sc, hits)
 
         n = ctx.n
         scores = np.zeros(n)
@@ -85,8 +96,11 @@ class GameSignal(Signal):
             value = e.get("value") if e["code"] == "df_multikill" else e.get("champion")
             reasons.append(ReasonEvent(float(e["t"]), e["code"], value, float(e["strength"])))
         return SignalResult(self.name, scores, reasons, {
-            "game": gid, "detected_by": info["why"], "events": len(events), "spans": spans,
-            "champion": game.champion_name(sc),
+            "game": gid, "detected_by": "LoL match data" if live is not None else info["why"],
+            "events": len(events), "spans": spans,
+            "champion": live.get("champion") if live is not None else game.champion_name(sc),
+            **({"live": {"confidence": live["confidence"], "clues": live.get("clues"),
+                         "matches": [m["file"] for m in live.get("matches") or []]}} if live is not None else {}),
             "scan": {k: sc["stats"].get(k) for k in ("decoder", "seconds", "speed", "ocr_calls")},
             "sounds": len(sound_info.get("clips", [])),
         })

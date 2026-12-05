@@ -3619,6 +3619,11 @@ const de: Record<string, string> = {
   "easy2.ap_step_share": "Sofort geteilt",
   "tts.title_assist": "TikTok Studio (unterstütztes Posten)",
   "tts.title_semi": "TikTok Studio (Posten von Hand)",
+  "topt.label": "Titelvorschläge",
+  "topt.again": "Neu schreiben",
+  "topt.writing": "Wird geschrieben…",
+  "topt.again_failed": "Die neuen Titel konnten nicht geschrieben werden. Die alten bleiben.",
+  "topt.own": "Dein eigener Titel wird verwendet. Tippe auf einen Vorschlag, um ihn stattdessen zu nehmen.",
 };
 
 export default de;

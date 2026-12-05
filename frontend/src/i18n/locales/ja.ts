@@ -3783,6 +3783,11 @@ const ja: Record<string, string> = {
   "easy2.ap_step_share": "すぐに共有",
   "tts.title_assist": "TikTok Studio（アシスト投稿）",
   "tts.title_semi": "TikTok Studio（手動投稿）",
+  "topt.label": "タイトル候補",
+  "topt.again": "書き直す",
+  "topt.writing": "作成中…",
+  "topt.again_failed": "新しいタイトルを作れませんでした。前のタイトルのままです。",
+  "topt.own": "自分で書いたタイトルを使っています。候補をタップすると切り替わります。",
 };
 
 export default ja;

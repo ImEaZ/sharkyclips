@@ -372,13 +372,24 @@ WHAT_TITLES_TR = [
     (r"\b(laugh|joke|funny)", ["BU ANA GÜLMEKTEN ÖLDÜK!"]),
     (r"\b(bug|glitch)", ["OYUN BUG'A GİRDİ!"]),
 ]
-EVENT_TITLES_EN = {
-    "lol_pentakill": ["PENTAKILL WITH {c}!", "PENTAKILL! I TOOK ALL FIVE!"],
-    "lol_baron_steal": ["WE STOLE BARON!"], "lol_victory": ["WE WON THE GAME!"], "lol_ace": ["ACE! TEAM WIPED!"],
+EVENT_TITLES_EN = {  # 1.2.89: every LoL event (the match data says exactly what happened)
+    "lol_pentakill": ["PENTAKILL WITH {c}!", "PENTAKILL! I TOOK ALL FIVE!", "ALL FIVE DOWN!"],
+    "lol_quadrakill": ["QUADRA KILL WITH {c}!", "ONE KILL AWAY FROM A PENTA!", "FOUR DOWN IN SECONDS!"],
+    "lol_triplekill": ["TRIPLE KILL WITH {c}!", "THREE DOWN IN SECONDS!", "TRIPLE KILL!"],
+    "lol_doublekill": ["DOUBLE KILL WITH {c}!", "TWO AT ONCE!", "DOUBLE KILL!"],
+    "lol_ace": ["ACE! TEAM WIPED!", "THEIR WHOLE TEAM IS GONE!", "WE GOT THE ACE!"],
+    "lol_shutdown": ["SHUTDOWN WITH {c}!", "I TOOK THE BOUNTY!"],
+    "lol_first_blood": ["FIRST BLOOD WITH {c}!", "FIRST BLOOD IS MINE!"],
+    "lol_baron_steal": ["WE STOLE BARON!", "BARON STEAL!", "STOLEN AT THE LAST SECOND!"],
+    "lol_dragon_steal": ["WE STOLE THE DRAGON!", "DRAGON STEAL!"],
+    "lol_baron": ["WE TOOK BARON!", "BARON IS OURS!"],
+    "lol_victory": ["WE WON THE GAME!", "VICTORY!"],
+    "lol_defeat": ["WE LOST THE GAME!"],
 }
 MOMENT_TITLES_EN = {
-    "fail": ["I DIED OUT OF NOWHERE!"], "funny": ["WE COULD NOT STOP LAUGHING!"], "skill": ["WHAT A PLAY!"],
-    "other": ["THIS MOMENT!"],
+    "fail": ["I DIED OUT OF NOWHERE!", "HOW DID I DIE THERE?!"], "funny": ["WE COULD NOT STOP LAUGHING!", "THIS IS TOO FUNNY!"],
+    "skill": ["WHAT A PLAY!", "{c} OUTPLAY!", "CLEAN PLAY!"], "exciting": ["THE FIGHT EXPLODED!", "TOTAL CHAOS!"],
+    "other": ["THIS MOMENT!", "YOU HAVE TO SEE THIS!", "WATCH UNTIL THE END!", "WHAT JUST HAPPENED?!"],
 }
 
 

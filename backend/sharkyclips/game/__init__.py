@@ -97,6 +97,15 @@ def champion_name(scan_result: dict) -> str | None:
     return None if c.get("unconfirmed") else c.get("name")
 
 
+def _has_match_data(project: Project) -> bool:
+    try:
+        from . import lolmatch
+
+        return lolmatch.load(project) is not None
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def resolve(project: Project) -> dict:
     meta = project.load_meta()
     choice = meta.get("game") or "auto"
@@ -113,6 +122,8 @@ def resolve(project: Project) -> dict:
         if transcript is not None:
             meta["game_detect"] = {"key": tkey, "game": detected, "why": why}
             project.save_meta(meta)
+    if choice == "auto" and detected != "lol" and _has_match_data(project):
+        detected, why = "lol", "LoL match data"  # 1.2.89: the game's own events say it was LoL
     game = detected if choice == "auto" else (None if choice == "other" else choice)
     return {"choice": choice, "game": game, "detected": detected, "why": why,
             "name": presets.GAMES.get(game or "", None)}

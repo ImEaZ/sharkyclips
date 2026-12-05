@@ -3524,6 +3524,11 @@ const zh: Record<string, string> = {
   "easy2.ap_step_share": "立即分享",
   "tts.title_assist": "TikTok Studio（辅助发布）",
   "tts.title_semi": "TikTok Studio（手动发布）",
+  "topt.label": "标题备选",
+  "topt.again": "重新写",
+  "topt.writing": "正在写…",
+  "topt.again_failed": "无法写出新标题，旧标题保留。",
+  "topt.own": "正在使用你自己的标题。点一个备选即可改用它。",
 };
 
 export default zh;

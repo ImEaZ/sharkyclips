@@ -9,6 +9,209 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## [1.2.89] - 2026-12-05
+SharkyClips now knows what really happened in your League of Legends matches: kills, multikills, aces, dragons and barons. Clips are found with this exact information, and every clip now has 3 title ideas you can pick with one tap.
+
+### New
+- **Match moments from League of Legends:** while you play, SharkyClips quietly notes every kill, multikill, ace, dragon, baron and first blood with its time. It only reads what the game already shows you on your own computer and never sends it anywhere.
+- **Better clips from your matches:** when you add the recording of that match, SharkyClips finds its match notes by itself. Your own kills, multikills, steals and aces push a clip up, and the clip starts early enough to show how the moment began. Funny moments without kills are still found as before.
+- **Titles that say what happened:** titles can now name your champion and the real event, for example "PENTAKILL WITH VIKTOR". When there was no such event, no title says so.
+- **3 title ideas for every clip:** the clip card and the share screen show the 3 best title ideas. One tap picks one, and that title is used when you share. If you don't tap anything, the best one is used. "Write again" brings 3 new ideas. Clips you cut yourself get them too.
+
+### Improved
+- **Very light:** listening to a match uses almost no computer power (less than 1% of one processor core) and never uses the graphics card, so your game is not affected. Heavy work still stops while you play.
+- **Safe matching:** when SharkyClips is not sure that a recording and a match belong together, it doesn't use the match notes. A clip is never placed at the wrong moment.
+- **Problems handled:** if the game closes or crashes, the moments up to that point are kept. Games you only watch (as a spectator or a replay) are not saved.
+- **Your own title stays:** a title you typed is never replaced by new ideas. Tap an idea only when you want it.
+
+<!-- lang:tr -->
+**Türkçe**
+
+SharkyClips artık League of Legends maçlarında gerçekten ne olduğunu biliyor: kill'ler, multikill'ler, ace'ler, ejderler ve baronlar. Klipler bu kesin bilgiyle bulunuyor ve her klibin artık tek dokunuşla seçebileceğin 3 başlık fikri var.
+
+### Yeni
+- **League of Legends'tan maç anları:** sen oynarken SharkyClips her kill'i, multikill'i, ace'i, ejderi, baronu ve ilk kanı zamanıyla birlikte sessizce not ediyor. Sadece oyunun zaten kendi bilgisayarında sana gösterdiklerini okuyor ve hiçbir yere göndermiyor.
+- **Maçlarından daha iyi klipler:** o maçın kaydını eklediğinde SharkyClips maç notlarını kendisi buluyor. Kendi kill'lerin, multikill'lerin, çalmaların ve ace'lerin klibi öne çıkarıyor; klip, anın nasıl başladığını gösterecek kadar erken başlıyor. Kill olmayan komik anlar eskisi gibi bulunmaya devam ediyor.
+- **Ne olduğunu söyleyen başlıklar:** başlıklar artık şampiyonunu ve gerçek olayı söyleyebiliyor, örneğin "VIKTOR İLE PENTAKILL". Böyle bir olay olmadıysa hiçbir başlık bunu iddia etmiyor.
+- **Her klip için 3 başlık fikri:** klip kartı ve paylaşım ekranı en iyi 3 başlık fikrini gösteriyor. Tek dokunuşla birini seçiyorsun, paylaşırken o başlık kullanılıyor. Hiçbirine dokunmazsan en iyisi kullanılıyor. "Yeniden yaz" 3 yeni fikir getiriyor. Kendi kestiğin kliplerde de var.
+
+### İyileştirmeler
+- **Çok hafif:** maçı dinlemek neredeyse hiç bilgisayar gücü kullanmıyor (bir işlemci çekirdeğinin %1'inden az) ve ekran kartını hiç kullanmıyor; oyunun etkilenmiyor. Ağır işler sen oynarken yine duruyor.
+- **Güvenli eşleştirme:** SharkyClips bir kaydın ve bir maçın birbirine ait olduğundan emin değilse maç notlarını kullanmıyor. Bir klip asla yanlış ana konmuyor.
+- **Sorunlara hazır:** oyun kapanır ya da çökerse o ana kadarki anlar saklanıyor. Sadece izlediğin maçlar (izleyici modu ya da tekrar) kaydedilmiyor.
+- **Kendi başlığın kalıyor:** kendi yazdığın başlık yeni fikirlerle asla değiştirilmiyor. Bir fikre sadece istediğinde dokun.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+SharkyClips ahora sabe lo que pasó de verdad en tus partidas de League of Legends: asesinatos, multikills, aces, dragones y barones. Los clips se encuentran con esta información exacta, y cada clip tiene ahora 3 ideas de título que eliges con un toque.
+
+### Nuevo
+- **Momentos de partida de League of Legends:** mientras juegas, SharkyClips anota en silencio cada asesinato, multikill, ace, dragón, barón y primera sangre con su hora. Solo lee lo que el juego ya te muestra en tu propio ordenador y nunca lo envía a ningún sitio.
+- **Mejores clips de tus partidas:** cuando añades la grabación de esa partida, SharkyClips encuentra sus notas solo. Tus propios asesinatos, multikills, robos y aces suben un clip, y el clip empieza lo bastante pronto para mostrar cómo empezó el momento. Los momentos divertidos sin asesinatos se siguen encontrando como antes.
+- **Títulos que dicen lo que pasó:** los títulos ahora pueden nombrar a tu campeón y el evento real, por ejemplo "PENTAKILL CON VIKTOR". Si no hubo tal evento, ningún título lo dice.
+- **3 ideas de título para cada clip:** la tarjeta del clip y la pantalla de compartir muestran las 3 mejores ideas. Un toque elige una, y ese título se usa al compartir. Si no tocas nada, se usa la mejor. "Escribir de nuevo" trae 3 ideas nuevas. Los clips que cortas tú también las tienen.
+
+### Mejoras
+- **Muy ligero:** escuchar una partida casi no usa potencia (menos del 1 % de un núcleo del procesador) y nunca usa la tarjeta gráfica, así que tu juego no se ve afectado. El trabajo pesado sigue parándose mientras juegas.
+- **Emparejamiento seguro:** si SharkyClips no está seguro de que una grabación y una partida van juntas, no usa las notas. Un clip nunca se coloca en el momento equivocado.
+- **Problemas resueltos:** si el juego se cierra o falla, se guardan los momentos hasta ese punto. Las partidas que solo ves (como espectador o repetición) no se guardan.
+- **Tu propio título se queda:** un título que escribiste nunca se cambia por ideas nuevas. Toca una idea solo cuando la quieras.
+
+</details>
+
+<details><summary>Português</summary>
+
+<!-- lang:pt -->
+O SharkyClips agora sabe o que realmente aconteceu nas suas partidas de League of Legends: abates, multikills, aces, dragões e barões. Os clipes são encontrados com essa informação exata, e cada clipe agora tem 3 ideias de título que você escolhe com um toque.
+
+### Novo
+- **Momentos da partida no League of Legends:** enquanto você joga, o SharkyClips anota em silêncio cada abate, multikill, ace, dragão, barão e primeiro abate com o horário. Ele só lê o que o jogo já mostra no seu próprio computador e nunca envia para lugar nenhum.
+- **Clipes melhores das suas partidas:** quando você adiciona a gravação daquela partida, o SharkyClips encontra as anotações sozinho. Seus próprios abates, multikills, roubos e aces sobem um clipe, e o clipe começa cedo o bastante para mostrar como o momento começou. Momentos engraçados sem abates continuam sendo encontrados como antes.
+- **Títulos que dizem o que aconteceu:** os títulos agora podem citar seu campeão e o evento real, por exemplo "PENTAKILL COM VIKTOR". Se esse evento não aconteceu, nenhum título diz isso.
+- **3 ideias de título para cada clipe:** o cartão do clipe e a tela de compartilhar mostram as 3 melhores ideias. Um toque escolhe uma, e esse título é usado ao compartilhar. Se você não tocar em nada, a melhor é usada. "Escrever de novo" traz 3 ideias novas. Clipes que você mesmo corta também têm.
+
+### Melhorias
+- **Muito leve:** ouvir uma partida quase não usa o computador (menos de 1% de um núcleo do processador) e nunca usa a placa de vídeo, então seu jogo não é afetado. O trabalho pesado continua parando enquanto você joga.
+- **Ligação segura:** se o SharkyClips não tiver certeza de que uma gravação e uma partida combinam, ele não usa as anotações. Um clipe nunca fica no momento errado.
+- **Problemas tratados:** se o jogo fechar ou travar, os momentos até ali são guardados. Partidas que você só assiste (como espectador ou replay) não são salvas.
+- **Seu próprio título fica:** um título que você digitou nunca é trocado por ideias novas. Toque numa ideia só quando quiser.
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+SharkyClips weiß jetzt, was in deinen League-of-Legends-Matches wirklich passiert ist: Kills, Multikills, Aces, Drachen und Barone. Clips werden mit diesen genauen Infos gefunden, und jeder Clip hat jetzt 3 Titelideen, die du mit einem Tippen auswählst.
+
+### Neu
+- **Match-Momente aus League of Legends:** während du spielst, notiert SharkyClips leise jeden Kill, Multikill, Ace, Drachen, Baron und First Blood mit der Zeit. Es liest nur, was das Spiel dir auf deinem eigenen Computer ohnehin zeigt, und sendet nichts irgendwohin.
+- **Bessere Clips aus deinen Matches:** wenn du die Aufnahme dieses Matches hinzufügst, findet SharkyClips die Match-Notizen von selbst. Deine eigenen Kills, Multikills, Steals und Aces heben einen Clip nach oben, und der Clip beginnt früh genug, um zu zeigen, wie der Moment anfing. Lustige Momente ohne Kills werden weiter wie bisher gefunden.
+- **Titel, die sagen, was passiert ist:** Titel können jetzt deinen Champion und das echte Ereignis nennen, zum Beispiel „PENTAKILL MIT VIKTOR“. Gab es so ein Ereignis nicht, behauptet es auch kein Titel.
+- **3 Titelideen für jeden Clip:** die Clip-Karte und der Teilen-Bildschirm zeigen die 3 besten Titelideen. Ein Tippen wählt eine aus, und dieser Titel wird beim Teilen verwendet. Tippst du nichts an, wird die beste verwendet. „Neu schreiben“ bringt 3 neue Ideen. Clips, die du selbst schneidest, bekommen sie auch.
+
+### Verbessert
+- **Sehr leicht:** das Mithören eines Matches braucht fast keine Rechenleistung (weniger als 1 % eines Prozessorkerns) und nie die Grafikkarte, dein Spiel merkt nichts davon. Schwere Arbeit pausiert weiterhin, während du spielst.
+- **Sichere Zuordnung:** ist SharkyClips nicht sicher, dass eine Aufnahme und ein Match zusammengehören, nutzt es die Notizen nicht. Ein Clip landet nie am falschen Moment.
+- **Probleme abgefangen:** wird das Spiel geschlossen oder stürzt es ab, bleiben die Momente bis dahin erhalten. Spiele, die du nur ansiehst (als Zuschauer oder Wiederholung), werden nicht gespeichert.
+- **Dein eigener Titel bleibt:** ein Titel, den du getippt hast, wird nie durch neue Ideen ersetzt. Tippe eine Idee nur an, wenn du sie willst.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+SharkyClips sait maintenant ce qui s'est vraiment passé dans vos parties de League of Legends : éliminations, multikills, aces, dragons et barons. Les clips sont trouvés avec ces informations exactes, et chaque clip a maintenant 3 idées de titre à choisir d'un toucher.
+
+### Nouveau
+- **Moments de partie de League of Legends :** pendant que vous jouez, SharkyClips note discrètement chaque élimination, multikill, ace, dragon, baron et premier sang avec son heure. Il lit seulement ce que le jeu vous montre déjà sur votre propre ordinateur et n'envoie jamais rien.
+- **De meilleurs clips de vos parties :** quand vous ajoutez l'enregistrement de cette partie, SharkyClips trouve ses notes tout seul. Vos propres éliminations, multikills, vols et aces font monter un clip, et le clip commence assez tôt pour montrer comment le moment a commencé. Les moments drôles sans élimination sont toujours trouvés comme avant.
+- **Des titres qui disent ce qui s'est passé :** les titres peuvent maintenant citer votre champion et l'événement réel, par exemple « PENTAKILL AVEC VIKTOR ». S'il n'y a pas eu un tel événement, aucun titre ne le dit.
+- **3 idées de titre pour chaque clip :** la carte du clip et l'écran de partage montrent les 3 meilleures idées. Un toucher en choisit une, et ce titre est utilisé au partage. Si vous ne touchez rien, la meilleure est utilisée. « Réécrire » apporte 3 nouvelles idées. Les clips que vous coupez vous-même en ont aussi.
+
+### Améliorations
+- **Très léger :** écouter une partie n'utilise presque rien (moins de 1 % d'un cœur du processeur) et jamais la carte graphique, votre jeu n'est donc pas gêné. Le travail lourd s'arrête toujours pendant que vous jouez.
+- **Association sûre :** si SharkyClips n'est pas sûr qu'un enregistrement et une partie vont ensemble, il n'utilise pas les notes. Un clip n'est jamais placé au mauvais moment.
+- **Problèmes gérés :** si le jeu se ferme ou plante, les moments jusque-là sont gardés. Les parties que vous regardez seulement (en spectateur ou en replay) ne sont pas enregistrées.
+- **Votre propre titre reste :** un titre que vous avez tapé n'est jamais remplacé par de nouvelles idées. Touchez une idée seulement si vous la voulez.
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+A SharkyClips most már tudja, mi történt valójában a League of Legends meccseiden: killek, multikillek, ace-ek, sárkányok és baronok. A klipeket ezzel a pontos információval találja meg, és minden klipnek most 3 címötlete van, amelyekből egy koppintással választhatsz.
+
+### Új
+- **Meccspillanatok a League of Legendsből:** amíg játszol, a SharkyClips csendben feljegyez minden killt, multikillt, ace-t, sárkányt, baront és first bloodot az idejével együtt. Csak azt olvassa, amit a játék amúgy is megmutat a saját gépeden, és soha semmit nem küld el.
+- **Jobb klipek a meccseidből:** amikor hozzáadod annak a meccsnek a felvételét, a SharkyClips magától megtalálja a jegyzeteit. A saját killjeid, multikilljeid, lopásaid és ace-eid előrébb viszik a klipet, és a klip elég korán indul ahhoz, hogy látszódjon, hogyan kezdődött a pillanat. A kill nélküli vicces pillanatokat továbbra is megtalálja.
+- **Címek, amelyek elmondják, mi történt:** a címek most megnevezhetik a championodat és a valódi eseményt, például „PENTAKILL VIKTORRAL”. Ha nem volt ilyen esemény, egyik cím sem állítja.
+- **3 címötlet minden klipre:** a klipkártya és a megosztás képernyő a 3 legjobb címötletet mutatja. Egy koppintással választasz, és megosztáskor az a cím kerül fel. Ha semmire sem koppintasz, a legjobb lesz használva. Az „Írd újra” 3 új ötletet hoz. A saját vágású klipek is megkapják.
+
+### Fejlesztések
+- **Nagyon könnyű:** a meccs figyelése szinte semmi erőt nem használ (egy processzormag kevesebb mint 1%-a) és soha nem használja a videokártyát, így a játékod nem érzi meg. A nehéz munkák továbbra is megállnak, amíg játszol.
+- **Biztonságos párosítás:** ha a SharkyClips nem biztos benne, hogy egy felvétel és egy meccs összetartozik, nem használja a jegyzeteket. Egy klip soha nem kerül rossz pillanatra.
+- **Felkészülve a hibákra:** ha a játék bezárul vagy összeomlik, az addigi pillanatok megmaradnak. A csak nézett meccseket (nézőként vagy visszajátszásként) nem menti.
+- **A saját címed marad:** az általad beírt címet új ötletek soha nem cserélik le. Csak akkor koppints egy ötletre, ha azt szeretnéd.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+Теперь SharkyClips знает, что на самом деле происходило в ваших матчах League of Legends: убийства, мультикиллы, эйсы, драконы и бароны. Клипы находятся по этим точным данным, а у каждого клипа теперь есть 3 варианта названия, которые выбираются одним нажатием.
+
+### Новое
+- **Моменты матча из League of Legends:** пока вы играете, SharkyClips тихо записывает каждое убийство, мультикилл, эйс, дракона, барона и первую кровь вместе со временем. Он читает только то, что игра и так показывает на вашем компьютере, и ничего никуда не отправляет.
+- **Лучшие клипы из ваших матчей:** когда вы добавляете запись этого матча, SharkyClips сам находит его заметки. Ваши собственные убийства, мультикиллы, кражи и эйсы поднимают клип выше, а клип начинается достаточно рано, чтобы было видно, как начался момент. Смешные моменты без убийств находятся, как и раньше.
+- **Названия, которые говорят, что случилось:** названия теперь могут назвать вашего чемпиона и настоящее событие, например «ПЕНТАКИЛЛ НА ВИКТОРЕ». Если такого события не было, ни одно название этого не утверждает.
+- **3 варианта названия для каждого клипа:** карточка клипа и экран публикации показывают 3 лучших варианта. Одно нажатие выбирает один, и это название используется при публикации. Если ничего не нажимать, используется лучшее. «Написать заново» дает 3 новых варианта. У клипов, которые вы вырезали сами, они тоже есть.
+
+### Улучшения
+- **Очень легко:** прослушивание матча почти не нагружает компьютер (меньше 1% одного ядра процессора) и никогда не использует видеокарту, так что игра не страдает. Тяжелая работа по-прежнему останавливается, пока вы играете.
+- **Надежное сопоставление:** если SharkyClips не уверен, что запись и матч связаны, он не использует заметки. Клип никогда не окажется не в том моменте.
+- **Проблемы учтены:** если игра закроется или упадет, моменты до этой точки сохраняются. Игры, которые вы только смотрите (как зритель или в повторе), не сохраняются.
+- **Ваше название остается:** название, которое вы ввели сами, никогда не заменяется новыми вариантами. Нажимайте на вариант, только когда он вам нужен.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+أصبح SharkyClips يعرف ما حدث فعلًا في مبارياتك في League of Legends: القتلات، والقتلات المتعددة، والـ Ace، والتنانين، والبارون. تُعثر على المقاطع بهذه المعلومات الدقيقة، ولكل مقطع الآن 3 أفكار للعنوان تختار منها بلمسة واحدة.
+
+### جديد
+- **لحظات المباراة من League of Legends:** أثناء اللعب، يسجّل SharkyClips بهدوء كل قتلة وقتلة متعددة وAce وتنين وبارون وأول دم مع وقتها. يقرأ فقط ما تعرضه اللعبة عليك أصلًا على حاسوبك، ولا يرسل أي شيء إلى أي مكان.
+- **مقاطع أفضل من مبارياتك:** عندما تضيف تسجيل تلك المباراة، يجد SharkyClips ملاحظاتها بنفسه. قتلاتك وقتلاتك المتعددة وسرقاتك والـ Ace الخاصة بك ترفع المقطع، ويبدأ المقطع مبكرًا بما يكفي ليُظهر كيف بدأت اللحظة. ولا تزال اللحظات المضحكة بلا قتلات تُكتشف كما في السابق.
+- **عناوين تقول ما حدث:** يمكن للعناوين الآن ذكر بطلك والحدث الحقيقي، مثل "PENTAKILL مع VIKTOR". وإن لم يحدث شيء كهذا، فلا يدّعيه أي عنوان.
+- **3 أفكار للعنوان لكل مقطع:** تعرض بطاقة المقطع وشاشة المشاركة أفضل 3 أفكار. لمسة واحدة تختار واحدة، ويُستخدم ذلك العنوان عند المشاركة. إن لم تلمس شيئًا، يُستخدم الأفضل. "اكتب من جديد" يأتي بـ 3 أفكار جديدة. والمقاطع التي تقصّها بنفسك تحصل عليها أيضًا.
+
+### تحسينات
+- **خفيف جدًا:** الاستماع إلى المباراة لا يكاد يستخدم شيئًا من قوة الحاسوب (أقل من 1% من نواة معالج واحدة) ولا يستخدم بطاقة الرسوميات أبدًا، فلا تتأثر لعبتك. ولا تزال الأعمال الثقيلة تتوقف أثناء اللعب.
+- **مطابقة آمنة:** إن لم يكن SharkyClips متأكدًا من أن التسجيل والمباراة متطابقان، فلا يستخدم الملاحظات. لا يوضع مقطع أبدًا في اللحظة الخطأ.
+- **التعامل مع المشاكل:** إذا أُغلقت اللعبة أو تعطلت، تُحفظ اللحظات حتى تلك النقطة. المباريات التي تشاهدها فقط (كمتفرج أو إعادة) لا تُحفظ.
+- **عنوانك يبقى:** العنوان الذي كتبته بنفسك لا يُستبدل أبدًا بأفكار جديدة. المس فكرة فقط عندما تريدها.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+SharkyClips 现在知道你的英雄联盟对局里真正发生了什么：击杀、多杀、团灭、小龙和大龙。剪辑会按这些准确信息来找，每个剪辑现在都有 3 个标题备选，点一下就能选。
+
+### 新功能
+- **英雄联盟的对局时刻：** 你玩的时候，SharkyClips 会悄悄记下每次击杀、多杀、团灭、小龙、大龙和一血，以及发生的时间。它只读取游戏本来就在你自己电脑上显示的内容，从不发送到任何地方。
+- **对局剪辑更好：** 当你添加这局的录像时，SharkyClips 会自己找到这局的记录。你自己的击杀、多杀、抢龙和团灭会让剪辑排得更靠前，剪辑开始得足够早，能看到这一刻是怎么开始的。没有击杀的搞笑时刻也照样能找到。
+- **标题会说出发生了什么：** 标题现在可以写出你的英雄和真实事件，例如“VIKTOR 五杀”。没发生过的事件，任何标题都不会说。
+- **每个剪辑 3 个标题备选：** 剪辑卡片和分享页面会显示最好的 3 个标题。点一下就选中，分享时就用这个标题。如果什么都不点，就用最好的那个。“重新写”会给出 3 个新标题。你自己剪的片段也有。
+
+### 改进
+- **非常轻：** 监听对局几乎不占用电脑资源（不到一个处理器核心的 1%），也从不使用显卡，不会影响游戏。你玩的时候，繁重的任务照样会暂停。
+- **安全匹配：** 如果 SharkyClips 不确定录像和对局是否对应，就不会使用这些记录。剪辑绝不会放在错误的时刻。
+- **问题已考虑：** 如果游戏关闭或崩溃，之前的时刻会被保留。你只是观看的对局（观战或回放）不会被保存。
+- **你自己的标题会保留：** 你自己写的标题绝不会被新的备选替换。只有想用时才点备选。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+SharkyClips は League of Legends の試合で本当に何が起きたかを知るようになりました：キル、マルチキル、エース、ドラゴン、バロン。この正確な情報でクリップを見つけ、すべてのクリップにワンタップで選べる 3 つのタイトル候補が付きます。
+
+### 新機能
+- **League of Legends の試合の瞬間：** プレイ中、SharkyClips はキル、マルチキル、エース、ドラゴン、バロン、ファーストブラッドを時刻と一緒に静かに記録します。ゲームがもともと自分のパソコンで見せている情報だけを読み、どこにも送りません。
+- **試合からより良いクリップ：** その試合の録画を追加すると、SharkyClips が試合の記録を自動で見つけます。自分のキル、マルチキル、スティール、エースがクリップの順位を上げ、クリップはその瞬間の始まりが分かるくらい早く始まります。キルのない面白い瞬間も、これまでどおり見つかります。
+- **何が起きたかを言うタイトル：** タイトルにチャンピオン名と本当のイベントを入れられるようになりました。例：「VIKTOR でペンタキル」。そのイベントがなければ、どのタイトルもそうは言いません。
+- **すべてのクリップに 3 つのタイトル候補：** クリップのカードと共有画面に、いちばん良い 3 つの候補が表示されます。ワンタップで選ぶと、共有のときにそのタイトルが使われます。何もタップしなければ、いちばん良い候補が使われます。「書き直す」で新しい候補が 3 つ出ます。自分で切り出したクリップにも付きます。
+
+### 改善
+- **とても軽い：** 試合の記録はパソコンの力をほとんど使わず（CPU コア 1 つの 1% 未満）、グラフィックボードは一切使わないので、ゲームに影響しません。重い作業はこれまでどおりプレイ中は止まります。
+- **安全な照合：** 録画と試合が対応しているか確信が持てないときは、試合の記録を使いません。クリップが間違った場面に置かれることはありません。
+- **トラブルにも対応：** ゲームが閉じたりクラッシュしたりしても、それまでの瞬間は残ります。観戦やリプレイなど、見ているだけの試合は保存されません。
+- **自分のタイトルはそのまま：** 自分で入力したタイトルが新しい候補で置き換えられることはありません。使いたいときだけ候補をタップしてください。
+
+</details>
+
 ## [1.2.88] - 2026-12-05
 A calmer, sharper opening animation when you start SharkyClips. It is shorter, it never makes you wait, and it fits every theme.
 

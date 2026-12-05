@@ -22,6 +22,7 @@ import "../clipedit.css";
 import { ManualUpload } from "../components/ManualUpload";
 import { assistApi, assistKey, type AssistAction } from "../assist";
 import { AlreadyShared } from "../components/SharedBefore";
+import { TitleOptions } from "../components/TitleOptions";
 
 type Filter = "all" | "not_shared" | "shared";
 const ORDER: Target[] = ["youtube", "reels", "tiktok"];
@@ -571,6 +572,7 @@ function Tile({
         <h2 className={`sh-title${c.title ? "" : " is-untitled"}`} id={titleId} dir="auto" title={c.title}>
           {c.title || t("mc.untitled", { from: fmtTime(c.start), to: fmtTime(c.end) })}
         </h2>
+        {kind === "not_shared" && !pending && <TitleOptions pid={pid} cid={c.id} choice={c.title_choice} onChanged={() => {}} compact />}
         <div className={`sh-badge badge-${kind}`}>
           <Icon name={KIND_ICON[kind]} size={13} />
           <span>{label}</span>

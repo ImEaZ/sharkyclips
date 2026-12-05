@@ -176,6 +176,17 @@ SharkyClips (called ClipForge before 1.2.1) is a free, local stream-highlight cl
   are not re-listened), never replaces it. Finished jobs never re-make a clip that has a video
   (`keep_existing=True`), and a shared clip's video is only re-made when the user edits that clip
   (`easy.is_shared`). A setting change applies to new / re-made clips only.
+- LoL match data (1.2.89) = `game/lolive.py` (recorder thread started with the server: while "League of
+  Legends.exe" runs it polls the game's Live Client Data API on 127.0.0.1, 2999 first, else the match
+  process' listening ports; self-signed cert; match file `lol-match_<time>.events.json` into
+  `<settings>/lol_matches/` + the recording folder; spectator / replay not recorded; diagnostics
+  `/api/lol/status`, `<settings>/lol_matches/recorder.json`, log lines "LoL match data: ...") +
+  `game/lolmatch.py` (video start from file name / mtime-length / creation time / OBS record start; only
+  "high" / "medium" confidence is used, kept in `<project>/game_events.json`; the "game" signal then skips
+  OCR). Tests: `fake_lol_client.py` (openssl makes a throwaway cert); conftest sets
+  `SHARKYCLIPS_LOL_EVENTS=0` and `SHARKYCLIPS_LOL_DEFAULT_PORT=0` (never read a real game from a test).
+  3 title options = `titles/options.py` (`publish.title_options`); a tap = the Easy clip pref title
+  (`/title-pick`), never a highlights.json write.
 - Icons/logo come from `installer/make_icons.py` (one geometry; `frontend/src/components/Brand.tsx`
   and `backend/sharkyclips/web/splash.html` copy the same paths).
 - Settings folder: `~/.sharkyclips` (`config.config_dir()`); `migrate.py` moves an old `~/.clipforge`

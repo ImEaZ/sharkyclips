@@ -1282,3 +1282,90 @@
 .ytc-cap { display: block; margin-top: 6px; }
 .ytc-cap-title { display: block; font-weight: 600; }
 .ytc-cap-steps { margin: 4px 0 8px; padding-inline-start: 20px; }
+
+/* 1.2.89: the clip's 3 title options (card, share preview, manual clip texts) */
+.topt {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.topt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.topt-label {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.topt-list {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.topt-opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  line-height: 1.35;
+  text-align: start;
+  cursor: pointer;
+}
+.topt-opt:hover:not(:disabled) {
+  border-color: var(--border-strong);
+}
+.topt-opt:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+}
+.topt-opt.is-on {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+  color: var(--strong);
+}
+.topt-opt:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+.topt-n {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+.topt-opt.is-on .topt-n {
+  border-color: var(--gold);
+  background: var(--gold);
+  color: var(--on-sign);
+}
+.topt-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.topt.is-compact .topt-opt {
+  padding: 4px 6px;
+  font-size: var(--fs-xs);
+}
+.topt-own {
+  margin: 0;
+}

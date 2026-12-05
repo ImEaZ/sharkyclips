@@ -3577,6 +3577,11 @@ const hu: Record<string, string> = {
   "easy2.ap_step_share": "Azonnal megosztva",
   "tts.title_assist": "TikTok Studio (segített posztolás)",
   "tts.title_semi": "TikTok Studio (kézi posztolás)",
+  "topt.label": "Címjavaslatok",
+  "topt.again": "Írd újra",
+  "topt.writing": "Írás…",
+  "topt.again_failed": "Az új címeket nem sikerült megírni. A régiek maradnak.",
+  "topt.own": "A saját címed van használatban. Koppints egy javaslatra, ha azt szeretnéd.",
 };
 
 export default hu;

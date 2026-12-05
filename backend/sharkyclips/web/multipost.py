@@ -735,7 +735,17 @@ def view(project: Project, cid: str, want: list[str] | None = None, fresh: bool 
             "duration": float(cand["duration"]), "cover_ms": cover_ms(cand), "source": src["kind"],
             "ai_voice": ai_voice(project, cid), "cover_kind": pub.default_cover_kind(project, cid, review),
             "bleep_hold": state.bleep_hold(project, cid), "lead_s": LEAD_S,
-            "ready": src["kind"] != "rendering", "modes": modes}
+            "ready": src["kind"] != "rendering", "modes": modes,
+            "title_choice": _title_choice(project, A._cand(project, cid))}
+
+
+def _title_choice(project: Project, cand: dict) -> dict:
+    from .share import title_choice
+
+    try:
+        return title_choice(project, cand)
+    except Exception:  # noqa: BLE001 - the options are a help, never break the preview
+        return {"options": [], "pick": None}
 
 
 def modes_now() -> dict:

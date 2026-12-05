@@ -18,6 +18,7 @@ import { ConnectDialog, accountsChanged } from "./Accounts";
 import { CaptionFixer } from "./EasyCut";
 import { ClipEditor, splitTags, tagsLength } from "./ClipEditor";
 import { Icon } from "./Icons";
+import { TitleOptions } from "./TitleOptions";
 import { PlatformIcon } from "./PlatformIcons";
 import { problemText, TikTokDeclaration, TikTokPanel } from "./PublishAll";
 
@@ -362,6 +363,7 @@ export function ShareSheet({
 
               <div className="shs-right">
                 <TitleField key={`${card.id}-${view?.drafts.youtube.title ?? ""}`} view={view} max={view?.limits.youtube.title ?? 100} onSave={(title) => saveTexts({ youtube: { title } })} />
+                {!many && <TitleOptions pid={pid} cid={card.id} choice={view?.title_choice} onChanged={() => { loadView(); loadBoard(); }} />}
 
                 <div className="shs-tiles" role="group" aria-label={t("ss.where")}>
                   {ORDER.map((p) => {

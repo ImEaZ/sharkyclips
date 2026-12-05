@@ -179,6 +179,14 @@ export interface PublishView {
   lead_s: number;
   ready: boolean;
   modes: Record<Target, PostMode>;
+  /** 1.2.89: the clip's 3 title options (one tap) and which one is its title now */
+  title_choice?: TitleChoice;
+}
+
+/** 1.2.89: 3 title options; pick = the option that is the clip's title now (null = your own title) */
+export interface TitleChoice {
+  options: { text: string; score?: number; safe: boolean }[];
+  pick: number | null;
 }
 
 export interface HandoffPlatform extends PostState {

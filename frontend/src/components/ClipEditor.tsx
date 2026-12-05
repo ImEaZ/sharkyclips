@@ -27,6 +27,7 @@ import { useToast } from "../toast";
 import { useUiMode } from "../uimode";
 import { Icon } from "./Icons";
 import { Modal } from "./ui";
+import { TitleOptions } from "./TitleOptions";
 import VerticalPreview from "./VerticalPreview";
 
 const FALLBACK = { max_s: 180, min_s: 5, by: { youtube: 180, tiktok: 600, reels: 900 }, limited_by: "youtube" };
@@ -784,6 +785,22 @@ function ClipTexts({
               </div>
             ) : (
               <div className="mc-fields">
+                {!writing && (
+                  <TitleOptions
+                    pid={pid}
+                    cid={cid}
+                    choice={pv?.title_choice}
+                    onChanged={() =>
+                      publishApi
+                        .view(pid, cid)
+                        .then((v) => {
+                          setPv(v); // the tapped option is the title now; your other typed fields stay
+                          setF((x) => (x ? { ...x, title: v.drafts.youtube.title } : x));
+                        })
+                        .catch(() => {})
+                    }
+                  />
+                )}
                 <label className="field">
                   <span className="field-label">{t("mc.f_title")}</span>
                   <input className="input" dir="auto" value={f.title} onChange={(e) => set("title", e.target.value)} onBlur={persist} aria-invalid={f.title.length > max.title} data-testid="mc-title" placeholder={writing ? t("mc.ai_writing") : t("mc.f_title_ph")} />

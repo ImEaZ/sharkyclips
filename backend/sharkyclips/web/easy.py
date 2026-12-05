@@ -1142,9 +1142,62 @@ def api_write_texts(project_id: str, cid: str) -> dict:
         cur["drafts"] = {}
         allp[cid] = cur
         write_json_atomic(M._store_path(project), allp)
+    opts = {" ".join(str(o.get("text") or "").split()) for o in (cand.get("publish") or {}).get("title_options") or []}
+    prefs = E.clip_prefs(E.load(project), cid)
+    if prefs.get("title") and " ".join(prefs["title"].split()) in opts:  # 1.2.89: a tapped option, not typed
+        E.set_clip_prefs(project, cid, title=None)
     hl = state.load_highlights(project) or {}
     lang = (hl.get("analysis") or {}).get("language")
     job = A.submit_analyze(project.id, lang=lang, ranks=[cand["rank"]], force=True, meta_only=True).to_dict()
+    return {"ai": {"state": "writing", "job": job["id"]}, "job": job}
+
+
+@router.post("/api/easy/clips/{project_id}/{cid}/title-pick")
+def api_title_pick(project_id: str, cid: str, body: dict) -> dict:
+    """1.2.89: one tap on one of the clip's 3 title options: it becomes the clip's title (the card,
+    the share preview and every share use it). It replaces a title you typed for this clip; typing
+    again is always possible."""
+    from .. import youtube
+    from . import multipost as M
+    from .share import title_choice
+
+    A = _app()
+    project = _project(project_id)
+    cand = A._cand(project, cid)
+    opts = (cand.get("publish") or {}).get("title_options") or []
+    try:
+        k = int((body or {}).get("pick"))
+    except (TypeError, ValueError):
+        k = -1
+    if not 0 <= k < len(opts):
+        raise SharkyClipsError("This title option isn't there any more.", "Close the clip and open it again.")
+    text = youtube.clean_text(str(opts[k].get("text") or ""), 100)
+    E.set_clip_prefs(project, cid, title=text)
+    item = P.get(P.key_of(project.id, cid))
+    if item:
+        P.put({**item, "meta": {**item["meta"], "title": text}})
+    M.save_clip_store(project, cid, drafts={"youtube": {"title": None}})  # the tapped option, not the old typed one
+    return {"title": text, "title_choice": title_choice(project, A._cand(project, cid))}
+
+
+@router.post("/api/easy/clips/{project_id}/{cid}/titles-again")
+def api_titles_again(project_id: str, cid: str) -> dict:
+    """1.2.89 "Write again" for the title options: 3 new ones (the old ones are avoided). A title you
+    typed stays; a tapped option is let go, so the new option 1 shows."""
+    A = _app()
+    project = _project(project_id)
+    cand = A._cand(project, cid)
+    pub = cand.get("publish") or {}
+    if not pub.get("available"):
+        raise SharkyClipsError("This clip has no AI titles yet.", "Wait until its texts are written.")
+    if not A.llm_available():
+        return {"ai": {"state": "unavailable", "message": "The AI isn't available right now.",
+                       "hint": "Check that the AI is switched on in Settings, or type the title yourself."}, "job": None}
+    opts = {" ".join(str(o.get("text") or "").split()) for o in pub.get("title_options") or []}
+    prefs = E.clip_prefs(E.load(project), cid)
+    if prefs.get("title") and " ".join(prefs["title"].split()) in opts:
+        E.set_clip_prefs(project, cid, title=None)
+    job = A.submit_titles(project.id, cid).to_dict()
     return {"ai": {"state": "writing", "job": job["id"]}, "job": job}
 
 
