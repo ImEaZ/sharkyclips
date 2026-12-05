@@ -373,6 +373,7 @@ def submit_render_clip(project_id: str, cid: str, options: dict, hook: str = "",
                  "end": cand["end"], "duration": res.info.get("duration") or cand["duration"],
                  "options": opts.to_dict(), "edit_fp": edit_fp, "dub": opts.dub or cand.get("dub") or "",
                  "bleep_fp": bleepcheck.inputs_fingerprint(project, cand, opts.to_dict()),
+                 "bleep_fp2": bleepcheck.clip_fingerprint(project, cand),  # 1.2.87: this clip's own inputs
                  "facecam": facecam.to_dict() if facecam else None,
                  "rendered_at": state.now_iso(), "size_bytes": res.size_bytes,
                  "render_seconds": round(res.seconds, 2), "encoder": res.encoder,
@@ -1566,9 +1567,10 @@ def _render_is_current(clip: dict | None, cand: dict, options: dict, hook: str, 
         if (clip.get("edit_fp") or "") != state.edit_fingerprint(cand, review, options):
             return False
         cand = state.effective_cand(cand, review)
-    # 1.2.31: never reuse a render whose bleeps could differ (swear list, deep check, voice
-    # pass, bleep / unbleep edits, bleep settings, detector version)
-    if project is not None and clip.get("bleep_fp") != bleepcheck.inputs_fingerprint(project, cand, {**old, **want}):
+    # 1.2.31: never reuse a render whose bleeps could differ (the clip's words, deep check, voice
+    # pass, bleep / unbleep edits). 1.2.87: judged on this clip's own inputs only (a swear check of
+    # another clip never makes it old); a changed bleep setting is an option change (same_opts)
+    if project is not None and not bleepcheck.bleeps_current(project, clip, cand, old):
         return False
     return same_opts and abs(clip["start"] - cand["start"]) < 0.05 and abs(clip["end"] - cand["end"]) < 0.05
 

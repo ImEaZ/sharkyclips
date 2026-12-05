@@ -219,6 +219,22 @@ def ensure_renders(project: Project, auto: bool = True, only: str | None = None,
     return _ensure_renders(project, auto, only, True, False)
 
 
+def is_shared(project: Project, cid: str) -> bool:
+    """1.2.87: the clip is out (or on its way) somewhere: uploaded to YouTube, posted / planned /
+    being posted on any platform, or posted by hand. Its video file is then never re-made by itself."""
+    if state.load_uploads(project).get(cid):
+        return True
+    if P.get(P.key_of(project.id, cid)):
+        return True  # on the YouTube plan (scheduled / preparing / uploading)
+    try:
+        from . import multipost as M
+
+        sts = M.clip_states(project, cid)
+        return any((sts.get(p) or {}).get("status") not in (None, "idle", "failed", "cancelled") for p in M.PLATFORMS)
+    except Exception:  # noqa: BLE001 - can't tell: treat it as shared (never re-made by itself)
+        return True
+
+
 def has_video(project: Project, clip: dict | None) -> bool:
     return bool(clip and clip.get("file") and (project.dir / "clips" / clip["file"]).is_file())
 
@@ -246,11 +262,17 @@ def _ensure_renders(project: Project, auto: bool, only: str | None, explicit: bo
     top = _top(project, data, hl, review)
     if data["v2"]:  # Easy 2.0: shape the clips first (the renders follow when that job ends)
         mode = hl.get("mode") or project.load_meta().get("mode") or "gaming"
-        ups = state.load_uploads(project) or {}
-        # a new length target (the channel's views) reshapes the clips that aren't uploaded yet
+        # a new length target (the channel's views) reshapes the clips that aren't shared yet
+        # (1.2.87: not only YouTube uploads: a clip out anywhere keeps its cut and its video)
         # 1.2.82: a clip made by hand keeps exactly the range you picked (no smart reshaping)
-        todo = [c["id"] for c in top if (not only or c["id"] == only) and not c.get("manual") and shaping.needs_shape(
-            shape_of(data, c["id"]), c, None if ups.get(c["id"]) else shaping.target(mode, c))]
+        def reshape(c: dict) -> bool:
+            if not shaping.needs_shape(shape_of(data, c["id"]), c, shaping.target(mode, c)):
+                return False
+            return not (has_video(project, clips0.get(c["id"])) and is_shared(project, c["id"]))
+
+        clips0 = state.load_clips(project)
+
+        todo = [c["id"] for c in top if (not only or c["id"] == only) and not c.get("manual") and reshape(c)]
         if todo:
             submit_shape(project.id, todo)
             return []
@@ -263,6 +285,8 @@ def _ensure_renders(project: Project, auto: bool, only: str | None, explicit: bo
             continue
         if keep_existing and _same_cut(project, clips.get(c["id"]), c, review):
             continue
+        if not (explicit and only) and has_video(project, clips.get(c["id"])) and is_shared(project, c["id"]):
+            continue  # 1.2.87: a shared clip's video is never made again by itself (only when you edit that clip)
         opts, hook = wanted(project, c, data, review, style, music_ok, lang)
         if A._render_is_current(clips.get(c["id"]), c, opts, hook, review, project):
             continue
@@ -293,6 +317,8 @@ def render_state(project: Project, cand: dict, data: dict, review: dict, clips: 
           "stamp": (clip or {}).get("rendered_at"), "has_video": video, "outdated": video and not current, "error": None}
     if j is not None and j.status in ACTIVE:
         st.update(status="rendering" if j.status == "running" else "queued", progress=j.progress)
+    elif cand["id"] in _own_pending.get(project.id, ()):
+        st.update(status="queued")  # 1.2.87: its render waits for this clip's swear check
     elif not current and j is not None and j.status == "error":
         st.update(status="error", error=(j.error or {}).get("message"))
     st["bleeps"] = bleep_summary(clip)
@@ -525,11 +551,12 @@ def on_job_finished(job: Job) -> None:
             submit_swearscan(pid, clip_ids=[c["id"] for c in top])
     if job.kind not in PIPE | {"render"} or pipeline_busy(pid):
         return
-    # polish-1: a finished render / import / other job never re-makes clips that already have a video;
-    # a new swear check (voices / swearscan) does, its bleeps may differ
-    # (1.2.85: also after the check of one clip made by hand: the other clips' bleep inputs are judged by
-    # the swear file as a whole, so keeping them would leave them "outdated" and their share stuck)
-    ensure_renders(project, keep_existing=job.kind not in ("voices", "swearscan"))
+    # polish-1: a finished job never re-makes clips that already have a video.
+    # 1.2.87: neither does a swear check / voice pass (1.2.85 re-made every clip after the check of ONE
+    # clip made by hand: the bleep inputs were judged by the swear file as a whole, and that check
+    # wrote the file with the new clip's results only). Now the check adds to the file and every clip
+    # is judged on its own inputs (bleepcheck.clip_fingerprint): only clips without a video are made.
+    ensure_renders(project, keep_existing=True)
     hl = _hl(project)
     if not hl.get("candidates"):
         return
@@ -987,8 +1014,35 @@ def api_edit(project_id: str, cid: str, body: dict) -> dict:
         cur["start"] = None if abs(start - cand["start"]) < 0.05 else round(start, 2)
         cur["end"] = None if abs(end - cand["end"]) < 0.05 else round(end, 2)
         state.save_review(project, {"edits": {**review["edits"], cid: cur}})
+        if _strict_check_for(project, cid):  # 1.2.87: the new part of THIS clip only, then its render
+            return view(project)
     ensure_renders(project, auto=False, only=cid, explicit=True)  # the user changed this clip
     return view(project)
+
+
+def _strict_check_for(project: Project, cid: str) -> bool:
+    """1.2.87 "Check swears strictly": a clip trimmed / made longer past what the deep check covered gets
+    that part checked (only this clip, the other clips' results stay), and its render waits for it.
+    False: nothing to check (the render can start now)."""
+    from ..voices import swearscan
+    from .voices_api import submit_swearscan, unchecked
+
+    try:
+        from .. import sample
+
+        if sample.is_sample(project) or E.extras_settings()["swear_strict"] != "auto":
+            return False
+        if swearscan.keep_of(project) is None:
+            return False  # the project's clips had no deep check (or an old one): the trim doesn't start one
+        if not (project.dir / "highlights.json").is_file() or not project.transcript_path.is_file() or not unchecked(project, cid):
+            return False
+    except Exception:  # noqa: BLE001 - can't tell: the render goes on as before
+        return False
+    submit_swearscan(project.id, clip_ids=[cid])
+    with _own_lock:
+        _own_pending.setdefault(project.id, set()).add(cid)
+    _render_own_clips(project)  # waits while the check runs (on_job_finished starts it)
+    return True
 
 
 @router.post("/api/easy/projects/{project_id}/clips")
@@ -1042,9 +1096,10 @@ def api_new_clip(project_id: str, body: dict) -> dict:
         job = A.submit_analyze(project.id, lang=lang, ranks=[cand["rank"]]).to_dict()  # the render follows it
         ai = {"state": "writing", "job": job["id"]}
     if found and not quick and E.extras_settings()["swear_strict"] == "auto":
-        from .voices_api import submit_swearscan
+        from .voices_api import submit_swearscan, unchecked
 
-        submit_swearscan(project.id, clip_ids=[cid])
+        if unchecked(project, cid):  # 1.2.87: a range checked before (another clip) isn't listened to again
+            submit_swearscan(project.id, clip_ids=[cid])
     with _own_lock:
         _own_pending.setdefault(project.id, set()).add(cid)
     if found:

@@ -13,6 +13,7 @@ from ..errors import SharkyClipsError
 from ..voices import models as vmodels
 from ..voices import tracks
 from . import state
+from .jobs import ACTIVE
 
 router = APIRouter()
 
@@ -331,8 +332,24 @@ def api_facecam_forget_all() -> dict:
 
 def submit_swearscan(project_id: str, find_all: bool = False, clip_ids: list[str] | None = None):
     """The deep swear check (voices/swearscan.py) over every clip, or only clip_ids (Easy: the
-    clips it renders)."""
+    clips it renders; a clip made by hand or trimmed: that clip). 1.2.87: the check of some clips
+    adds to the saved one, listens only to the parts not checked yet (the clip's range as it is now,
+    trims included), and a second clip asked while one check waits joins it (it used to be dropped:
+    the job key let only one check per project in)."""
     A = _app()
+    ids = sorted(set(clip_ids or []))
+    key = f"swearscan:{project_id}"
+    if ids and not find_all:
+        with A.jobs._lock:
+            cur = next((j for j in A.jobs.for_project(project_id)
+                        if j.kind == "swearscan" and j.key == key and j.status in ACTIVE), None)
+            if cur is not None and cur.status == "queued":
+                have = cur.params.get("clip_ids") or []
+                if have and not cur.params.get("find_all"):
+                    cur.params["clip_ids"] = sorted(set(have) | set(ids))
+                return cur  # a full check waiting covers every clip, this one included
+        if cur is not None:  # one runs already (its ranges are set): this clip's check follows it
+            key = f"swearscan:{project_id}:{','.join(ids)}"
 
     def run(job):
         from ..voices import pipeline, swearscan
@@ -341,20 +358,38 @@ def submit_swearscan(project_id: str, find_all: bool = False, clip_ids: list[str
             A.jobs.update(job, stage=f"swears_{stage}", progress=f)
 
         project = A.get_project(project_id)
+        want = job.params.get("clip_ids") or []
         ranges = None
-        if clip_ids:
+        if want:
             hl = state.load_highlights(project) or {}
+            review = state.load_review(project, hl)
             dur = float(project.load_meta().get("duration") or 0)
+            effs = [state.effective_cand(c, review) for c in hl.get("candidates", []) if c["id"] in want]
             rs = [(max(0.0, float(c["start"]) - pipeline.PAD), min(dur or 1e9, float(c["end"]) + pipeline.PAD))
-                  for c in hl.get("candidates", []) if c["id"] in clip_ids]
+                  for c in effs]
             ranges = pipeline.merge_ranges(rs) or None
-        data = swearscan.run_scan(project, on_progress=progress, find_all=find_all, ranges=ranges)
+        # 1.2.87: the check of some clips adds to the saved one (the other clips' results stay as they are)
+        data = swearscan.run_scan(project, on_progress=progress, find_all=find_all, ranges=ranges,
+                                  merge=bool(want) and not find_all)
         items = data["items"]
         return {"items": len(items), "sure": sum(1 for i in items if i["status"] == "sure"),
                 "model": data["model"], "seconds": data["seconds"]}
 
-    return A.jobs.submit("swearscan", "gpu", project_id, {"find_all": find_all, "clip_ids": clip_ids or []}, run,
-                         key=f"swearscan:{project_id}")
+    return A.jobs.submit("swearscan", "gpu", project_id, {"find_all": find_all, "clip_ids": ids}, run, key=key)
+
+
+def unchecked(project, cid: str) -> bool:
+    """1.2.87: does this clip (as it is now, trims included) reach past what the deep check covered?"""
+    from ..voices import pipeline, swearscan
+
+    hl = state.load_highlights(project) or {}
+    cand = next((c for c in hl.get("candidates", []) if c["id"] == cid), None)
+    if cand is None:
+        return False
+    eff = state.effective_cand(cand, state.load_review(project, hl))
+    old = swearscan.keep_of(project)
+    rng = [(max(0.0, float(eff["start"]) - pipeline.PAD), float(eff["end"]) + pipeline.PAD)]
+    return bool(swearscan.subtract(rng, [(float(a), float(b)) for a, b in (old or {}).get("ranges") or []]))
 
 
 def _scan_view(project) -> dict:

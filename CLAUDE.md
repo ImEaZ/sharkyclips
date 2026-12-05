@@ -169,6 +169,13 @@ SharkyClips (called ClipForge before 1.2.1) is a free, local stream-highlight cl
   4 new caption styles + "Vary my style" = `edit/captionlook.py` (bundled OFL fonts via `fontsdir`); sample
   project = `sample.py` + `assets/sample/` (never publishable); YouTube errors with codes + browser cookies +
   one-click yt-dlp update = `ytdlp_tool.py`, `web/import_api.py`. Decisions: `docs/phase-d9.md`.
+- One clip touches only itself (1.2.87, `test_no_rerender.py`): a clip's bleeps are "current" by
+  `bleepcheck.clip_fingerprint` (its own words / voice words / deep-check items / fixes / edits; stored as
+  `bleep_fp2`, old clips upgraded lazily while the old whole-project `bleep_fp` still matches), never by a
+  file's mtime. A swear check of some clips adds to `swearscan.json` (`run_scan(merge=True)`, checked parts
+  are not re-listened), never replaces it. Finished jobs never re-make a clip that has a video
+  (`keep_existing=True`), and a shared clip's video is only re-made when the user edits that clip
+  (`easy.is_shared`). A setting change applies to new / re-made clips only.
 - Icons/logo come from `installer/make_icons.py` (one geometry; `frontend/src/components/Brand.tsx`
   and `backend/sharkyclips/web/splash.html` copy the same paths).
 - Settings folder: `~/.sharkyclips` (`config.config_dir()`); `migrate.py` moves an old `~/.clipforge`

@@ -9,6 +9,176 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## [1.2.87] - 2026-12-05
+Making, changing or deleting one clip now changes only that clip. Your other clips stay exactly as they are, and sharing them never waits.
+
+### Fixed
+- **Other clips are not made again:** when "Check swears strictly" was on, making a clip yourself also made some of your other clips again. Now only the new clip is checked and made.
+- **The same for changes:** making a clip longer or shorter, or deleting a clip, never changes the videos, titles or share status of your other clips.
+- **Shared clips stay as they are:** the video of a clip you already shared (or that is on its way) is never made again by itself. It only changes when you change that clip.
+- **Sharing never waits:** right after you made a new clip, sharing another clip could stay on "Preparing" for a long time. Now it uploads the clip right away.
+- **Swear check results are kept:** checking a new clip for swears could forget the results of the earlier check of your other clips. They are kept now, and parts that were already checked are not checked again.
+- **Two new clips in a row:** when you made two clips quickly, the second one was sometimes not checked for swears. Now both are checked.
+- **Changing the swear setting:** switching "Check swears strictly" on or off no longer makes your clips again. The new setting is used for new clips and for clips you make again.
+
+<!-- lang:tr -->
+**Türkçe**
+
+Bir klibi yapmak, değiştirmek ya da silmek artık sadece o klibi değiştirir. Diğer kliplerin olduğu gibi kalır ve onları paylaşmak hiç beklemez.
+
+### Düzeltmeler
+- **Diğer klipler yeniden yapılmıyor:** "Küfürleri sıkı denetle" açıkken kendin bir klip yapınca diğer kliplerinin bazıları da yeniden yapılıyordu. Artık sadece yeni klip kontrol edilip yapılıyor.
+- **Değişiklikler için de aynı:** bir klibi uzatmak, kısaltmak ya da silmek, diğer kliplerinin videolarını, başlıklarını ve paylaşım durumlarını asla değiştirmez.
+- **Paylaşılan klipler olduğu gibi kalır:** daha önce paylaştığın (ya da paylaşılmakta olan) bir klibin videosu kendiliğinden asla yeniden yapılmaz. Sadece o klibi sen değiştirirsen değişir.
+- **Paylaşım hiç beklemez:** yeni bir klip yaptıktan hemen sonra başka bir klibi paylaşmak uzun süre "Hazırlanıyor"da kalabiliyordu. Artık klip hemen yükleniyor.
+- **Küfür kontrolü sonuçları korunur:** yeni bir klibin küfür kontrolü, diğer kliplerinin önceki kontrol sonuçlarını unutturabiliyordu. Artık korunuyorlar ve zaten kontrol edilmiş kısımlar yeniden kontrol edilmiyor.
+- **Art arda iki yeni klip:** iki klibi hızlıca yapınca ikincisi bazen küfür kontrolünden geçmiyordu. Artık ikisi de kontrol ediliyor.
+- **Küfür ayarını değiştirmek:** "Küfürleri sıkı denetle"i açıp kapatmak artık kliplerini yeniden yapmıyor. Yeni ayar, yeni kliplerde ve yeniden yaptığın kliplerde kullanılıyor.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+Crear, cambiar o borrar un clip ahora solo cambia ese clip. Tus otros clips se quedan exactamente como están, y compartirlos nunca espera.
+
+### Correcciones
+- **Los otros clips no se vuelven a hacer:** con "Revisar insultos estrictamente" activado, al crear tú un clip también se volvían a hacer algunos de tus otros clips. Ahora solo se revisa y se hace el clip nuevo.
+- **Lo mismo con los cambios:** alargar o acortar un clip, o borrarlo, nunca cambia los vídeos, títulos ni el estado de publicación de tus otros clips.
+- **Los clips compartidos se quedan como están:** el vídeo de un clip que ya compartiste (o que se está compartiendo) nunca se vuelve a hacer solo. Solo cambia cuando tú cambias ese clip.
+- **Compartir nunca espera:** justo después de crear un clip nuevo, compartir otro clip podía quedarse mucho tiempo en "Preparando". Ahora se sube el clip enseguida.
+- **Se guardan los resultados de la revisión de insultos:** revisar un clip nuevo podía olvidar los resultados de la revisión anterior de tus otros clips. Ahora se guardan, y las partes ya revisadas no se vuelven a revisar.
+- **Dos clips nuevos seguidos:** al crear dos clips rápido, a veces el segundo no se revisaba. Ahora se revisan los dos.
+- **Cambiar el ajuste de insultos:** activar o desactivar "Revisar insultos estrictamente" ya no vuelve a hacer tus clips. El nuevo ajuste se usa en los clips nuevos y en los que vuelvas a hacer.
+
+</details>
+
+<details><summary>Português</summary>
+
+<!-- lang:pt -->
+Criar, mudar ou apagar um clipe agora muda só esse clipe. Seus outros clipes ficam exatamente como estão, e compartilhá-los nunca espera.
+
+### Correções
+- **Os outros clipes não são refeitos:** com "Verificar ofensas estritamente" ligado, criar um clipe você mesmo também refazia alguns dos seus outros clipes. Agora só o clipe novo é verificado e feito.
+- **O mesmo para mudanças:** deixar um clipe mais longo ou mais curto, ou apagá-lo, nunca muda os vídeos, títulos ou o status de compartilhamento dos seus outros clipes.
+- **Clipes compartilhados ficam como estão:** o vídeo de um clipe que você já compartilhou (ou que está sendo compartilhado) nunca é refeito sozinho. Ele só muda quando você muda esse clipe.
+- **Compartilhar nunca espera:** logo depois de criar um clipe novo, compartilhar outro clipe podia ficar muito tempo em "Preparando". Agora o clipe é enviado na hora.
+- **Os resultados da verificação de ofensas são mantidos:** verificar um clipe novo podia esquecer os resultados da verificação anterior dos seus outros clipes. Agora eles são mantidos, e partes já verificadas não são verificadas de novo.
+- **Dois clipes novos seguidos:** ao criar dois clipes rápido, às vezes o segundo não era verificado. Agora os dois são verificados.
+- **Mudar a configuração de ofensas:** ligar ou desligar "Verificar ofensas estritamente" não refaz mais seus clipes. A nova configuração é usada nos clipes novos e nos que você refizer.
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+Einen Clip erstellen, ändern oder löschen ändert jetzt nur diesen Clip. Deine anderen Clips bleiben genau, wie sie sind, und das Teilen wartet nie.
+
+### Behoben
+- **Andere Clips werden nicht neu erstellt:** Mit „Schimpfwörter streng prüfen" wurden beim Erstellen eines eigenen Clips auch einige deiner anderen Clips neu erstellt. Jetzt wird nur der neue Clip geprüft und erstellt.
+- **Dasselbe bei Änderungen:** Einen Clip länger oder kürzer machen oder ihn löschen ändert nie die Videos, Titel oder den Teilen-Status deiner anderen Clips.
+- **Geteilte Clips bleiben, wie sie sind:** Das Video eines Clips, den du schon geteilt hast (oder der gerade geteilt wird), wird nie von selbst neu erstellt. Es ändert sich nur, wenn du diesen Clip änderst.
+- **Teilen wartet nie:** Direkt nach einem neuen Clip konnte das Teilen eines anderen Clips lange bei „Wird vorbereitet" stehen bleiben. Jetzt wird der Clip sofort hochgeladen.
+- **Ergebnisse der Schimpfwort-Prüfung bleiben:** Die Prüfung eines neuen Clips konnte die Ergebnisse der früheren Prüfung deiner anderen Clips vergessen. Jetzt bleiben sie erhalten, und schon geprüfte Teile werden nicht noch einmal geprüft.
+- **Zwei neue Clips hintereinander:** Wenn du zwei Clips schnell erstellt hast, wurde der zweite manchmal nicht geprüft. Jetzt werden beide geprüft.
+- **Die Schimpfwort-Einstellung ändern:** „Schimpfwörter streng prüfen" ein- oder auszuschalten erstellt deine Clips nicht mehr neu. Die neue Einstellung gilt für neue Clips und für Clips, die du neu erstellst.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+Créer, modifier ou supprimer un clip ne change maintenant que ce clip. Tes autres clips restent exactement comme ils sont, et leur partage n'attend jamais.
+
+### Corrections
+- **Les autres clips ne sont pas refaits :** avec « Vérifier les injures strictement » activé, créer un clip toi-même refaisait aussi certains de tes autres clips. Maintenant, seul le nouveau clip est vérifié et fait.
+- **Pareil pour les modifications :** allonger ou raccourcir un clip, ou le supprimer, ne change jamais les vidéos, les titres ni l'état de partage de tes autres clips.
+- **Les clips partagés restent comme ils sont :** la vidéo d'un clip que tu as déjà partagé (ou qui est en cours de partage) n'est jamais refaite toute seule. Elle ne change que si tu modifies ce clip.
+- **Le partage n'attend jamais :** juste après la création d'un nouveau clip, partager un autre clip pouvait rester longtemps sur « Préparation ». Maintenant, le clip est envoyé tout de suite.
+- **Les résultats de la vérification des injures sont gardés :** vérifier un nouveau clip pouvait faire oublier les résultats de la vérification précédente de tes autres clips. Ils sont gardés maintenant, et les parties déjà vérifiées ne sont pas vérifiées à nouveau.
+- **Deux nouveaux clips à la suite :** quand tu créais deux clips rapidement, le second n'était parfois pas vérifié. Maintenant, les deux sont vérifiés.
+- **Changer le réglage des injures :** activer ou désactiver « Vérifier les injures strictement » ne refait plus tes clips. Le nouveau réglage sert pour les nouveaux clips et pour ceux que tu refais.
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+Egy klip létrehozása, módosítása vagy törlése mostantól csak azt a klipet változtatja meg. A többi klipped pontosan úgy marad, ahogy van, és a megosztásuk sosem vár.
+
+### Javítások
+- **A többi klip nem készül újra:** ha a „Káromkodások szigorú ellenőrzése" be volt kapcsolva, egy saját klip létrehozásakor néhány másik klipped is újra elkészült. Most csak az új klip ellenőrzése és elkészítése történik meg.
+- **Ugyanez a módosításoknál:** egy klip meghosszabbítása, megrövidítése vagy törlése sosem változtatja meg a többi klipped videóit, címeit vagy megosztási állapotát.
+- **A megosztott klipek úgy maradnak, ahogy vannak:** egy már megosztott (vagy éppen megosztás alatt álló) klip videója sosem készül újra magától. Csak akkor változik, ha te módosítod azt a klipet.
+- **A megosztás sosem vár:** közvetlenül egy új klip után egy másik klip megosztása sokáig „Előkészítés" állapotban maradhatott. Most a klip azonnal feltöltődik.
+- **A káromkodás-ellenőrzés eredményei megmaradnak:** egy új klip ellenőrzése elfelejtethette a többi klipped korábbi ellenőrzésének eredményeit. Most megmaradnak, és a már ellenőrzött részeket nem ellenőrzi újra.
+- **Két új klip egymás után:** ha gyorsan két klipet hoztál létre, a másodikat néha nem ellenőrizte. Most mindkettőt ellenőrzi.
+- **A káromkodás-beállítás módosítása:** a „Káromkodások szigorú ellenőrzése" be- vagy kikapcsolása már nem készíti újra a klipjeidet. Az új beállítás az új klipeknél és az általad újra elkészített klipeknél érvényes.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+Создание, изменение или удаление одного клипа теперь меняет только этот клип. Остальные клипы остаются точно такими же, а их публикация никогда не ждёт.
+
+### Исправления
+- **Другие клипы не создаются заново:** при включённой настройке «Строго проверять ругательства» создание своего клипа заново создавало и некоторые другие клипы. Теперь проверяется и создаётся только новый клип.
+- **То же для изменений:** если сделать клип длиннее или короче или удалить его, видео, названия и статус публикации других клипов никогда не меняются.
+- **Опубликованные клипы остаются как есть:** видео клипа, который вы уже опубликовали (или который сейчас публикуется), никогда не создаётся заново само по себе. Оно меняется, только если вы меняете этот клип.
+- **Публикация никогда не ждёт:** сразу после создания нового клипа публикация другого клипа могла надолго застрять на «Подготовке». Теперь клип загружается сразу.
+- **Результаты проверки ругательств сохраняются:** проверка нового клипа могла стереть результаты прежней проверки других клипов. Теперь они сохраняются, а уже проверенные части не проверяются повторно.
+- **Два новых клипа подряд:** если быстро создать два клипа, второй иногда не проверялся. Теперь проверяются оба.
+- **Изменение настройки ругательств:** включение или выключение «Строго проверять ругательства» больше не создаёт клипы заново. Новая настройка применяется к новым клипам и к клипам, которые вы создаёте заново.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+إنشاء مقطع أو تغييره أو حذفه يغيّر الآن هذا المقطع فقط. تبقى مقاطعك الأخرى كما هي تمامًا، ومشاركتها لا تنتظر أبدًا.
+
+### إصلاحات
+- **المقاطع الأخرى لا تُصنع من جديد:** عندما كان خيار "افحص الشتائم بصرامة" مفعّلًا، كان إنشاء مقطع بنفسك يعيد صنع بعض مقاطعك الأخرى أيضًا. الآن يُفحص ويُصنع المقطع الجديد فقط.
+- **الأمر نفسه عند التغيير:** إطالة مقطع أو تقصيره أو حذفه لا يغيّر أبدًا فيديوهات مقاطعك الأخرى ولا عناوينها ولا حالة مشاركتها.
+- **المقاطع المشاركة تبقى كما هي:** فيديو مقطع شاركته من قبل (أو تجري مشاركته الآن) لا يُصنع من جديد من تلقاء نفسه أبدًا. لا يتغير إلا عندما تغيّر أنت ذلك المقطع.
+- **المشاركة لا تنتظر أبدًا:** بعد إنشاء مقطع جديد مباشرة، كانت مشاركة مقطع آخر قد تبقى طويلًا على "جارٍ التحضير". الآن يُرفع المقطع فورًا.
+- **نتائج فحص الشتائم محفوظة:** فحص مقطع جديد كان قد يُنسي نتائج الفحص السابق لمقاطعك الأخرى. الآن تُحفظ، والأجزاء التي فُحصت من قبل لا تُفحص مرة أخرى.
+- **مقطعان جديدان متتاليان:** عندما كنت تنشئ مقطعين بسرعة، لم يكن الثاني يُفحص أحيانًا. الآن يُفحص كلاهما.
+- **تغيير إعداد الشتائم:** تشغيل "افحص الشتائم بصرامة" أو إيقافه لم يعد يعيد صنع مقاطعك. يُستخدم الإعداد الجديد في المقاطع الجديدة وفي المقاطع التي تعيد صنعها.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+现在新建、修改或删除一个片段，只会改变这个片段。你的其他片段完全保持原样，分享它们也不用等待。
+
+### 修复
+- **其他片段不会被重新制作：**以前开启"严格检查脏话"时，你自己新建一个片段，也会把其他一些片段重新制作一遍。现在只检查并制作新片段。
+- **修改时也一样：**把片段加长、缩短或删除，绝不会改变其他片段的视频、标题或分享状态。
+- **已分享的片段保持原样：**你已经分享（或正在分享）的片段，其视频绝不会被自动重新制作。只有你修改这个片段时它才会变。
+- **分享不再等待：**以前刚新建一个片段后，分享另一个片段可能会长时间停在"准备中"。现在会立刻上传这个片段。
+- **脏话检查结果会保留：**以前检查新片段可能会让其他片段之前的检查结果丢失。现在会保留，已经检查过的部分也不会再检查一次。
+- **连续新建两个片段：**以前快速新建两个片段时，第二个有时没有被检查。现在两个都会检查。
+- **修改脏话设置：**打开或关闭"严格检查脏话"不再重新制作你的片段。新设置会用于新片段和你重新制作的片段。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+クリップを作成・変更・削除しても、そのクリップだけが変わるようになりました。ほかのクリップはそのまま残り、共有も待たされません。
+
+### 修正
+- **ほかのクリップが作り直されない：**「厳格にスウィアを検出」がオンのとき、自分でクリップを作ると、ほかのクリップの一部も作り直されていました。今は新しいクリップだけをチェックして作ります。
+- **変更でも同じ：**クリップを長くしたり短くしたり削除したりしても、ほかのクリップの動画、タイトル、共有状態は変わりません。
+- **共有したクリップはそのまま：**すでに共有した（または共有中の）クリップの動画が自動で作り直されることはありません。そのクリップを自分で変更したときだけ変わります。
+- **共有が待たされない：**新しいクリップを作った直後、別のクリップの共有が長い間「準備中」のままになることがありました。今はすぐにアップロードされます。
+- **暴言チェックの結果が残る：**新しいクリップのチェックで、ほかのクリップの以前のチェック結果が消えることがありました。今は残り、チェック済みの部分をもう一度チェックすることもありません。
+- **新しいクリップを続けて2つ：**クリップを素早く2つ作ると、2つ目がチェックされないことがありました。今は両方チェックされます。
+- **暴言の設定を変える：**「厳格にスウィアを検出」をオン・オフしても、クリップは作り直されなくなりました。新しい設定は、新しいクリップと作り直したクリップに使われます。
+
+</details>
+
 ## [1.2.86] - 2026-12-04
 A small fix for clips you make yourself: what you type is never replaced by older text.
 

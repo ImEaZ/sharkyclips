@@ -491,8 +491,11 @@ def _default_engines(need_sep: bool) -> ScanEngines:
 
 def run_scan(project: Project, *, engines: ScanEngines | None = None, on_progress: ProgressFn | None = None,
              find_all: bool = False, ranges: list[tuple[float, float]] | None = None,
-             verify: bool = True, judge: bool = True) -> dict:
-    """The deep check over the clip ranges. find_all: keep every weak candidate (evaluation)."""
+             verify: bool = True, judge: bool = True, merge: bool = False) -> dict:
+    """The deep check over the clip ranges. find_all: keep every weak candidate (evaluation).
+    merge (1.2.87, the check of one new clip): the parts of `ranges` the saved check already covers
+    are not listened to again, and everything the saved check found stays exactly as it was (it
+    used to be replaced by the new clip's results only, so the other clips lost their deep check)."""
     from ..edit import swearlearn
     from . import pipeline
 
@@ -508,6 +511,12 @@ def run_scan(project: Project, *, engines: ScanEngines | None = None, on_progres
     if not ranges:
         raise SharkyClipsError("No clips yet: find highlights first.")
     progress = on_progress or (lambda stage, f: None)
+    old = keep_of(project) if merge and not find_all else None
+    if old is not None:
+        ranges = subtract(ranges, [(float(a), float(b)) for a, b in old.get("ranges") or []])
+        if not ranges:  # all checked before: nothing to listen to, the file stays as it is
+            progress("done", 1.0)
+            return old
     base, lang = _base_words(project, ranges)
     learned = {"add": swearlearn.entries(lang), "ignore": swearlearn.ignored(lang)}
     prompt = prompt_for(lang, swearlearn.hotwords(lang))
@@ -646,9 +655,61 @@ def run_scan(project: Project, *, engines: ScanEngines | None = None, on_progres
     data["readings"] = [{"pass": r["pass"], "w": r["w"],
                          "words": [{k: w[k] for k in ("start", "end", "word", "p")} for w in r["words"]]}
                         for r in readings]
+    if old is not None:
+        olds = [(float(a), float(b)) for a, b in old.get("ranges") or []]
+        fresh = [it for it in data["items"] if not _in(olds, (it["start"] + it["end"]) / 2)]
+        data.update(items=sorted([*old.get("items", []), *fresh], key=lambda it: it["start"]),
+                    ranges=[[a, b] for a, b in union([*olds, *ranges])],
+                    readings=[*(old.get("readings") or []), *data["readings"]],
+                    windows=int(old.get("windows") or 0) + data["windows"])
     write_json_atomic(scan_path(project), data)
     progress("done", 1.0)
     return data
+
+
+def keep_of(project: Project) -> dict | None:
+    """The saved check, when a check of more clips may add to it (same transcript, normal mode)."""
+    from . import pipeline
+
+    old = load(project)
+    if not old or old.get("find_all") or old.get("transcript_created_at") != pipeline._transcript_stamp(project):
+        return None
+    return old
+
+
+def _in(ranges: list[tuple[float, float]], t: float) -> bool:
+    return any(a <= t <= b for a, b in ranges)
+
+
+def union(ranges: list[tuple[float, float]]) -> list[tuple[float, float]]:
+    out: list[list[float]] = []
+    for a, b in sorted(ranges):
+        if out and a <= out[-1][1]:
+            out[-1][1] = max(out[-1][1], b)
+        else:
+            out.append([a, b])
+    return [(a, b) for a, b in out]
+
+
+def subtract(ranges: list[tuple[float, float]], done: list[tuple[float, float]],
+             min_len: float = 0.75) -> list[tuple[float, float]]:
+    """The parts of `ranges` outside `done` (pieces shorter than min_len are dropped)."""
+    out = []
+    for a, b in ranges:
+        parts = [(float(a), float(b))]
+        for x, y in union(done):
+            nxt = []
+            for p, q in parts:
+                if y <= p or x >= q:
+                    nxt.append((p, q))
+                    continue
+                if x > p:
+                    nxt.append((p, x))
+                if y < q:
+                    nxt.append((y, q))
+            parts = nxt
+        out += [(round(p, 3), round(q, 3)) for p, q in parts if q - p >= min_len]
+    return out
 
 
 def _range_of(audio: list[dict], t: float) -> dict | None:

@@ -291,6 +291,19 @@ def save_clip(project: Project, cid: str, entry: dict) -> None:
         write_json_atomic(project.dir / "clips.json", {"version": 1, "clips": clips})
 
 
+def patch_clip(project: Project, cid: str, file: str | None, **fields) -> bool:
+    """Add missing bookkeeping fields to a rendered clip's entry (never its video): only while the
+    entry still names the same file and lacks them (a render that finished meanwhile wins)."""
+    with _lock:
+        clips = load_clips(project)
+        cur = clips.get(cid)
+        if not cur or cur.get("file") != file or any(k in cur for k in fields):
+            return False
+        clips[cid] = {**cur, **fields}
+        write_json_atomic(project.dir / "clips.json", {"version": 1, "clips": clips})
+        return True
+
+
 def bleep_hold(project: Project, cid: str) -> int:
     """1.2.31: swears of the rendered clip that are still audible after every fix, while the
     user hasn't listened and said OK (one-click / automatic upload waits until then)."""

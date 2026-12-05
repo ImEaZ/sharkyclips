@@ -695,8 +695,8 @@ def _clip_outdated(project: Project, cid: str, clip: dict) -> bool:
         opts = {**ClipOptions().to_dict(), **(clip.get("options") or {})}
         if (clip.get("edit_fp") or "") != state.edit_fingerprint(cand, review, opts):
             return True
-        if clip.get("bleep_fp") and clip["bleep_fp"] != bleepcheck.inputs_fingerprint(
-                project, state.effective_cand(cand, review), opts):
+        # 1.2.87: this clip's own bleep inputs only (another clip's swear check never sends it to a fresh export)
+        if clip.get("bleep_fp") and not bleepcheck.bleeps_current(project, clip, state.effective_cand(cand, review), opts):
             return True
     except Exception:  # noqa: BLE001 - can't tell: the rendered clip, as before
         return False

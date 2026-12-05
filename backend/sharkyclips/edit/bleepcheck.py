@@ -74,6 +74,93 @@ def inputs_fingerprint(project, cand: dict, options: dict) -> str:
     return hashlib.sha1(json.dumps(parts, sort_keys=True, default=str).encode()).hexdigest()[:12]
 
 
+CLIP_FP_VERSION = 1
+CLIP_FP_PAD = 1.0  # seconds around the clip whose words / swears count as the clip's own
+_slices: dict[tuple, object] = {}  # (path, mtime_ns, size) -> parsed file (the views ask often)
+
+
+def _cached(p: Path, load):
+    st = _stamp(p)
+    if not st:
+        return None
+    key = (str(p), *st)
+    if key not in _slices:
+        if len(_slices) > 64:
+            _slices.clear()
+        try:
+            _slices[key] = load()
+        except Exception:  # noqa: BLE001
+            _slices[key] = None
+    return _slices[key]
+
+
+def clip_fingerprint(project, cand: dict) -> str:
+    """1.2.87: the bleep inputs of THIS clip only: the words, voice-pass words and deep-check results
+    inside its own range (plus a little padding), its bleep fixes and its bleep edits. A swear check
+    or a voice pass over another clip, a new clip made by hand, or a changed swear setting never
+    changes it, so the other clips stay "current" (never re-made, their share never waits for a
+    fresh export). New settings (strictness, word lists, learned words, bleep sound, a new detector
+    version) apply to new clips and to clips made again; inputs_fingerprint() still has them all."""
+    from ..voices import pipeline as vp, swearscan
+
+    cid = str(cand.get("id"))
+    s, e = float(cand.get("start") or 0.0), float(cand.get("end") or 0.0)
+    lo, hi = s - CLIP_FP_PAD, e + CLIP_FP_PAD
+
+    def inside(w: dict) -> bool:
+        try:
+            return lo <= (float(w["start"]) + float(w["end"])) / 2 <= hi
+        except (KeyError, TypeError, ValueError):
+            return False
+
+    def rnd(w: dict, keys: tuple) -> list:
+        return [round(w[k], 3) if isinstance(w.get(k), float) else w.get(k) for k in keys]
+
+    tr = _cached(project.dir / "transcript.json", lambda: _read_json(project.dir / "transcript.json")) or {}
+    words = [rnd(w, ("start", "end", "word", "probability"))
+             for seg in tr.get("segments") or [] if not (seg.get("end", 0) < lo - 1 or seg.get("start", 0) > hi + 1)
+             for w in seg.get("words") or [] if inside(w)]
+    vd = _cached(project.dir / "voices.json", lambda: vp.load(project)) or {}
+    vcov = [[round(max(a, lo), 2), round(min(b, hi), 2)] for a, b in vd.get("ranges") or [] if a < hi and b > lo]
+    voices = {"cov": vcov, "m": vd.get("mode") if vcov else None,
+              "w": [rnd(w, ("start", "end", "word", "spk")) for w in vd.get("words") or [] if inside(w)],
+              "h": [rnd(h, ("start", "end", "word", "spk")) for h in vd.get("hints") or [] if inside(h)]}
+    scan = _cached(project.dir / "swearscan.json", lambda: swearscan.load(project))
+    # the render uses the deep check only where it covers the clip (plan.swear_review)
+    sitems = [rnd(it, ("start", "end", "word", "status", "score", "spk")) + [it.get("bleep")]
+              for it in swearscan.items_for(scan, lo, hi)] if swearscan.covers(scan, s, e) else None
+    edit = cand.get("edit") or {}
+    parts = {
+        "v": CLIP_FP_VERSION, "w": words, "vo": voices,
+        "sc": sitems,
+        "fix": (_read_json(project.dir / "bleep_fixes.json") or {}).get(cid),
+        "e": [edit.get("bleep") or [], edit.get("unbleep") or [], edit.get("bleep_set") or [], edit.get("bleep_type") or ""],
+    }
+    return hashlib.sha1(json.dumps(parts, sort_keys=True, default=str).encode()).hexdigest()[:12]
+
+
+def bleeps_current(project, clip: dict, cand: dict, options: dict) -> bool:
+    """Do the bleeps of this rendered clip still match its own inputs? cand: the effective clip
+    (trim / edits applied). Clips rendered before 1.2.87 only have the old whole-project
+    fingerprint: when it still matches, the per-clip one is stored now (so a later swear check
+    of another clip can't make it old)."""
+    if str(clip.get("bleep_fp") or "").endswith(":off"):
+        return True  # rendered without bleeps: no swear input can make it old (a new setting is an option change)
+    if clip.get("bleep_fp2"):
+        return clip["bleep_fp2"] == clip_fingerprint(project, cand)
+    if not clip.get("bleep_fp"):
+        return False  # nothing to compare with: never reused (the share sheet asks for bleep_fp first)
+    if clip["bleep_fp"] != inputs_fingerprint(project, cand, options):
+        return False
+    try:
+        from ..web import state
+
+        state.patch_clip(project, str(cand.get("id")), clip.get("file"), bleep_fp2=clip_fingerprint(project, cand))
+    except Exception:  # noqa: BLE001 - it stays on the old check
+        pass
+    return True
+
+
 def _read_json(p: Path):
     try:
         return json.loads(p.read_text(encoding="utf-8")) if p.is_file() else None
