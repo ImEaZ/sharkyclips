@@ -23,13 +23,18 @@ import { ManualUpload } from "../components/ManualUpload";
 import { assistApi, assistKey, type AssistAction } from "../assist";
 import { AlreadyShared } from "../components/SharedBefore";
 import { TitleOptions } from "../components/TitleOptions";
+import SwipeDeck from "../components/SwipeDeck";
+import { deckApi } from "../share";
 
-type Filter = "all" | "not_shared" | "shared";
+type Filter = "all" | "not_shared" | "shared" | "skipped";
 const ORDER: Target[] = ["youtube", "reels", "tiktok"];
 const UNDO_MS = 8000;
 
 /** Cards that count as "shared" for the filter and the dimming: out on at least one platform. */
 const isShared = (c: ShareCard) => c.status.shared.length > 0;
+/** 1.2.90: skipped in Swipe to pick (only a mark: the "Skipped" filter lists them, Bring back undoes it) */
+const isSkipped = (c: ShareCard) => c.deck === "skip" && !isShared(c);
+const OFFER_KEY = (pid: string) => `sc-swipe-offer-${pid}`;
 
 export default function ShareClips({ id }: { id: string }) {
   const { t } = useI18n();
@@ -45,7 +50,18 @@ export default function ShareClips({ id }: { id: string }) {
 }
 
 /** The board itself: the Share page (Pro) and the Easy project page both show this. */
-export function ShareBoardView({ id, easy = false, onMissing }: { id: string; easy?: boolean; onMissing?: () => void }) {
+export function ShareBoardView({
+  id,
+  easy = false,
+  onMissing,
+  offer = true,
+}: {
+  id: string;
+  easy?: boolean;
+  onMissing?: () => void;
+  /** 1.2.90: offer Swipe to pick (Easy: once the video is done) */
+  offer?: boolean;
+}) {
   const { t, num } = useI18n();
   const toast = useToast();
   const [board, setBoard] = useState<ShareBoard | null>(null);
@@ -58,6 +74,14 @@ export function ShareBoardView({ id, easy = false, onMissing }: { id: string; ea
   // 1.2.82: the trim timeline: a clip id, or "" = make a new clip from the full video
   const [editing, setEditing] = useState<string | null>(null);
   const [playing, setPlaying] = useState<string | null>(null);
+  const [swiping, setSwiping] = useState(false);
+  const [offerHidden, setOfferHidden] = useState(() => {
+    try {
+      return localStorage.getItem(OFFER_KEY(id)) === "1";
+    } catch {
+      return false;
+    }
+  });
   const [pending, setPending] = useState<Record<string, number>>({}); // cid -> undo timer
   const pendingRef = useRef(pending);
   pendingRef.current = pending;
@@ -153,19 +177,50 @@ export function ShareBoardView({ id, easy = false, onMissing }: { id: string; ea
   const counts = useMemo(
     () => ({
       all: clips.length,
-      not_shared: clips.filter((c) => !isShared(c)).length,
+      not_shared: clips.filter((c) => !isShared(c) && !isSkipped(c)).length,
       shared: clips.filter(isShared).length,
+      skipped: clips.filter(isSkipped).length,
     }),
     [clips],
   );
-  const shown = clips.filter((c) => (filter === "all" ? true : filter === "shared" ? isShared(c) : !isShared(c)));
+  const shown = clips.filter((c) =>
+    filter === "all" ? true : filter === "shared" ? isShared(c) : filter === "skipped" ? isSkipped(c) : !isShared(c) && !isSkipped(c),
+  );
+  useEffect(() => {
+    if (filter === "skipped" && counts.skipped === 0) setFilter("all");
+  }, [filter, counts.skipped]);
+  // 1.2.90 Swipe to pick: the clips not shared anywhere yet; "to go" = not swiped yet
+  const deckCount = clips.filter((c) => c.status.kind === "not_shared").length;
+  const toSwipe = clips.filter((c) => c.status.kind === "not_shared" && !c.deck).length;
+  const showOffer = offer && !offerHidden && !swiping && toSwipe >= 2 && toSwipe === deckCount;
+  const hideOffer = () => {
+    setOfferHidden(true);
+    try {
+      localStorage.setItem(OFFER_KEY(id), "1");
+    } catch {
+      /* private mode */
+    }
+  };
+  const openDeck = () => {
+    hideOffer();
+    setPlaying(null);
+    setSwiping(true);
+  };
+  const restore = (cids: string[]) =>
+    deckApi
+      .restore(id, cids)
+      .then(() => {
+        toast({ kind: "ok", text: t("swipe.restored", { n: cids.length }) });
+        load();
+      })
+      .catch((e) => toast({ kind: "err", text: e.message, hint: e.hint }));
   const toggle = (cid: string) => setSel((s) => (s.includes(cid) ? s.filter((x) => x !== cid) : [...s, cid]));
   const notShared = clips.filter((c) => c.status.kind === "not_shared").map((c) => c.id);
 
   // keyboard: Esc clears the selection, Ctrl+A picks every clip shown
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
-      if (sheet || manual || editing !== null || document.querySelector('[aria-modal="true"]')) return;
+      if (sheet || manual || swiping || editing !== null || document.querySelector('[aria-modal="true"]')) return;
       const el = e.target as HTMLElement | null;
       if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable || el.tagName === "SELECT")) {
         if (!(el.tagName === "INPUT" && (el as HTMLInputElement).type === "checkbox")) return;
@@ -213,6 +268,12 @@ export function ShareBoardView({ id, easy = false, onMissing }: { id: string; ea
           </h1>
           <p className="muted share-lede">{t("ss.board_lede")}</p>
         </div>
+        {deckCount > 0 && (
+          <button type="button" className="btn btn-lg share-pick" onClick={openDeck} data-testid="swipe-open" title={t("swipe.open_title")}>
+            <Icon name="layers" /> {t("swipe.open")}
+            {toSwipe > 0 && <span className="share-pick-n mono">{num(toSwipe)}</span>}
+          </button>
+        )}
         <button
           type="button"
           className="btn btn-primary btn-lg share-go"
@@ -225,11 +286,28 @@ export function ShareBoardView({ id, easy = false, onMissing }: { id: string; ea
 
       {board.history?.before && <AlreadyShared h={board.history.before} />}
       {batch && <BatchPanel pid={id} batch={batch} clips={clips} onChanged={load} onUnschedule={unschedule} />}
+      {showOffer && (
+        <section className="swp-offer" aria-label={t("swipe.offer_title")} data-testid="swipe-offer">
+          <span className="swp-offer-icon" aria-hidden="true">
+            <Icon name="layers" size={22} />
+          </span>
+          <div className="swp-offer-text">
+            <b>{t("swipe.offer_title")}</b>
+            <span className="muted">{t("swipe.offer_body", { n: num(toSwipe) })}</span>
+          </div>
+          <button type="button" className="btn btn-primary" onClick={openDeck} data-testid="swipe-offer-go">
+            {t("swipe.open")}
+          </button>
+          <button type="button" className="btn btn-ghost icon-btn" onClick={hideOffer} aria-label={t("swipe.offer_hide")} title={t("swipe.offer_hide")}>
+            <Icon name="x" />
+          </button>
+        </section>
+      )}
 
       <div className="share-toolbar">
         <div className="share-tabs" role="group" aria-label={t("share.filter")}>
-          {(["all", "not_shared", "shared"] as Filter[]).map((f) => (
-            <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)}>
+          {(["all", "not_shared", "shared", "skipped"] as Filter[]).filter((f) => f !== "skipped" || counts.skipped > 0).map((f) => (
+            <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} data-testid={`share-filter-${f}`}>
               {t(`share.filter_${f}`)} <span className="share-count mono">{num(counts[f])}</span>
             </button>
           ))}
@@ -274,6 +352,7 @@ export function ShareBoardView({ id, easy = false, onMissing }: { id: string; ea
               onEdit={board.has_source && board.kind !== "slideshow" ? () => setEditing(c.id) : null}
               onRetry={() => retry([c.id])}
               onUnschedule={() => unschedule([c.id])}
+              onRestore={isSkipped(c) ? () => restore([c.id]) : null}
             />
           ))}
         </ul>
@@ -302,6 +381,19 @@ export function ShareBoardView({ id, easy = false, onMissing }: { id: string; ea
           onClose={() => {
             setManual(null);
             load();
+          }}
+        />
+      )}
+      {swiping && (
+        <SwipeDeck
+          pid={id}
+          onClose={() => {
+            setSwiping(false);
+            load();
+          }}
+          onShare={(cids) => {
+            setSwiping(false);
+            setSheet(cids);
           }}
         />
       )}
@@ -434,6 +526,7 @@ function Tile({
   onEdit,
   onRetry,
   onUnschedule,
+  onRestore,
 }: {
   pid: string;
   c: ShareCard;
@@ -447,6 +540,7 @@ function Tile({
   onEdit: (() => void) | null;
   onRetry: () => void;
   onUnschedule: () => void;
+  onRestore: (() => void) | null;
 }) {
   const { t, lang, num } = useI18n();
   const vid = useRef<HTMLVideoElement>(null);
@@ -503,7 +597,7 @@ function Tile({
 
   return (
     <li
-      className={`sh-card kind-${kind}${selected ? " is-selected" : ""}${shared ? " is-shared" : ""}`}
+      className={`sh-card kind-${kind}${selected ? " is-selected" : ""}${shared ? " is-shared" : ""}${onRestore ? " is-skipped" : ""}`}
       aria-labelledby={titleId}
       data-clip={c.id}
     >
@@ -573,6 +667,14 @@ function Tile({
           {c.title || t("mc.untitled", { from: fmtTime(c.start), to: fmtTime(c.end) })}
         </h2>
         {kind === "not_shared" && !pending && <TitleOptions pid={pid} cid={c.id} choice={c.title_choice} onChanged={() => {}} compact />}
+        {onRestore && (
+          <div className="sh-skipped" data-testid="sh-skipped">
+            <span className="chip">{t("swipe.skipped_badge")}</span>
+            <button type="button" className="btn btn-sm" onClick={onRestore} data-testid="sh-restore">
+              <Icon name="refresh" className="icon flip-x" size={13} /> {t("swipe.restore")}
+            </button>
+          </div>
+        )}
         <div className={`sh-badge badge-${kind}`}>
           <Icon name={KIND_ICON[kind]} size={13} />
           <span>{label}</span>

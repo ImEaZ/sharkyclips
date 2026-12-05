@@ -9,6 +9,242 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## [1.2.90] - 2026-12-05
+Picking clips is now quick and fun: swipe through a match's clips one card at a time, then share the ones you picked with one button. Also, League of Legends no longer holds up your clips after a match ends.
+
+### New
+- **Quick pick:** a big "Quick pick" button on the project page shows your clips one by one, full screen, playing with sound exactly as they will be shared. Swipe right to pick, left to skip, and up to see the 3 title ideas. Mouse, touch, the arrow keys and the buttons on the screen all work.
+- **Offered when your clips are ready:** when a video is done, the project page offers Quick pick. Only clips you haven't shared yet come up, best first, and "4 / 11" at the top shows how far you are.
+- **One Share button at the end:** when all cards are done, you see "5 picked, 6 skipped" and one Share button. It opens the normal share screen, so YouTube, TikTok and Instagram work as before, a clip is never uploaded twice, and everything shows in your upload history.
+- **Undo:** the Undo button or Ctrl+Z takes back your last choices, one step at a time.
+
+### Improved
+- **Nothing is lost:** if you leave in the middle, your choices are kept and Quick pick opens where you stopped.
+- **Skip never deletes:** skipped clips stay on the project page under the new "Skipped" filter, and "Bring back" puts them back in Quick pick.
+- **No waiting:** the next two clips load in advance, so the next one plays at once. Swiping never starts any video work. Clips are only made when you share them.
+- **Smooth and calm:** cards turn a little and fly away with a green or red hint. With reduced motion turned on, they simply fade.
+
+### Fixed
+- **League of Legends after a match:** the game window stays open on the end-of-match screen. SharkyClips no longer counts that as playing, so paused clip work starts again right after the match. It sees the end of the match from the game itself, or when the game goes quiet, and then checks only rarely until a new match starts.
+
+<!-- lang:tr -->
+**Türkçe**
+
+Klip seçmek artık hızlı ve keyifli: bir maçın kliplerini kart kart kaydırarak geç, seçtiklerini tek bir butonla paylaş. Ayrıca League of Legends maç bittikten sonra kliplerini artık bekletmiyor.
+
+### Yeni
+- **Hızlı seç:** proje sayfasındaki büyük "Hızlı seç" butonu kliplerini tek tek, tam ekran ve sesli olarak, tam paylaşılacak hâliyle gösteriyor. Seçmek için sağa, atlamak için sola, 3 başlık fikrini görmek için yukarı kaydır. Fare, dokunmatik ekran, ok tuşları ve ekrandaki butonların hepsi çalışıyor.
+- **Klipler hazır olunca teklif ediliyor:** bir video bittiğinde proje sayfası Hızlı seç'i öneriyor. Sadece henüz paylaşmadığın klipler, en iyisi önce gelecek şekilde geliyor; üstteki "4 / 11" ne kadar ilerlediğini gösteriyor.
+- **Sonunda tek bir Paylaş butonu:** tüm kartlar bitince "5 seçildi, 6 atlandı" ve tek bir Paylaş butonu görüyorsun. Bu buton normal paylaşım ekranını açıyor; YouTube, TikTok ve Instagram eskisi gibi çalışıyor, bir klip asla iki kez yüklenmiyor ve her şey yükleme geçmişinde görünüyor.
+- **Geri al:** Geri al butonu ya da Ctrl+Z son seçimlerini adım adım geri alıyor.
+
+### İyileştirmeler
+- **Hiçbir şey kaybolmuyor:** yarıda çıkarsan seçimlerin saklanıyor ve Hızlı seç kaldığın yerden açılıyor.
+- **Atlamak asla silmiyor:** atladığın klipler proje sayfasında yeni "Atlananlar" filtresinde duruyor; "Geri getir" onları Hızlı seç'e geri koyuyor.
+- **Bekleme yok:** sonraki iki klip önceden yükleniyor, böylece sıradaki hemen oynuyor. Kaydırmak hiçbir video işini başlatmıyor; klipler sadece paylaştığında hazırlanıyor.
+- **Akıcı ve sakin:** kartlar hafifçe dönüp yeşil ya da kırmızı bir ipucuyla uçuyor. Hareketi azalt açıksa sadece yavaşça kayboluyorlar.
+
+### Düzeltmeler
+- **Maçtan sonra League of Legends:** oyun penceresi maç sonu ekranında açık kalıyor. SharkyClips bunu artık oynamak saymıyor; bekleyen klip işleri maç biter bitmez yeniden başlıyor. Maçın bittiğini oyunun kendisinden ya da oyun sessizleştiğinde anlıyor, sonra yeni bir maç başlayana kadar sadece çok seyrek kontrol ediyor.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+Elegir clips ahora es rápido y divertido: desliza los clips de una partida tarjeta a tarjeta y comparte los que elegiste con un solo botón. Además, League of Legends ya no retrasa tus clips cuando termina una partida.
+
+### Nuevo
+- **Selección rápida:** un gran botón "Selección rápida" en la página del proyecto muestra tus clips uno a uno, a pantalla completa y con sonido, tal como se compartirán. Desliza a la derecha para elegir, a la izquierda para saltar y hacia arriba para ver las 3 ideas de título. Funcionan el ratón, la pantalla táctil, las flechas del teclado y los botones de la pantalla.
+- **Se ofrece cuando tus clips están listos:** cuando un video termina, la página del proyecto te ofrece la Selección rápida. Solo aparecen los clips que aún no compartiste, el mejor primero, y "4 / 11" arriba muestra cuánto llevas.
+- **Un solo botón Compartir al final:** al terminar todas las tarjetas ves "5 elegidos, 6 saltados" y un botón Compartir. Abre la pantalla normal de compartir, así que YouTube, TikTok e Instagram funcionan como antes, un clip nunca se sube dos veces y todo aparece en tu historial de subidas.
+- **Deshacer:** el botón Deshacer o Ctrl+Z quita tus últimas decisiones, paso a paso.
+
+### Mejoras
+- **No se pierde nada:** si sales a mitad, tus decisiones se guardan y la Selección rápida se abre donde te quedaste.
+- **Saltar nunca borra:** los clips saltados siguen en la página del proyecto con el nuevo filtro "Saltados", y "Recuperar" los devuelve a la Selección rápida.
+- **Sin esperas:** los dos clips siguientes se cargan antes, así el siguiente se reproduce al instante. Deslizar nunca inicia trabajo de video; los clips solo se crean cuando los compartes.
+- **Fluido y tranquilo:** las tarjetas giran un poco y salen volando con una pista verde o roja. Con el movimiento reducido activado, solo se desvanecen.
+
+### Correcciones
+- **League of Legends después de una partida:** la ventana del juego sigue abierta en la pantalla de final de partida. SharkyClips ya no lo cuenta como jugar, así que el trabajo de clips en pausa vuelve a empezar justo después de la partida. Detecta el final por el propio juego, o cuando el juego deja de responder, y luego revisa solo muy de vez en cuando hasta que empieza otra partida.
+
+</details>
+
+<details><summary>Português</summary>
+
+<!-- lang:pt -->
+Escolher clipes agora é rápido e divertido: deslize pelos clipes de uma partida, um cartão por vez, e compartilhe os escolhidos com um só botão. Além disso, o League of Legends não segura mais seus clipes depois que a partida acaba.
+
+### Novo
+- **Escolha rápida:** um grande botão "Escolha rápida" na página do projeto mostra seus clipes um a um, em tela cheia e com som, exatamente como serão compartilhados. Deslize para a direita para escolher, para a esquerda para pular e para cima para ver as 3 ideias de título. Mouse, toque, as setas do teclado e os botões da tela funcionam.
+- **Oferecida quando os clipes ficam prontos:** quando um vídeo termina, a página do projeto oferece a Escolha rápida. Só aparecem os clipes que você ainda não compartilhou, o melhor primeiro, e "4 / 11" no topo mostra onde você está.
+- **Um só botão Compartilhar no final:** quando todos os cartões terminam, você vê "5 escolhidos, 6 pulados" e um botão Compartilhar. Ele abre a tela normal de compartilhar, então YouTube, TikTok e Instagram funcionam como antes, um clipe nunca é enviado duas vezes e tudo aparece no seu histórico de envios.
+- **Desfazer:** o botão Desfazer ou Ctrl+Z volta suas últimas escolhas, um passo por vez.
+
+### Melhorias
+- **Nada se perde:** se você sair no meio, suas escolhas ficam guardadas e a Escolha rápida abre onde você parou.
+- **Pular nunca apaga:** os clipes pulados ficam na página do projeto no novo filtro "Pulados", e "Trazer de volta" os devolve à Escolha rápida.
+- **Sem espera:** os dois próximos clipes carregam antes, então o próximo toca na hora. Deslizar nunca inicia trabalho de vídeo; os clipes só são feitos quando você compartilha.
+- **Suave e calmo:** os cartões giram um pouco e voam com uma dica verde ou vermelha. Com o movimento reduzido ligado, eles só somem aos poucos.
+
+### Correções
+- **League of Legends depois de uma partida:** a janela do jogo fica aberta na tela de fim de partida. O SharkyClips não conta mais isso como jogar, então o trabalho de clipes pausado volta logo depois da partida. Ele percebe o fim pelo próprio jogo, ou quando o jogo fica em silêncio, e depois verifica só de vez em quando até começar uma nova partida.
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+Clips auswählen geht jetzt schnell und macht Spaß: wische Karte für Karte durch die Clips eines Matches und teile die ausgewählten mit einem einzigen Knopf. Außerdem hält League of Legends deine Clips nach dem Match nicht mehr auf.
+
+### Neu
+- **Schnellauswahl:** ein großer Knopf „Schnellauswahl“ auf der Projektseite zeigt deine Clips einzeln, im Vollbild und mit Ton, genau so, wie sie geteilt werden. Wische nach rechts zum Auswählen, nach links zum Überspringen und nach oben für die 3 Titelideen. Maus, Touch, die Pfeiltasten und die Knöpfe auf dem Bildschirm funktionieren.
+- **Angeboten, wenn deine Clips fertig sind:** wenn ein Video fertig ist, bietet die Projektseite die Schnellauswahl an. Es kommen nur Clips, die du noch nicht geteilt hast, die besten zuerst, und „4 / 11“ oben zeigt, wie weit du bist.
+- **Ein einziger Teilen-Knopf am Ende:** wenn alle Karten durch sind, siehst du „5 ausgewählt, 6 übersprungen“ und einen Teilen-Knopf. Er öffnet den normalen Teilen-Bildschirm: YouTube, TikTok und Instagram funktionieren wie bisher, ein Clip wird nie doppelt hochgeladen und alles erscheint in deinem Upload-Verlauf.
+- **Rückgängig:** der Rückgängig-Knopf oder Strg+Z nimmt deine letzten Entscheidungen Schritt für Schritt zurück.
+
+### Verbessert
+- **Nichts geht verloren:** wenn du mittendrin aufhörst, bleiben deine Entscheidungen gespeichert und die Schnellauswahl öffnet sich dort, wo du warst.
+- **Überspringen löscht nie:** übersprungene Clips bleiben auf der Projektseite im neuen Filter „Übersprungen“, und „Zurückholen“ legt sie wieder in die Schnellauswahl.
+- **Kein Warten:** die nächsten zwei Clips laden im Voraus, also läuft der nächste sofort. Wischen startet nie Videoarbeit; Clips werden erst beim Teilen erstellt.
+- **Flüssig und ruhig:** Karten drehen sich leicht und fliegen mit einem grünen oder roten Hinweis davon. Mit reduzierter Bewegung blenden sie einfach aus.
+
+### Behoben
+- **League of Legends nach einem Match:** das Spielfenster bleibt auf dem Bildschirm nach dem Match offen. SharkyClips zählt das nicht mehr als Spielen, also geht pausierte Clip-Arbeit direkt nach dem Match weiter. Das Ende erkennt es am Spiel selbst oder daran, dass das Spiel still wird, und schaut danach nur noch selten nach, bis ein neues Match beginnt.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+Choisir des clips est maintenant rapide et agréable : faites défiler les clips d'une partie, une carte à la fois, puis partagez ceux que vous avez choisis avec un seul bouton. En plus, League of Legends ne bloque plus vos clips après la fin d'une partie.
+
+### Nouveau
+- **Choix rapide :** un grand bouton « Choix rapide » sur la page du projet montre vos clips un par un, en plein écran et avec le son, exactement comme ils seront partagés. Glissez à droite pour choisir, à gauche pour passer et vers le haut pour voir les 3 idées de titre. La souris, le tactile, les flèches du clavier et les boutons à l'écran fonctionnent.
+- **Proposé quand vos clips sont prêts :** quand une vidéo est terminée, la page du projet propose le Choix rapide. Seuls les clips pas encore partagés apparaissent, le meilleur d'abord, et « 4 / 11 » en haut montre où vous en êtes.
+- **Un seul bouton Partager à la fin :** quand toutes les cartes sont passées, vous voyez « 5 choisis, 6 passés » et un bouton Partager. Il ouvre l'écran de partage habituel : YouTube, TikTok et Instagram marchent comme avant, un clip n'est jamais envoyé deux fois et tout apparaît dans votre historique d'envois.
+- **Annuler :** le bouton Annuler ou Ctrl+Z reprend vos derniers choix, une étape à la fois.
+
+### Améliorations
+- **Rien ne se perd :** si vous partez au milieu, vos choix sont gardés et le Choix rapide s'ouvre là où vous vous êtes arrêté.
+- **Passer ne supprime jamais :** les clips passés restent sur la page du projet dans le nouveau filtre « Passés », et « Récupérer » les remet dans le Choix rapide.
+- **Pas d'attente :** les deux clips suivants se chargent à l'avance, le suivant démarre donc tout de suite. Glisser ne lance jamais de travail vidéo ; les clips sont créés seulement quand vous les partagez.
+- **Fluide et calme :** les cartes tournent un peu et s'envolent avec un signe vert ou rouge. Avec les animations réduites, elles s'effacent simplement.
+
+### Corrections
+- **League of Legends après une partie :** la fenêtre du jeu reste ouverte sur l'écran de fin de partie. SharkyClips ne compte plus cela comme jouer, donc le travail des clips en pause reprend juste après la partie. Il voit la fin grâce au jeu lui-même, ou quand le jeu devient silencieux, puis il vérifie seulement de temps en temps jusqu'à la partie suivante.
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+A klipek kiválasztása most gyors és élvezetes: lapozd végig egy meccs klipjeit kártyánként, aztán oszd meg a kiválasztottakat egyetlen gombbal. Ráadásul a League of Legends már nem tartja fel a klipjeidet a meccs vége után.
+
+### Új
+- **Gyors válogatás:** a projekt oldalán egy nagy „Gyors válogatás” gomb egyenként, teljes képernyőn és hanggal mutatja a klipjeidet, pontosan úgy, ahogy megosztásra kerülnek. Húzd jobbra a kiválasztáshoz, balra a kihagyáshoz, felfelé a 3 címötlethez. Működik az egér, az érintés, a nyílbillentyűk és a képernyőn lévő gombok is.
+- **Felajánlja, amikor kész vannak a klipek:** amikor egy videó elkészül, a projekt oldala felajánlja a Gyors válogatást. Csak a még meg nem osztott klipek jönnek, a legjobb elöl, és a fenti „4 / 11” mutatja, hol tartasz.
+- **Egyetlen Megosztás gomb a végén:** amikor minden kártyával végeztél, ezt látod: „Kiválasztva: 5 · Kihagyva: 6”, és egy Megosztás gombot. Ez a szokásos megosztás képernyőt nyitja meg: a YouTube, a TikTok és az Instagram ugyanúgy működik, egy klip soha nem kerül fel kétszer, és minden megjelenik a feltöltési előzményekben.
+- **Visszavonás:** a Visszavonás gomb vagy a Ctrl+Z lépésenként visszavonja az utolsó döntéseidet.
+
+### Fejlesztések
+- **Semmi sem vész el:** ha félúton kilépsz, a döntéseid megmaradnak, és a Gyors válogatás ott nyílik meg, ahol abbahagytad.
+- **A kihagyás sosem töröl:** a kihagyott klipek a projekt oldalán maradnak az új „Kihagyottak” szűrőben, a „Visszahozás” pedig visszateszi őket a Gyors válogatásba.
+- **Nincs várakozás:** a következő két klip előre betöltődik, így a következő azonnal indul. A lapozás soha nem indít videómunkát; a klipek csak megosztáskor készülnek el.
+- **Gördülékeny és nyugodt:** a kártyák kicsit elfordulnak, és zöld vagy piros jelzéssel elrepülnek. Csökkentett mozgásnál egyszerűen elhalványulnak.
+
+### Javítások
+- **League of Legends meccs után:** a játék ablaka nyitva marad a meccs végi képernyőn. A SharkyClips ezt már nem számítja játéknak, így a szüneteltetett klipmunka rögtön a meccs után folytatódik. A meccs végét magából a játékból látja, vagy abból, hogy a játék elcsendesedik, utána pedig csak ritkán néz rá, amíg új meccs nem kezdődik.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+Выбирать клипы теперь быстро и приятно: листайте клипы матча по одной карточке и публикуйте выбранные одной кнопкой. А ещё League of Legends больше не задерживает ваши клипы после конца матча.
+
+### Новое
+- **Быстрый выбор:** большая кнопка «Быстрый выбор» на странице проекта показывает клипы по одному, на весь экран и со звуком, ровно так, как они будут опубликованы. Смахните вправо, чтобы выбрать, влево, чтобы пропустить, и вверх, чтобы увидеть 3 идеи названия. Работают мышь, касания, клавиши со стрелками и кнопки на экране.
+- **Предлагается, когда клипы готовы:** когда видео обработано, страница проекта предлагает Быстрый выбор. Показываются только клипы, которые вы ещё не публиковали, лучшие первыми, а «4 / 11» вверху показывает, сколько осталось.
+- **Одна кнопка «Опубликовать» в конце:** когда все карточки пройдены, вы видите «Выбрано: 5 · Пропущено: 6» и одну кнопку «Опубликовать». Она открывает обычный экран публикации: YouTube, TikTok и Instagram работают как раньше, клип никогда не загружается дважды, и всё видно в истории загрузок.
+- **Отмена:** кнопка «Отменить» или Ctrl+Z возвращает последние решения шаг за шагом.
+
+### Улучшения
+- **Ничего не теряется:** если вы выйдете посередине, решения сохранятся, и Быстрый выбор откроется там, где вы остановились.
+- **Пропуск ничего не удаляет:** пропущенные клипы остаются на странице проекта в новом фильтре «Пропущенные», а «Вернуть» снова добавляет их в Быстрый выбор.
+- **Без ожидания:** два следующих клипа загружаются заранее, поэтому следующий включается сразу. Листание никогда не запускает работу с видео; клипы создаются только при публикации.
+- **Плавно и спокойно:** карточки слегка поворачиваются и улетают с зелёной или красной подсказкой. Если включено уменьшение движения, они просто плавно исчезают.
+
+### Исправления
+- **League of Legends после матча:** окно игры остаётся открытым на экране конца матча. SharkyClips больше не считает это игрой, поэтому приостановленная работа с клипами продолжается сразу после матча. Конец матча он узнаёт от самой игры или по тому, что игра затихла, а потом проверяет лишь изредка, пока не начнётся новый матч.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+أصبح اختيار المقاطع سريعًا وممتعًا: مرّر مقاطع المباراة بطاقةً بعد بطاقة، ثم شارك ما اخترته بزر واحد. كما أن League of Legends لم تعد تؤخر مقاطعك بعد انتهاء المباراة.
+
+### جديد
+- **اختيار سريع:** زر كبير باسم "اختيار سريع" في صفحة المشروع يعرض مقاطعك واحدًا تلو الآخر، بملء الشاشة ومع الصوت، تمامًا كما ستُشارك. مرّر لليمين للاختيار، ولليسار للتخطّي، ولأعلى لرؤية 3 أفكار للعنوان. يعمل الفأرة واللمس وأزرار الأسهم والأزرار الظاهرة على الشاشة.
+- **يُعرض عندما تجهز مقاطعك:** عندما ينتهي الفيديو، تقترح صفحة المشروع الاختيار السريع. تظهر فقط المقاطع التي لم تشاركها بعد، الأفضل أولًا، ويُظهر "4 / 11" في الأعلى أين وصلت.
+- **زر مشاركة واحد في النهاية:** عند انتهاء كل البطاقات ترى "تم اختيار: 5 · تم تخطّي: 6" وزر مشاركة واحدًا. يفتح شاشة المشاركة المعتادة، فتعمل YouTube وTikTok وInstagram كما كانت، ولا يُرفع أي مقطع مرتين، ويظهر كل شيء في سجل الرفع.
+- **تراجع:** زر التراجع أو Ctrl+Z يلغي آخر اختياراتك خطوة بخطوة.
+
+### تحسينات
+- **لا يضيع شيء:** إذا خرجت في المنتصف تُحفظ اختياراتك، ويفتح الاختيار السريع حيث توقفت.
+- **التخطّي لا يحذف أبدًا:** تبقى المقاطع المتخطّاة في صفحة المشروع تحت عامل التصفية الجديد "المتخطّاة"، و"إعادة" يرجعها إلى الاختيار السريع.
+- **بلا انتظار:** يُحمّل المقطعان التاليان مسبقًا، فيبدأ التالي فورًا. التمرير لا يبدأ أي عمل على الفيديو أبدًا، ولا تُصنع المقاطع إلا عند مشاركتها.
+- **سلس وهادئ:** تميل البطاقات قليلًا وتطير مع إشارة خضراء أو حمراء. وعند تفعيل تقليل الحركة تختفي بهدوء فقط.
+
+### إصلاحات
+- **League of Legends بعد المباراة:** تبقى نافذة اللعبة مفتوحة على شاشة نهاية المباراة. لم يعد SharkyClips يعدّ ذلك لعبًا، فيعود العمل المتوقف على المقاطع مباشرة بعد المباراة. يعرف نهاية المباراة من اللعبة نفسها أو عندما تصمت اللعبة، ثم لا يتحقق إلا نادرًا حتى تبدأ مباراة جديدة.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+挑选片段现在又快又有趣：一张卡片一张卡片地滑过一场比赛的片段，然后用一个按钮分享你选中的。另外，比赛结束后 League of Legends 不再拖住你的片段了。
+
+### 新功能
+- **快速挑选：** 项目页面上的大按钮"快速挑选"会逐个全屏播放你的片段，带声音，和分享出去的样子完全一样。向右滑选择，向左滑跳过，向上滑查看 3 个标题建议。鼠标、触摸、方向键和屏幕上的按钮都可以用。
+- **片段准备好时会提示：** 视频处理完成后，项目页面会推荐快速挑选。只显示还没分享的片段，最好的排在前面，顶部的"4 / 11"告诉你进行到哪里。
+- **最后只有一个分享按钮：** 所有卡片看完后，你会看到"已选 5 个，已跳过 6 个"和一个分享按钮。它打开平常的分享界面，YouTube、TikTok 和 Instagram 照常使用，同一个片段绝不会上传两次，所有内容都会出现在上传记录里。
+- **撤销：** 撤销按钮或 Ctrl+Z 可以一步一步撤回你最近的选择。
+
+### 改进
+- **什么都不会丢：** 中途离开时你的选择会被保存，再次打开快速挑选会从你停下的地方继续。
+- **跳过绝不删除：** 跳过的片段留在项目页面新的"已跳过"筛选里，点"恢复"就能放回快速挑选。
+- **无需等待：** 接下来的两个片段会提前加载，下一个马上就能播放。滑动从不启动任何视频处理；片段只在你分享时才生成。
+- **流畅又平静：** 卡片会轻轻转动并带着绿色或红色提示飞走。开启"减少动态效果"时，它们只会淡出。
+
+### 修复
+- **比赛结束后的 League of Legends：** 游戏窗口会停留在比赛结束画面。SharkyClips 不再把这当作在玩游戏，所以暂停的片段工作会在比赛结束后立刻继续。它通过游戏本身或游戏安静下来判断比赛结束，之后只会偶尔检查，直到新比赛开始。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+クリップ選びが速く、楽しくなりました。試合のクリップを1枚ずつスワイプして、選んだものをボタンひとつで共有できます。さらに、試合が終わった後に League of Legends がクリップ作業を止めることはなくなりました。
+
+### 新機能
+- **クイック選択：** プロジェクトページの大きな「クイック選択」ボタンで、クリップを1本ずつ、全画面・音声付きで、共有されるのとまったく同じ見た目で再生します。右にスワイプで選ぶ、左でスキップ、上で3つのタイトル案を表示。マウス、タッチ、矢印キー、画面のボタンのどれでも操作できます。
+- **クリップの準備ができると案内：** 動画の処理が終わると、プロジェクトページがクイック選択をすすめます。まだ共有していないクリップだけが良い順に表示され、上の「4 / 11」で進み具合がわかります。
+- **最後は共有ボタンひとつ：** すべてのカードが終わると「5 本を選択、6 本をスキップ」と共有ボタンがひとつ表示されます。いつもの共有画面が開くので、YouTube・TikTok・Instagram はこれまでどおり使え、同じクリップが二重にアップロードされることはなく、すべてアップロード履歴に残ります。
+- **元に戻す：** 「元に戻す」ボタンか Ctrl+Z で、最近の選択を1つずつ取り消せます。
+
+### 改善
+- **何も失われません：** 途中でやめても選択は保存され、クイック選択は止めたところから再開します。
+- **スキップしても削除されません：** スキップしたクリップはプロジェクトページの新しい「スキップ済み」フィルターに残り、「元に戻す」でクイック選択に戻せます。
+- **待ち時間なし：** 次の2本は先に読み込まれるので、次のクリップがすぐに再生されます。スワイプで動画の処理が始まることはなく、クリップは共有するときにだけ作られます。
+- **なめらかで落ち着いた動き：** カードは少し傾いて、緑か赤のヒントとともに飛んでいきます。視差効果を減らす設定がオンなら、静かにフェードするだけです。
+
+### 修正
+- **試合後の League of Legends：** ゲームのウィンドウは試合終了画面のまま開いています。SharkyClips はこれをプレイ中と見なさなくなったので、止まっていたクリップ作業は試合直後に再開します。試合の終わりはゲーム自体の情報か、ゲームが静かになったことで判断し、その後は新しい試合が始まるまでごくまれに確認するだけです。
+
+</details>
+
 ## [1.2.89] - 2026-12-05
 SharkyClips now knows what really happened in your League of Legends matches: kills, multikills, aces, dragons and barons. Clips are found with this exact information, and every clip now has 3 title ideas you can pick with one tap.
 

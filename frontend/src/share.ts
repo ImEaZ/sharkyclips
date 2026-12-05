@@ -38,7 +38,39 @@ export interface ShareCard {
   manual?: boolean;
   /** 1.2.89: 3 title options, one tap */
   title_choice?: TitleChoice;
+  /** 1.2.90: the Swipe-to-pick decision ("skip" = the board's "Skipped" filter; nothing is deleted) */
+  deck?: DeckDecision | null;
 }
+
+export type DeckDecision = "pick" | "skip";
+
+/** 1.2.90 Swipe to pick: the clips not shared anywhere yet, best score first, with each one's decision. */
+export interface Deck {
+  project_id: string;
+  title: string;
+  cards: (ShareCard & { decision: DeckDecision | null })[];
+  log: string[];
+  picked: number;
+  skipped: number;
+  position: number;
+  total: number;
+}
+
+export interface DeckCounts {
+  picked: number;
+  skipped: number;
+  log: string[];
+}
+
+const D = (pid: string) => `/api/deck/${encodeURIComponent(pid)}`;
+
+export const deckApi = {
+  get: (pid: string) => req<Deck>("GET", D(pid)),
+  decide: (pid: string, clip_id: string, decision: DeckDecision) => req<DeckCounts>("POST", `${D(pid)}/decide`, { clip_id, decision }),
+  undo: (pid: string) => req<DeckCounts & { undone: string | null }>("POST", `${D(pid)}/undo`),
+  restore: (pid: string, clips: string[]) => req<DeckCounts>("POST", `${D(pid)}/restore`, { clips }),
+  again: (pid: string) => req<DeckCounts>("POST", `${D(pid)}/again`),
+};
 
 /** What YouTube really allows today (its upload bucket; 100 a day by default). */
 export interface DailyLimit {

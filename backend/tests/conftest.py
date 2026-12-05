@@ -116,6 +116,21 @@ def pytest_collection_modifyitems(config, items):
             item.add_marker(skip)
 
 
+def pytest_collection_finish(session):
+    """1.2.90 dev guard (CLAUDE.md rule 5, scripts/game_guard.py): a big test run doesn't start while
+    a game's match runs on this PC (a few targeted tests still may). Off in CI; on when the owner says
+    "run during the game" (SHARKYCLIPS_RUN_DURING_GAME=1)."""
+    if hasattr(session.config, "workerinput") or len(session.items) < 150:
+        return
+    sys.path.insert(0, str(BACKEND.parent / "scripts"))
+    try:
+        import game_guard
+    except ImportError:
+        return
+    if game_guard.check(f"the test run ({len(session.items)} tests)") != 0:
+        pytest.exit("a game is running: test run not started (scripts/game_guard.py)", returncode=3)
+
+
 @pytest.fixture(autouse=True)
 def _fresh_length_target():
     """The channel length target is cached for 10 minutes: every test starts without it."""

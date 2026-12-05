@@ -957,7 +957,8 @@ def metered() -> bool | None:
 def game_running() -> str | None:
     """A real match from the governor's list is running (any window state; a lobby / launcher is
     not a game, governor.NOT_GAMES). Only in the governor's
-    Silent mode (the default), like the governor's own pauses."""
+    Silent mode (the default), like the governor's own pauses. 1.2.90: a match process whose match is
+    over (League of Legends' end-of-game screen, game/matchend.py) is not a running game."""
     if os.environ.get("SHARKYCLIPS_GAME_RUNNING") is not None:
         return os.environ["SHARKYCLIPS_GAME_RUNNING"] or None
     try:
@@ -968,9 +969,11 @@ def game_running() -> str | None:
         pats = list(config.get("perf_games") or governor.DEFAULT_GAMES)
         import psutil
 
+        from .game import matchend
+
         for p in psutil.process_iter(["name"]):
             name = (p.info.get("name") or "").lower().removesuffix(".exe")
-            if name and governor.is_game(name, pats):
+            if name and governor.is_game(name, pats) and not matchend.over(getattr(p, "pid", None), name):
                 return name
     except Exception:  # noqa: BLE001
         return None

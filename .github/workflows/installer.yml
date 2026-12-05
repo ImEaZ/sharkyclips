@@ -21,7 +21,7 @@ jobs:
     # end-to-end check as CI (drop -> clips -> share on the real app); every job below waits for it.
     name: Golden path (drop -> clips -> share)
     runs-on: windows-latest
-    timeout-minutes: 45
+    timeout-minutes: 65  # 1.2.90: + Swipe to pick (about 10 min)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

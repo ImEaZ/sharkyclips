@@ -84,6 +84,10 @@ SharkyClips (called ClipForge before 1.2.1) is a free, local stream-highlight cl
 - Give every such job a hard stop (timeout) at 30 minutes, run it only while no game is running, and stop
   it (with any local AI server it started, e.g. Ollama's `llama-server`) as soon as a game starts. The owner
   plays on this PC: a leftover benchmark once made a game run at 1-2 fps (phase D7, 2026-11-28).
+- Before ANY heavy step (test suite, render, model, golden path) run `.venv/Scripts/python scripts/game_guard.py`
+  (1.2.90): it checks every game SharkyClips knows (Delta Force, LoL, ... + the owner's own list), not lobbies,
+  not a LoL end-of-game screen; exit 3 = a game runs: don't start (`--wait` waits). conftest (>=150 tests),
+  quick-check --full/--layout, golden_path.py and swipe_check.py call it themselves.
 - Option "run during the game": the default is OFF (stop when a game starts). Only when the owner says so
   in that session ("maç sırasında çalıştır") may jobs keep running while a game runs: then at below-normal
   priority, fewer test workers (`-n 4`), the 30-minute limit still holds, and it ends with that session.
@@ -187,6 +191,11 @@ SharkyClips (called ClipForge before 1.2.1) is a free, local stream-highlight cl
   `SHARKYCLIPS_LOL_EVENTS=0` and `SHARKYCLIPS_LOL_DEFAULT_PORT=0` (never read a real game from a test).
   3 title options = `titles/options.py` (`publish.title_options`); a tap = the Easy clip pref title
   (`/title-pick`), never a highlights.json write.
+- Swipe to pick (1.2.90) = `web/deck.py` (`<project>/deck.json`: pick / skip + undo log; skip is only a mark, the
+  board's "Skipped" filter) + `components/SwipeDeck.tsx`; Share opens the normal ShareSheet. A swipe never starts a job.
+  LoL match end = `game/matchend.py` (recorder GameEnd / API silent, else an idle process). E2E:
+  `backend/tests/e2e/swipe_check.py` (fake YouTube; it must NOT keep golden_path's SHARKYCLIPS_NO_GOVERNOR: that
+  also stops the publish loop) + `frontend/scripts/swipe-check.mjs`; CI runs it in the golden-path action.
 - Icons/logo come from `installer/make_icons.py` (one geometry; `frontend/src/components/Brand.tsx`
   and `backend/sharkyclips/web/splash.html` copy the same paths).
 - Settings folder: `~/.sharkyclips` (`config.config_dir()`); `migrate.py` moves an old `~/.clipforge`

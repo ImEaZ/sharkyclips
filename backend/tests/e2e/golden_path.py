@@ -116,6 +116,11 @@ def main() -> int:
     if args.connect:
         connect_channel()
         return 0
+    sys.path.insert(0, str(REPO / "scripts"))
+    import game_guard  # 1.2.90: Whisper + renders never start while a game runs (CLAUDE.md rule 5)
+
+    if game_guard.check("the golden path (Whisper + renders)") != 0:
+        return 3
 
     from fake_youtube import FakeYouTube
     from safe_delete import safe_rmtree

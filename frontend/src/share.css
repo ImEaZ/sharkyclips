@@ -429,7 +429,76 @@
   font-size: var(--fs-lg);
   font-weight: 700;
 }
+/* 1.2.90 Swipe to pick: the button next to Share, the "clips are ready" offer, skipped cards */
+.share-head > div:first-child {
+  flex: 1 1 320px;
+}
+.share-pick {
+  height: 52px;
+  padding: 0 20px;
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  border-color: var(--gold-line);
+  background: var(--gold-soft);
+  color: var(--text);
+}
+.share-pick:hover {
+  border-color: var(--gold);
+  background: color-mix(in srgb, var(--gold) 22%, transparent);
+}
+.share-pick-n {
+  min-width: 26px;
+  height: 24px;
+  padding: 0 7px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--on-sign);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+.swp-offer {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin: 0 0 16px;
+  padding: 14px 16px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--gold-line);
+  background: linear-gradient(100deg, var(--gold-soft), transparent 70%), var(--surface);
+}
+.swp-offer-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--gold-soft);
+  color: var(--gold-text);
+  flex: none;
+}
+.swp-offer-text {
+  display: grid;
+  gap: 2px;
+  flex: 1 1 260px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sh-card.is-skipped .sh-media {
+  opacity: 0.6;
+}
+.sh-skipped {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
 @media (max-width: 640px) {
+  .share-pick {
+    flex: 1 1 100%;
+  }
   .share-bar {
     flex-wrap: wrap;
   }

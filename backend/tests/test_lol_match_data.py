@@ -424,3 +424,64 @@ def test_titles_say_what_happened_from_the_events():
     # no events: no event is claimed
     plain = options.build([], facts={"events": [], "terms": []}, moment="funny", lang="en")
     assert len(plain) == 3 and not any("KILL" in o["text"] or "BARON" in o["text"] for o in plain)
+
+
+# ===================================================================== 1.2.90: the match is over, the window stays
+
+
+def test_game_end_marks_the_lingering_process_and_checks_rarely(game, tmp_path):
+    from sharkyclips.game import matchend
+
+    clock = Clock(T0)
+    rec, _out, recs = _rec(tmp_path, clock)
+    rec.tick()
+    assert lolive.match_state(os.getpid()) == "live"
+    assert not matchend.over(os.getpid(), "League of Legends.exe")  # a running match is a game
+    _play(rec, game, clock, 1490)
+    assert lolive.match_state(os.getpid()) == "live"
+    game.time = 1520
+    clock.t = T0 + 1520
+    assert rec.tick() == lolive.ENDED_S  # GameEnd: from now on only a rare look
+    assert rec.state == "ended" and rec.status()["match_over"]
+    assert lolive.match_state(os.getpid()) == "ended"
+    # the process is still there (the end-of-game screen): it no longer counts as a running game, at once
+    assert matchend.over(os.getpid(), "League of Legends.exe")
+    n = len(game.requests)
+    for _ in range(3):
+        clock.t += lolive.ENDED_S
+        assert rec.tick() == lolive.ENDED_S
+    assert len(game.requests) - n <= 3  # one small request per rare look, nothing else
+    assert len(list(recs.glob("lol-match_*.events.json"))) == 1
+    # a NEW match in the same process (its game clock starts again): recorded like any other
+    game.time = 30.0
+    clock.t += lolive.ENDED_S
+    assert rec.tick() == 0.0 and rec.state == "waiting_api"
+    assert lolive.match_state(os.getpid()) is None
+    rec.tick()
+    assert rec.state == "recording" and lolive.match_state(os.getpid()) == "live"
+    t1 = clock.t - game.time  # the second match started later in real time
+    while game.time < 1520:
+        game.time = min(1520, game.time + 50)
+        clock.t = t1 + game.time
+        rec.tick()
+    assert rec.state == "ended" and len(list(recs.glob("lol-match_*.events.json"))) == 2
+    # the process closes: nothing is remembered about it
+    rec.find_pid = lambda: None
+    rec.tick()
+    assert rec.state == "idle" and lolive.match_state(os.getpid()) is None
+
+
+def test_api_silent_also_ends_the_match(game, tmp_path):
+    clock = Clock(T0)
+    rec, _out, _recs = _rec(tmp_path, clock)
+    _play(rec, game, clock, 600)
+    game.stop()
+    waits = []
+    for _ in range(4):
+        clock.t += 10
+        waits.append(rec.tick())
+    assert rec.state == "ended" and waits[-1] == lolive.ENDED_S
+    assert lolive.match_state(os.getpid()) == "ended"
+    rec.find_pid = lambda: None
+    rec.tick()
+    assert lolive.match_state(os.getpid()) is None

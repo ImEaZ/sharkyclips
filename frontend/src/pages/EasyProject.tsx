@@ -123,7 +123,7 @@ export default function EasyProject({ id, fromLibrary = false }: { id: string; f
           <p style={{ maxWidth: "46ch", margin: 0 }}>{t("easy.no_clips_body")}</p>
         </div>
       )}
-      {hasClips && <ShareBoardView id={id} easy />}
+      {hasClips && <ShareBoardView id={id} easy offer={!working} />}
       {cutting && (
         <ClipEditor
           pid={id}

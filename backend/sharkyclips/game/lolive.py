@@ -21,6 +21,12 @@ crash keeps what it saw (finished on the next start).
 
 Light by design: no GPU, one or two small requests a second while a match runs, a cheap process
 check every few seconds otherwise; heavy jobs still stop for the game (governor), this doesn't.
+
+1.2.90: League of Legends keeps "League of Legends.exe" open, nearly idle, on the end-of-game screen.
+After GameEnd (or the API going silent) the recorder marks that process as "match over"
+(match_state(pid) == "ended"), so the governor and the "a game is running" checks stop counting it
+(game/matchend.py), and it only looks again every ENDED_S seconds: one request to see whether a NEW
+match started in the same process (its game clock starts again).
 Every step is logged as one line ("LoL match data: ..."), and status() / <settings>/lol_matches/
 recorder.json say what happened last (the next real match can be checked afterwards).
 """
@@ -44,6 +50,7 @@ GAME_EXE = "league of legends.exe"  # the match process (not LeagueClient.exe)
 DEFAULT_PORT = 2999
 POLL_S = 1.0  # one event request a second while a match runs
 IDLE_S = 4.0  # how often the process list is checked while no match runs
+ENDED_S = 30.0  # after the match ended, the lingering match process is checked this rarely
 CLOCK_EVERY_S = 10.0  # the game clock is re-read this often after the first samples
 LOST_S = 25.0  # the API silent this long = the match is over (crash, closed)
 SPECTATOR_TRIES = 8  # activeplayername failing this often while the game answers = spectator / replay
@@ -52,6 +59,36 @@ FILE_VERSION = 1
 EVENT_NAMES = {"GameStart", "GameEnd", "MinionsSpawning", "FirstBrick", "FirstBlood", "TurretKilled",
                "InhibKilled", "InhibRespawningSoon", "InhibRespawned", "DragonKill", "HeraldKill",
                "BaronKill", "HordeKill", "AtakhanKill", "ChampionKill", "Multikill", "Ace"}
+
+_ended: dict[int, dict] = {}  # match process pid -> {"reason", "at", "game_time"}: its match is over
+_live: set[int] = set()  # match process pids being recorded right now
+_state_lock = threading.Lock()
+
+
+def match_state(pid: int) -> str | None:
+    """"live" (a match is being recorded in this process), "ended" (its match is over: the process
+    only shows the end-of-game screen) or None (unknown: the recorder hasn't seen it)."""
+    with _state_lock:
+        if pid in _live:
+            return "live"
+        if pid in _ended:
+            return "ended"
+    return None
+
+
+def _mark(pid: int | None, state: str | None, **info) -> None:
+    if pid is None:
+        return
+    with _state_lock:
+        _live.discard(pid)
+        _ended.pop(pid, None)
+        if state == "live":
+            _live.add(pid)
+        elif state == "ended":
+            _ended[pid] = {**info, "at": time.time()}
+            for k in list(_ended)[:-16]:  # old processes
+                _ended.pop(k, None)
+
 
 _ctx = ssl.create_default_context()
 _ctx.check_hostname = False
@@ -249,6 +286,7 @@ class Match:
         self.end_reason: str | None = None
         self.polls = 0
         self.errors = 0
+        self.game_time = 0.0  # the latest game clock seen
 
     def game_start(self) -> float | None:
         if not self.offsets:
@@ -303,6 +341,8 @@ class Recorder:
         self.last_note: str | None = None
         self.last_port: int | None = None
         self.port_tries = 0
+        self.ended_game_time = 0.0  # the game clock when the last match of this process ended
+        self.ended_port: int | None = None
         self.cpu_s = 0.0
         self.ticks = 0
         self.started = clock()
@@ -326,6 +366,7 @@ class Recorder:
         with self._lock:
             if self.match is not None:
                 self._finish("app_closed")
+            _mark(self.pid, None)
 
     def _loop(self) -> None:
         while not self._stop.is_set():
@@ -356,17 +397,21 @@ class Recorder:
             if self.state != "idle":
                 self.state = "idle"
                 self._close_client()
+            _mark(self.pid, None)
             self.pid = None
             return IDLE_S
         if pid != self.pid:  # a new match process
             if self.match is not None:
                 self._finish("game_closed")
+            _mark(self.pid, None)
             self.pid = pid
             self.state = "waiting_api"
             self.port_tries = 0
             self._close_client()
             _log(f"match process found (pid {pid}), looking for the game's local data")
-        if self.state in ("ended", "spectator"):
+        if self.state == "ended":
+            return self._after_end(pid)
+        if self.state == "spectator":
             return IDLE_S
         if self.client is None:
             port = find_port(pid, self.port_first)
@@ -380,6 +425,7 @@ class Recorder:
             self.last_port = port
             self.match = Match(port, now)
             self.state = "recording"
+            _mark(pid, "live")
             _log(f"reading match events on 127.0.0.1:{port}")
         return self._poll(now)
 
@@ -401,6 +447,7 @@ class Recorder:
             if m.spectator:  # watching someone else's game / a replay: nothing of yours to record
                 _log("spectator or replay game: not recorded")
                 self.state = "spectator"
+                _mark(self.pid, None)
                 self.match = None
                 self.last_note = "spectator"
                 self._close_client()
@@ -411,6 +458,7 @@ class Recorder:
                 t1 = self.clock()
                 if st == 200 and isinstance(gs, dict) and gs.get("gameTime") is not None:
                     m.offsets.append((t0 + t1) / 2 - float(gs["gameTime"]))
+                    m.game_time = max(m.game_time, float(gs["gameTime"]))
                     m.offsets = m.offsets[-60:]
                     m.mode = gs.get("gameMode") or m.mode
                     m.map = gs.get("mapName") or m.map
@@ -434,20 +482,48 @@ class Recorder:
         except OSError as exc:
             m.errors += 1
             if now - m.last_ok >= LOST_S:
-                self._finish("api_silent")
-                self.state = "ended"
-                return IDLE_S
+                self._ended(m, "api_silent")
+                return ENDED_S
             self.last_note = f"api error: {exc}"[:200]
             return POLL_S
         if m.result:
             self._game_info(m, c)
-            self._finish("game_end")
-            self.state = "ended"
-            return IDLE_S
+            self._ended(m, "game_end")
+            return ENDED_S
         if now - m.last_partial >= PARTIAL_EVERY_S:
             m.last_partial = now
             self._write_partial(m)
         return POLL_S
+
+    def _ended(self, m: Match, reason: str) -> None:
+        """The match is over but its process may stay open (the end-of-game screen): from now on it
+        doesn't count as a running game, and it is only looked at every ENDED_S seconds."""
+        self.ended_game_time, self.ended_port = m.game_time, m.port
+        self._finish(reason)
+        self.state = "ended"
+        _mark(self.pid, "ended", reason=reason, game_time=m.game_time)
+        _log(f"match over ({reason}): the game window no longer counts as playing")
+
+    def _after_end(self, pid: int) -> float:
+        """One cheap look at the lingering process: does its API show a NEW match (the game clock
+        started again)? Then that match is recorded like any other."""
+        port = self.ended_port or default_port()
+        if port:
+            c = Client(port, timeout=0.5)
+            try:
+                st, gs = c.get("/liveclientdata/gamestats")
+            except OSError:
+                st, gs = 0, None
+            finally:
+                c.close()
+            if st == 200 and isinstance(gs, dict) and gs.get("gameTime") is not None \
+                    and float(gs["gameTime"]) + 5.0 < self.ended_game_time:
+                _log("a new match started in the same game process")
+                _mark(pid, None)
+                self.state = "waiting_api"
+                self.port_tries = 0
+                return 0.0
+        return ENDED_S
 
     def _game_info(self, m: Match, c: Client) -> None:
         try:
@@ -537,7 +613,7 @@ class Recorder:
             return {"state": self.state, "pid": self.pid, "port": self.last_port, "note": self.last_note,
                     "last_file": self.last_file, "recording": bool(m),
                     "events": len(m.events) if m else 0, "champion": m.champion if m else None,
-                    "mode": m.mode if m else None,
+                    "mode": m.mode if m else None, "match_over": self.state == "ended",
                     "cpu_percent": round(100.0 * self.cpu_s / up, 4), "ticks": self.ticks,
                     "running": self._thread is not None}
 

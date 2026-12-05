@@ -58,6 +58,20 @@ const SCREENS = [
   ["settings", "pro", "#/settings", "main"],
   ["easy-home", "easy", "#/", ".ez-create"],
   ["easy-project", "easy", `#/p/${P}`, ".share-grid"],
+  // 1.2.90 Swipe to pick: the deck, its title options and the summary (nothing is decided by these views)
+  ["easy-swipe-deck", "easy", `#/p/${P}`, ".share-grid", async (page) => {
+    await page.request.post(`${base}/api/deck/${P}/again`, { headers: H });
+    await page.locator('[data-testid="swipe-open"]').click();
+    await page.waitForSelector('.swp-card.depth-0');
+  }],
+  ["easy-swipe-titles", "easy", `#/p/${P}`, ".share-grid", async (page) => {
+    await page.locator('[data-testid="swipe-open"]').click();
+    await page.waitForSelector('.swp-card.depth-0');
+    if (await page.locator('[data-testid="swipe-titles-btn"]:not([disabled])').count()) {
+      await page.locator('[data-testid="swipe-titles-btn"]').click();
+      await page.waitForSelector('[data-testid="swipe-titles"]');
+    }
+  }],
   // 1.2.68: Upload manually, Free up space, Upload history
   ["manual-upload", "easy", `#/p/${P}`, ".share-grid", async (page) => {
     // 1.2.82: Upload manually is in the card's "..." menu

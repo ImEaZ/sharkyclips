@@ -193,6 +193,9 @@ def board(project: Project) -> dict:
     items = P.load()
     cards = []
     has_source = project.source_path is not None and project.source_path.is_file()
+    from . import deck
+
+    picks = deck.decisions(project)  # 1.2.90: swipe decisions ("skip" = the board's "Skipped" filter)
     for c in WE.ranked(project, hl, review):
         eff = state.effective_cand(c, review)
         posts = M.clip_states(project, c["id"])
@@ -209,6 +212,7 @@ def board(project: Project) -> dict:
             "status": _status(posts), "posts": posts,
             "manual": bool(c.get("manual")),  # 1.2.85: made by hand (badge "Manual", no score)
             "title_choice": title_choice(project, c, data, items),  # 1.2.89: 3 options, one tap
+            "deck": picks.get(c["id"]),  # 1.2.90: "pick" / "skip" from Swipe to pick, None = not swiped
         })
     meta = project.load_meta()
     from .. import history, languages

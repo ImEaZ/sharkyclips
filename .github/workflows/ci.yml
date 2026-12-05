@@ -68,7 +68,7 @@ jobs:
     # workflow (installer.yml) runs the same check and stops the release when it fails.
     name: Golden path (drop -> clips -> share, Windows)
     runs-on: windows-latest
-    timeout-minutes: 45
+    timeout-minutes: 65  # 1.2.90: + Swipe to pick (about 10 min)
     defaults:
       run:
         shell: bash

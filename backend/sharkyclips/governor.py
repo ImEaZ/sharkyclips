@@ -126,8 +126,11 @@ def headroom_mb(total_mb: float, cfg: dict) -> float:
 
 def decide(mode: str, s: sysmon.Sample, cfg: dict, mem: dict, ours: set[int],
            running_apps: set[str], override: bool = False,
-           games_running: dict[int, str] | None = None) -> Decision:
-    """The governor's whole policy as one (testable) function. `mem` keeps hysteresis state."""
+           games_running: dict[int, str] | None = None, ended_pids: set[int] | None = None) -> Decision:
+    """The governor's whole policy as one (testable) function. `mem` keeps hysteresis state.
+    `ended_pids` (1.2.90): game processes whose match is over (League of Legends' end-of-game screen,
+    game/matchend.py): they are not a running game, in front or behind."""
+    ended_pids = ended_pids or set()
     cores = psutil.cpu_count() or 1
     half = max(1, cores // 2)
     limit = float(cfg.get("perf_gpu_temp_limit") or 85)
@@ -157,12 +160,13 @@ def decide(mode: str, s: sysmon.Sample, cfg: dict, mem: dict, ours: set[int],
         blocker = None
         # 1.2.84: pausing for a game is OFF by default (Settings -> "A game is running" turns it on)
         pause_games = bool(cfg.get("perf_pause_games", False))
-        game_fg = not ours_fg and is_game(fg, list(cfg.get("perf_games") or DEFAULT_GAMES))
+        game_fg = (not ours_fg and u.fg_pid not in ended_pids
+                   and is_game(fg, list(cfg.get("perf_games") or DEFAULT_GAMES)))
         if game_fg and pause_games:
             blocker = ("game", fg)
         if blocker is None and pause_games:  # alt-tabbed out of a game that keeps rendering (a match)
             for pid, name in (games_running or {}).items():
-                if s.gpu_pids.get(pid, 0.0) >= BACKGROUND_GAME_GPU:
+                if pid not in ended_pids and s.gpu_pids.get(pid, 0.0) >= BACKGROUND_GAME_GPU:
                     blocker = ("game", name)
                     break
         if blocker is None:
@@ -367,6 +371,20 @@ class Governor:
                 games[p.pid] = n
         self._apps, self._ollama, self._games = apps, ollama, games
 
+    def _ended_matches(self) -> set[int]:
+        """1.2.90: listed game processes whose match is over (checked every tick: a GameEnd seen by the
+        LoL recorder lets the paused clip work go on within one tick)."""
+        from .game import matchend
+
+        out = set()
+        for pid, name in self._games.items():
+            try:
+                if matchend.over(pid, name):
+                    out.add(pid)
+            except Exception:  # noqa: BLE001 - never breaks the governor
+                continue
+        return out
+
     def tick(self) -> None:
         t0 = time.perf_counter()
         # Ask the job manager BEFORE taking our lock: the job list takes its lock and then ours
@@ -394,8 +412,10 @@ class Governor:
             ours = set(self._ours) | ({p.pid for p in self._ollama} if ollama_ours else set())
             s = self.monitor.sample(ours)
             override = time.monotonic() < self._override_until
+            ended = self._ended_matches()
             d = decide(self.mode, s, cfg, self._mem, ours, self._apps, override=override,
-                       games_running=self._games)
+                       games_running={k: v for k, v in self._games.items() if k not in ended},
+                       ended_pids=ended)
             if override and d.reason is None and not d.paused:
                 self._override_until = 0.0  # the reason is gone: the next pause counts again
             self.sample, self.decision = s, d

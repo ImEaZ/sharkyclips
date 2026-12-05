@@ -145,6 +145,12 @@ def main() -> int:
     files = changed_files(a.base)
     print(f"{len(files)} changed file(s)")
     rc = run([PY, "-m", "ruff", "check", "backend", "installer", "scripts"])
+    if a.full or a.layout:  # 1.2.90: heavy runs never start while a game runs (CLAUDE.md rule 5)
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import game_guard
+
+        if game_guard.check("quick-check --full / --layout") != 0:
+            return 3
     if a.full:
         rc |= pytest([], ["-m", "not serial"])  # parallel pass
         rc |= run([PY, "-m", "pytest", "-q", "-m", "serial"])  # real browsers / servers: one at a time
