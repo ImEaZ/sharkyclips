@@ -264,7 +264,7 @@ export default function SwipeDeck({
       ref={box}
       data-testid="swipe-deck"
     >
-      <header className="swp-top">
+      <div className="swp-top">
         <button className="btn btn-ghost icon-btn swp-close" onClick={onClose} aria-label={t("common.close")} title={`${t("common.close")} (Esc)`}>
           <Icon name="x" size={18} />
         </button>
@@ -279,7 +279,7 @@ export default function SwipeDeck({
         <button className="btn btn-ghost swp-undo-top" onClick={undo} disabled={!log.length} title={`${t("swipe.undo")} (Ctrl+Z)`} data-testid="swipe-undo">
           <Icon name="refresh" className="icon flip-x" /> <span className="swp-undo-label">{t("swipe.undo")}</span>
         </button>
-      </header>
+      </div>
 
       {failed ? (
         <div className="swp-stage">
@@ -361,7 +361,7 @@ export default function SwipeDeck({
             </div>
           </div>
 
-          <footer className="swp-actions">
+          <div className="swp-actions">
             {!done && (
               <>
                 <button className="swp-btn skip" onClick={() => decide("skip")} aria-label={t("swipe.skip")} title={`${t("swipe.skip")} (←)`} data-testid="swipe-skip">
@@ -373,14 +373,13 @@ export default function SwipeDeck({
                   onClick={() => setTitles((v) => !v)}
                   disabled={!current || !hasTitles(current)}
                   aria-expanded={titles}
-                  aria-label={t("swipe.titles")}
                   title={`${t("swipe.titles")} (↑)`}
                   data-testid="swipe-titles-btn"
                 >
                   <Icon name="chevron-up" size={22} />
                   <span>{t("swipe.titles_short")}</span>
                 </button>
-                <button className="swp-btn small" onClick={() => setMuted((m) => !m)} aria-pressed={muted} aria-label={muted ? t("swipe.sound_on") : t("swipe.sound_off")} title={`${muted ? t("swipe.sound_on") : t("swipe.sound_off")} (M)`}>
+                <button className="swp-btn small" onClick={() => setMuted((m) => !m)} aria-pressed={muted} title={`${muted ? t("swipe.sound_on") : t("swipe.sound_off")} (M)`}>
                   <Icon name={muted ? "volume-x" : "volume"} size={20} />
                   <span>{muted ? t("swipe.sound_on_short") : t("swipe.sound_off_short")}</span>
                 </button>
@@ -390,7 +389,7 @@ export default function SwipeDeck({
                 </button>
               </>
             )}
-          </footer>
+          </div>
           <p className="swp-hint muted">{done ? "" : t("swipe.hint")}</p>
         </>
       )}

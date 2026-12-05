@@ -187,7 +187,8 @@ for (const theme of ["dark", "light"]) {
     await page.goto(`${base}/${hash}`, { waitUntil: "load" });
     await page.waitForSelector(ready, { timeout: 20000 });
     await page.waitForTimeout(600);
-    for (let k = 0; k < 3 && (await page.locator(".modal-backdrop").count()); k++) {
+    for (let k = 0; k < 3 && (await page.locator(".modal-backdrop, .swp").count()); k++) {
+      // 1.2.90: the swipe deck (not a modal-backdrop) stays open when the next view has the same URL
       // 1.2.85: closing the clip editor with an unsaved range asks first: leave
       if (await page.locator('[data-testid="ce-leave"]').count()) await page.locator('[data-testid="ce-leave"]').click();
       else await page.keyboard.press("Escape");

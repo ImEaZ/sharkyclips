@@ -9,6 +9,110 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## [1.2.91] - 2026-12-05
+A small fix for Quick pick: it now works better with screen readers.
+
+### Fixed
+- **Quick pick with a screen reader:** the title and sound buttons are now read out with the same words you see on them, and the Quick pick screen no longer looks like a second page top and bottom to a screen reader.
+
+<!-- lang:tr -->
+**Türkçe**
+
+Hızlı seç için küçük bir düzeltme: artık ekran okuyucularla daha iyi çalışıyor.
+
+### Düzeltmeler
+- **Ekran okuyucuyla Hızlı seç:** başlık ve ses düğmeleri artık üzerlerinde gördüğün kelimelerle okunuyor ve Hızlı seç ekranı ekran okuyucuya ikinci bir sayfa üstü ve altı gibi görünmüyor.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+Un pequeño arreglo para la Selección rápida: ahora funciona mejor con lectores de pantalla.
+
+### Correcciones
+- **Selección rápida con lector de pantalla:** los botones de títulos y de sonido ahora se leen con las mismas palabras que ves en ellos, y la pantalla de Selección rápida ya no parece una segunda parte superior e inferior de la página para un lector de pantalla.
+
+</details>
+
+<details><summary>Português</summary>
+
+<!-- lang:pt -->
+Uma pequena correção para a Escolha rápida: agora ela funciona melhor com leitores de tela.
+
+### Correções
+- **Escolha rápida com leitor de tela:** os botões de títulos e de som agora são lidos com as mesmas palavras que você vê neles, e a tela da Escolha rápida não parece mais um segundo topo e rodapé da página para um leitor de tela.
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+Eine kleine Korrektur für die Schnellauswahl: Sie funktioniert jetzt besser mit Screenreadern.
+
+### Behoben
+- **Schnellauswahl mit Screenreader:** Die Titel- und Ton-Schaltflächen werden jetzt mit denselben Wörtern vorgelesen, die du auf ihnen siehst, und der Schnellauswahl-Bildschirm wirkt für einen Screenreader nicht mehr wie ein zweiter Seitenkopf und Seitenfuß.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+Une petite correction pour le Choix rapide : il fonctionne maintenant mieux avec les lecteurs d'écran.
+
+### Corrections
+- **Choix rapide avec un lecteur d'écran :** les boutons des titres et du son sont maintenant lus avec les mêmes mots que ceux affichés dessus, et l'écran du Choix rapide ne ressemble plus à un deuxième haut et bas de page pour un lecteur d'écran.
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+Egy kis javítás a Gyors válogatáshoz: most jobban működik képernyőolvasókkal.
+
+### Javítások
+- **Gyors válogatás képernyőolvasóval:** a cím- és hanggombokat most ugyanazokkal a szavakkal olvassa fel, amelyeket rajtuk látsz, és a Gyors válogatás képernyő már nem tűnik egy második oldalfejlécnek és láblécnek a képernyőolvasó számára.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+Небольшое исправление для быстрого выбора: теперь он лучше работает с программами чтения с экрана.
+
+### Исправления
+- **Быстрый выбор с программой чтения с экрана:** кнопки названий и звука теперь читаются теми же словами, что вы видите на них, а экран быстрого выбора больше не выглядит для программы чтения как второй верх и низ страницы.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+إصلاح صغير للاختيار السريع: أصبح يعمل بشكل أفضل مع قارئات الشاشة.
+
+### إصلاحات
+- **الاختيار السريع مع قارئ الشاشة:** أصبحت أزرار العناوين والصوت تُقرأ بنفس الكلمات التي تراها عليها، ولم تعد شاشة الاختيار السريع تبدو لقارئ الشاشة كأعلى وأسفل ثانيين للصفحة.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+针对快速挑选的小修复：现在它和读屏软件配合得更好。
+
+### 修复
+- **用读屏软件使用快速挑选：**标题和声音按钮现在会用你在按钮上看到的同样文字读出来，读屏软件也不会再把快速挑选界面当成页面的第二个顶部和底部。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+クイック選択の小さな修正：スクリーンリーダーでより使いやすくなりました。
+
+### 修正
+- **スクリーンリーダーでのクイック選択：**タイトルと音声のボタンは、ボタンに表示されているのと同じ言葉で読み上げられるようになりました。また、クイック選択の画面がスクリーンリーダーにページの2つ目の上部・下部として扱われることはなくなりました。
+
+</details>
+
 ## [1.2.90] - 2026-12-05
 Picking clips is now quick and fun: swipe through a match's clips one card at a time, then share the ones you picked with one button. Also, League of Legends no longer holds up your clips after a match ends.
 
