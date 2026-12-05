@@ -853,7 +853,7 @@ const pt: Record<string, string> = {
   "perf.ollama_autostart": "Iniciar Ollama com Windows",
   "perf.ollama_autostart_desc": "Desligado: O SharkyClips inicia o Ollama apenas quando necessário e o desliga depois.",
   "brand.slogan": "Caça aos seus melhores momentos.",
-  "splash.skip": "Clipe ou pressione Esc para pular",
+  "splash.skip": "Clique ou pressione qualquer tecla para pular",
   "onb.step.language": "Idioma",
   "onb.step.content": "Conteúdo",
   "onb.step.performance": "Desempenho",

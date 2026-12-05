@@ -648,7 +648,7 @@ const en: Record<string, string> = {
   "perf.ollama_autostart_desc": "Off: SharkyClips starts Ollama only while it needs it and stops it afterwards.",
   // 1.2.1: splash, onboarding, what's new, dev banner, publish states
   "brand.slogan": "Hunt your best moments.",
-  "splash.skip": "Click or press Esc to skip",
+  "splash.skip": "Click or press any key to skip",
   "onb.step.language": "Language",
   "onb.step.content": "Content",
   "onb.step.performance": "Performance",

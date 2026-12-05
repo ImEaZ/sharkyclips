@@ -9,6 +9,8 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.json" />
+    <!-- 1.2.88: the wordmark font before the first paint (the launch frame never shows a fallback font) -->
+    <link rel="preload" href="/fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="SharkyClips" />
     <script>
@@ -53,26 +55,29 @@
     <div id="boot-launch" class="launch launch-static" aria-hidden="true">
       <div class="launch-stage">
         <div class="launch-mark-wrap">
-          <svg class="launch-water" viewBox="0 0 1200 12" preserveAspectRatio="none"><path pathLength="1" vector-effect="non-scaling-stroke" d="M0 6 q15 -3.2 30 0 t30 0 q15 -3.2 30 0 t30 0 q15 -3.2 30 0 t30 0 q15 -3.2 30 0 t30 0 q15 -3.2 30 0 t30 0 q15 -3.2 30 0 t30 0 q15 -3.2 30 0 t30 0 q15 -3.2 30 0 t30 0 q15 -3.2 30 0 t30 0 q15 -3.2 30 0 t30 0 q15 -3.2 30 0 t30 0 q15 -3.2 30 0 t30 0 q15 -3.2 30 0 t30 0 q15 -3.2 30 0 t30 0 q15 -3.2 30 0 t30 0 q15 -3.2 30 0 t30 0 q15 -3.2 30 0 t30 0 q15 -3.2 30 0 t30 0 q15 -3.2 30 0 t30 0 q15 -3.2 30 0 t30 0" /></svg>
-          <svg class="launch-mark" viewBox="6 8 52 48">
-            <defs>
-              <linearGradient id="boot-fin" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" class="launch-fin-a" /><stop offset="1" class="launch-fin-b" /></linearGradient>
-            </defs>
-            <path class="launch-mini-wave" d="M8 50Q11 48.4 14 50Q17 51.6 20 50Q23 48.4 26 50Q29 51.6 32 50Q35 48.4 38 50Q41 51.6 44 50Q47 48.4 50 50Q53 51.6 56 50" />
-            <g class="launch-fin">
+          <div class="launch-glow" aria-hidden="true"></div>
+          <div class="launch-mark" aria-hidden="true">
+            <svg class="launch-l launch-horizon" viewBox="6 8 52 48"><path d="M8 50Q11 48.4 14 50Q17 51.6 20 50Q23 48.4 26 50Q29 51.6 32 50Q35 48.4 38 50Q41 51.6 44 50Q47 48.4 50 50Q53 51.6 56 50" /></svg>
+            <svg class="launch-l launch-wave" viewBox="6 8 52 48"><path d="M8 50Q11 48.4 14 50Q17 51.6 20 50Q23 48.4 26 50Q29 51.6 32 50Q35 48.4 38 50Q41 51.6 44 50Q47 48.4 50 50Q53 51.6 56 50" /></svg>
+            <svg class="launch-l launch-fill" viewBox="6 8 52 48">
+              <defs><linearGradient id="boot-fin" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" class="launch-fin-a" /><stop offset="1" class="launch-fin-b" /></linearGradient></defs>
               <path fill-rule="evenodd" fill="url(#boot-fin)" d="M13 44C17.5 33 28 18 48.5 11.5C42 20 39.5 32 46.5 44ZM25.5 30L25.5 40.5L35 35.25Z" />
               <path class="launch-fin-solid" fill-rule="evenodd" d="M13 44C17.5 33 28 18 48.5 11.5C42 20 39.5 32 46.5 44ZM25.5 30L25.5 40.5L35 35.25Z" />
-            </g>
-          </svg>
+            </svg>
+            <div class="launch-l launch-sheen-box"><div class="launch-sheen"></div></div>
+            <svg class="launch-l launch-outline" viewBox="6 8 52 48"><path pathLength="1" d="M13 44C17.5 33 28 18 48.5 11.5C42 20 39.5 32 46.5 44Z" /><path class="launch-outline-play" pathLength="1" d="M25.5 30L25.5 40.5L35 35.25Z" /></svg>
+          </div>
         </div>
-        <div class="launch-word" dir="ltr"><span class="launch-word-text">SharkyClips</span></div>
+        <div class="launch-word" dir="ltr"><span class="launch-word-text"><span aria-hidden="true">S</span><span aria-hidden="true">h</span><span aria-hidden="true">a</span><span aria-hidden="true">r</span><span aria-hidden="true">k</span><span aria-hidden="true">y</span><span aria-hidden="true">C</span><span aria-hidden="true">l</span><span aria-hidden="true">i</span><span aria-hidden="true">p</span><span aria-hidden="true">s</span></span></div>
+        <div class="launch-rule" aria-hidden="true"></div>
         <p class="launch-slogan" id="boot-slogan"></p>
       </div>
     </div>
     <script>
       (function () {
         var S = { tr: "En iyi anların avlanmaya hazır.", en: "Hunt your best moments.", de: "Deine besten Momente – bereit für die Jagd.",
-          hu: "Vadászd le a legjobb pillanataidat.", ru: "Охоться за своими лучшими моментами.", ar: "اصطد أفضل لحظاتك.", zh: "猎取你的高光时刻。" };
+          hu: "Vadászd le a legjobb pillanataidat.", ru: "Охоться за своими лучшими моментами.", ar: "اصطد أفضل لحظاتك.", zh: "猎取你的高光时刻。",
+          es: "Busca tus mejores momentos.", pt: "Caça aos seus melhores momentos.", fr: "Chasse tes meilleurs moments.", ja: "最高の瞬間を狩りましょう。" };
         var el = document.getElementById("boot-slogan");
         if (el) el.textContent = S[document.documentElement.lang] || S.en;
       })();

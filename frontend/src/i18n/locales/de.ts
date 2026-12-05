@@ -646,7 +646,7 @@ const de: Record<string, string> = {
   "perf.ollama_autostart_desc": "Aus: SharkyClips startet Ollama nur, wenn es gebraucht wird, und beendet es danach wieder.",
   // 1.2.1: splash, onboarding, what's new, dev banner, publish states
   "brand.slogan": "Deine besten Momente – bereit für die Jagd.",
-  "splash.skip": "Klicken oder Esc drücken zum Überspringen",
+  "splash.skip": "Klicken oder eine beliebige Taste drücken zum Überspringen",
   "onb.step.language": "Sprache",
   "onb.step.content": "Inhalte",
   "onb.step.performance": "Leistung",

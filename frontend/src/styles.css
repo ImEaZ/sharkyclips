@@ -3040,82 +3040,143 @@ h3.section-title {
 
 
 /* splash:begin */
-/* ------------------------------------------------------- 1.2.2: launch sequence
-   Same CSS in backend/sharkyclips/web/splash.html (keep in sync). Theme colors: deep water with
-   the sign-yellow fin (dark), sea foam with the ink fin (light). */
+/* ------------------------------------------------------- 1.2.88: launch sequence
+   Same CSS in backend/sharkyclips/web/splash.html (copied by sync-splash.mjs). Calm and short:
+     0.08-0.70 s  the water line opens from the centre
+     0.12-0.82 s  a thin accent line (gold in Classic dark) draws the fin, then fades
+     0.50-1.00 s  the fin fills in under it; a soft water-coloured glow sits behind the logo
+     0.66-1.28 s  a light sweeps across the fin
+     0.60-1.40 s  the letters of "SharkyClips" close in (the tracking tightens) and settle
+     0.95-1.46 s  a short accent rule, then the slogan
+   Every moving part is its own layer (an HTML element or a whole <svg>) and only transform and
+   opacity animate, so the compositor keeps it at 60 fps while the app loads underneath. The one
+   exception is the stroke draw of the 112 px outline. Launch.tsx starts it after the app's first
+   burst of work (.launch-wait), ends it when the app is ready (faster when it is ready early),
+   and lets the logo breathe when start-up takes longer (.launch-breathe). Colours: --l-* tokens. */
 
 .launch {
   --l-fin-solid: var(--mark-fin);
+  --l-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --l-ease-io: cubic-bezier(0.65, 0, 0.35, 1);
   position: fixed; inset: 0; z-index: 100; display: grid; place-items: center;
   background: var(--l-bg); color: var(--l-text); cursor: default; overflow: hidden;
   font-family: var(--font-ui, "Archivo", "Segoe UI", system-ui, sans-serif);
 }
-:root[data-theme="light"] .launch {
-  --l-fin-solid: var(--mark-fin);
-}
-.launch-stage { display: grid; justify-items: center; gap: 18px; padding: 24px; text-align: center; }
+.launch-stage { display: grid; justify-items: center; gap: 18px; padding: 24px; text-align: center; max-width: 100vw; }
 .launch-mark-wrap { position: relative; width: 112px; height: 112px; }
-.launch-mark { position: relative; width: 112px; height: 112px; overflow: visible; display: block; transform-origin: center; will-change: transform; }
-.launch-water {
-  position: absolute; top: 84.6%; left: 50%; width: 100vw; height: 12px; margin: -6px 0 0 -50vw;
-  overflow: visible; pointer-events: none;
-  animation: l-reveal 0.55s cubic-bezier(0.45, 0, 0.2, 1) both;
+.launch-glow {
+  position: absolute; left: 50%; top: 50%; width: 280px; height: 280px; margin: -140px 0 0 -140px;
+  border-radius: 50%; pointer-events: none; opacity: 0;
+  background: radial-gradient(closest-side, var(--l-water), transparent);
+  animation: l-glow-in 0.7s 0.6s ease-out both;
 }
-.launch-water path { fill: none; stroke: var(--l-water); stroke-width: 2.4px; stroke-linecap: round; }
+.launch-mark {
+  position: relative; width: 112px; height: 112px; display: block;
+  transform-origin: center; will-change: transform;
+  animation: l-settle 1.3s var(--l-ease) both;
+}
+.launch-l { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; display: block; }
+.launch-horizon { opacity: 0; transform-origin: center; animation: l-open 0.62s 0.08s var(--l-ease-io) both; }
+.launch-horizon path { fill: none; stroke: var(--l-water); stroke-width: 1.3; stroke-linecap: round; }
+.launch-wave path { fill: none; stroke: var(--l-water); stroke-width: 3.4; stroke-linecap: round; }
+/* the logo's own wave: only during the flight into the header (Launch.tsx) */
+.launch-wave { opacity: 0; }
+.launch-fill { opacity: 0; animation: l-fade-in 0.5s 0.5s ease-out both; }
 .launch-fin-a { stop-color: var(--l-fin-a); }
 .launch-fin-b { stop-color: var(--l-fin-b); }
 .launch-fin-solid { fill: var(--l-fin-solid); opacity: 0; }
-.launch-fin { animation: l-rise 0.8s 0.25s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-.launch-wake {
-  fill: none; stroke: var(--l-water); stroke-width: 1.6; stroke-linecap: round;
-  stroke-dasharray: 1; opacity: 0;
-  animation: l-wake 0.9s 0.55s ease-out both;
+.launch-sheen-box {
+  overflow: hidden; pointer-events: none;
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='6 8 52 48'><path fill-rule='evenodd' d='M13 44C17.5 33 28 18 48.5 11.5C42 20 39.5 32 46.5 44ZM25.5 30L25.5 40.5L35 35.25Z'/></svg>") center / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='6 8 52 48'><path fill-rule='evenodd' d='M13 44C17.5 33 28 18 48.5 11.5C42 20 39.5 32 46.5 44ZM25.5 30L25.5 40.5L35 35.25Z'/></svg>") center / 100% 100% no-repeat;
 }
-.launch-mini-wave {
-  fill: none; stroke: var(--l-water); stroke-width: 3.4; stroke-linecap: round; opacity: 0;
-  /* only during the flight into the header (Launch.tsx), where it becomes the logo's wave */
+.launch-sheen {
+  position: absolute; top: -10%; bottom: -10%; left: 0; width: 34%; opacity: 0;
+  background: linear-gradient(90deg, transparent, var(--l-cut), transparent);
+  animation: l-sheen 0.62s 0.66s var(--l-ease-io) both;
 }
+.launch-outline { animation: l-out 0.34s 0.92s ease-out both; }
+.launch-outline path {
+  fill: none; stroke: var(--l-cut); stroke-width: 0.75; stroke-linejoin: round; stroke-linecap: round;
+  stroke-dasharray: 1; stroke-dashoffset: 1;
+  animation: l-draw 0.7s 0.12s var(--l-ease-io) both;
+}
+.launch-outline .launch-outline-play { animation-delay: 0.38s; animation-duration: 0.44s; }
 .launch-word { position: relative; line-height: 1; padding: 0 6px; }
 .launch-word-text {
-  display: inline-block; font-family: var(--font-display, "Archivo", "Segoe UI", system-ui, sans-serif);
-  font-weight: 800; font-stretch: 125%; font-size: var(--fs-5xl, 44px); letter-spacing: -0.025em; color: var(--l-text); transform-origin: center; will-change: transform;
-  clip-path: inset(0 0 0 0); animation: l-reveal 0.36s 1s cubic-bezier(0.6, 0, 0.2, 1) both;
+  display: inline-block; white-space: nowrap; font-family: var(--font-display, "Archivo", "Segoe UI", system-ui, sans-serif);
+  font-weight: 800; font-stretch: 125%; font-size: var(--fs-5xl, 44px); letter-spacing: -0.025em; color: var(--l-text);
+  transform-origin: center; will-change: transform;
 }
-.launch-slash {
-  position: absolute; top: -18%; bottom: -18%; left: 0; width: 3px; border-radius: 4px;
-  background: var(--l-cut); box-shadow: 0 0 14px var(--l-cut); transform: skewX(-18deg); opacity: 0;
-  animation: l-slash 0.42s 0.98s cubic-bezier(0.6, 0, 0.2, 1) both;
+/* each letter starts --dx away from its place (further out at the ends): the word closes in */
+.launch-word-text > span {
+  display: inline-block; opacity: 0;
+  animation: l-track 0.8s 0.6s cubic-bezier(0.33, 1, 0.68, 1) both;
 }
-.launch-slogan { margin: -4px 0 0; font-size: var(--fs-lg, 16px); color: var(--l-muted); animation: l-up 0.45s 1.3s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-.launch-hint { position: fixed; bottom: 24px; inset-inline: 0; text-align: center; font-size: var(--fs-xs, 12px); color: var(--l-muted); opacity: 0.75; }
+.launch-word-text > :nth-child(1) { --dx: -1.0em; }
+.launch-word-text > :nth-child(2) { --dx: -0.8em; }
+.launch-word-text > :nth-child(3) { --dx: -0.6em; }
+.launch-word-text > :nth-child(4) { --dx: -0.4em; }
+.launch-word-text > :nth-child(5) { --dx: -0.2em; }
+.launch-word-text > :nth-child(6) { --dx: 0.0em; }
+.launch-word-text > :nth-child(7) { --dx: 0.2em; }
+.launch-word-text > :nth-child(8) { --dx: 0.4em; }
+.launch-word-text > :nth-child(9) { --dx: 0.6em; }
+.launch-word-text > :nth-child(10) { --dx: 0.8em; }
+.launch-word-text > :nth-child(11) { --dx: 1.0em; }
+.launch-rule {
+  width: 36px; height: 1px; margin: -6px 0 -4px; background: var(--l-cut); opacity: 0;
+  transform-origin: center;
+  animation: l-rule 0.34s 0.95s var(--l-ease) both;
+}
+.launch-slogan {
+  margin: 0; max-width: min(92vw, 34em); font-size: var(--fs-lg, 16px); line-height: 1.35; color: var(--l-muted);
+  letter-spacing: 0.01em; text-wrap: balance;
+  animation: l-up 0.42s 1.04s var(--l-ease) both;
+}
+.launch-hint {
+  position: fixed; bottom: 24px; inset-inline: 0; padding: 0 16px; text-align: center;
+  font-size: var(--fs-xs, 12px); color: var(--l-muted); opacity: 0;
+  animation: l-hint 0.4s 0.9s ease-out both;
+}
 
-@keyframes l-rise {
-  0% { transform: translate(-18px, 40px); }
-  70% { transform: translate(-1.5px, -1.2px); }
-  100% { transform: translate(0, 0); }
+@keyframes l-settle { from { transform: scale(0.965); } to { transform: none; } }
+@keyframes l-open { from { opacity: 0; transform: scaleX(0); } to { opacity: 0.85; transform: none; } }
+@keyframes l-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes l-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes l-sheen {
+  0% { opacity: 0; transform: translateX(-120%) skewX(-16deg); }
+  20% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(330%) skewX(-16deg); }
 }
-@keyframes l-wake {
-  0% { opacity: 0; stroke-dashoffset: 1; }
-  30% { opacity: 0.9; }
-  100% { opacity: 0; stroke-dashoffset: 0; transform: translateX(-6px); }
+@keyframes l-glow-in { from { opacity: 0; } to { opacity: 0.14; } }
+@keyframes l-track {
+  0% { opacity: 0; transform: translateX(var(--dx, 0)); }
+  35% { opacity: 1; }
+  100% { opacity: 1; transform: none; }
 }
-@keyframes l-reveal { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
-@keyframes l-slash {
-  0% { left: -4%; opacity: 0; }
-  12% { opacity: 1; }
-  85% { opacity: 1; }
-  100% { left: 104%; opacity: 0; }
-}
-@keyframes l-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes l-rule { from { opacity: 0; transform: scaleX(0); } to { opacity: 0.9; transform: none; } }
+@keyframes l-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes l-hint { from { opacity: 0; } to { opacity: 0.6; } }
 @keyframes l-fade-in { from { opacity: 0; } to { opacity: 1; } }
+/* start-up takes longer than the sequence: a slow, calm breath, never a spinner */
+@keyframes l-breathe { 0%, 100% { transform: none; } 50% { transform: scale(1.035); } }
+@keyframes l-glow-breathe { 0%, 100% { opacity: 0.14; } 50% { opacity: 0.28; } }
 
+/* waiting for the app's first burst of work to pass (Launch.tsx): dark, nothing moves yet */
+.launch-wait * { animation-play-state: paused !important; }
 /* Last frame right away: skipped, handed over from the launcher, or reduced motion */
 .launch-static *, [data-motion="reduced"] .launch *, [data-motion="off"] .launch * {
   animation-delay: 0s !important; animation-duration: 0s !important;
 }
-.launch-static .launch-wake, .launch-static .launch-slash,
-[data-motion="reduced"] .launch-wake, [data-motion="reduced"] .launch-slash { display: none; }
 [data-motion="reduced"] .launch-stage { animation: l-fade-in 0.25s ease-out both !important; }
+[data-motion="full"] .launch.launch-breathe .launch-mark-wrap {
+  animation: l-breathe 2.8s ease-in-out infinite !important;
+}
+[data-motion="full"] .launch.launch-breathe .launch-glow {
+  animation: l-glow-breathe 2.8s ease-in-out infinite !important;
+}
 
 /* splash:end */
 

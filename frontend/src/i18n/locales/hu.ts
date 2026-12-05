@@ -637,7 +637,7 @@ const hu: Record<string, string> = {
   "perf.ollama_autostart_desc": "Kikapcsolva: a SharkyClips csak akkor indítja el az Ollamát, amikor szüksége van rá, utána leállítja.",
   // 1.2.1: splash, onboarding, what's new, dev banner, publish states
   "brand.slogan": "Vadászd le a legjobb pillanataidat.",
-  "splash.skip": "Kattints vagy nyomd meg az Esc-et a kihagyáshoz",
+  "splash.skip": "Kattints vagy nyomj meg egy gombot a kihagyáshoz",
   "onb.step.language": "Nyelv",
   "onb.step.content": "Tartalom",
   "onb.step.performance": "Teljesítmény",

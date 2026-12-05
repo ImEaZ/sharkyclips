@@ -853,7 +853,7 @@ const ja: Record<string, string> = {
   "perf.ollama_autostart": "Windows で Ollama を起動",
   "perf.ollama_autostart_desc": "オフ： SharkyClips は必要な時にのみ Ollama を起動し、後は停止します。",
   "brand.slogan": "最高の瞬間を狩りましょう。",
-  "splash.skip": "クリックまたは Esc キーを押してスキップ",
+  "splash.skip": "クリックまたは任意のキーでスキップ",
   "onb.step.language": "言語",
   "onb.step.content": "コンテンツ",
   "onb.step.performance": "パフォーマンス",

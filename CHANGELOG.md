@@ -9,6 +9,209 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## [1.2.88] - 2026-12-05
+A calmer, sharper opening animation when you start SharkyClips. It is shorter, it never makes you wait, and it fits every theme.
+
+### Improved
+- **New opening animation:** a thin gold line draws the shark fin, a soft light moves across it, and the name settles into place. Other themes use their own colours and your accent colour.
+- **It never makes you wait:** the animation plays while SharkyClips starts. When the app is ready early, it finishes faster. Opening is now about one second faster than before.
+- **Longer starts:** if starting takes longer, the logo slowly breathes, so you can see that the app is still working.
+- **Skip with any key:** a click or any key skips the animation at once.
+- **Smooth on slower computers:** the animation stays smooth while the app loads behind it.
+- **Reduce motion:** when "reduce motion" is on, you only see a short, simple fade.
+
+### Fixed
+- The start screen now shows the slogan in Spanish, Portuguese, French and Japanese too. Before, it showed English.
+- The name on the start screen no longer changes its font for a moment when the app opens.
+
+<!-- lang:tr -->
+**Türkçe**
+
+SharkyClips'i açınca daha sakin ve keskin bir açılış animasyonu. Daha kısa, seni hiç bekletmiyor ve her temaya uyuyor.
+
+### İyileştirmeler
+- **Yeni açılış animasyonu:** ince altın bir çizgi köpekbalığı yüzgecini çiziyor, üzerinden yumuşak bir ışık geçiyor ve isim yerine oturuyor. Diğer temalar kendi renklerini ve senin vurgu rengini kullanıyor.
+- **Seni hiç bekletmiyor:** animasyon, SharkyClips açılırken oynuyor. Uygulama erken hazır olursa daha hızlı bitiyor. Açılış artık öncekinden yaklaşık bir saniye daha hızlı.
+- **Uzun açılışlar:** açılış uzun sürerse logo yavaşça nefes alıyor; böylece uygulamanın hâlâ çalıştığını görüyorsun.
+- **Herhangi bir tuşla geç:** bir tıklama ya da herhangi bir tuş animasyonu hemen geçiyor.
+- **Yavaş bilgisayarlarda da akıcı:** uygulama arkada yüklenirken animasyon takılmıyor.
+- **Hareketi azalt:** "Hareketi azalt" açıksa sadece kısa ve sade bir geçiş görüyorsun.
+
+### Düzeltmeler
+- Açılış ekranı artık sloganı İspanyolca, Portekizce, Fransızca ve Japonca da gösteriyor. Önceden İngilizce gösteriyordu.
+- Açılış ekranındaki isim, uygulama açılırken bir anlığına yazı tipini değiştirmiyor.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+Una animación de inicio más tranquila y elegante al abrir SharkyClips. Es más corta, nunca te hace esperar y encaja con todos los temas.
+
+### Mejoras
+- **Nueva animación de inicio:** una fina línea dorada dibuja la aleta del tiburón, una luz suave pasa sobre ella y el nombre se coloca en su sitio. Los otros temas usan sus propios colores y tu color de acento.
+- **Nunca te hace esperar:** la animación se reproduce mientras SharkyClips arranca. Si la app está lista antes, termina más rápido. Abrir la app ahora es aproximadamente un segundo más rápido que antes.
+- **Inicios más largos:** si el inicio tarda más, el logo respira despacio, así ves que la app sigue trabajando.
+- **Salta con cualquier tecla:** un clic o cualquier tecla salta la animación al instante.
+- **Fluida en ordenadores más lentos:** la animación sigue fluida mientras la app se carga detrás.
+- **Reducir movimiento:** con "reducir movimiento" activado, solo ves un fundido corto y sencillo.
+
+### Correcciones
+- La pantalla de inicio ahora muestra el eslogan también en español, portugués, francés y japonés. Antes lo mostraba en inglés.
+- El nombre en la pantalla de inicio ya no cambia de fuente por un momento al abrirse la app.
+
+</details>
+
+<details><summary>Português</summary>
+
+<!-- lang:pt -->
+Uma animação de abertura mais calma e elegante ao iniciar o SharkyClips. Ela é mais curta, nunca faz você esperar e combina com todos os temas.
+
+### Melhorias
+- **Nova animação de abertura:** uma linha dourada fina desenha a barbatana do tubarão, uma luz suave passa por ela e o nome se encaixa no lugar. Os outros temas usam as próprias cores e a sua cor de destaque.
+- **Nunca faz você esperar:** a animação roda enquanto o SharkyClips inicia. Se o app ficar pronto antes, ela termina mais rápido. Abrir o app agora é cerca de um segundo mais rápido do que antes.
+- **Inícios mais longos:** se o início demorar mais, o logo respira devagar, para você ver que o app ainda está trabalhando.
+- **Pule com qualquer tecla:** um clique ou qualquer tecla pula a animação na hora.
+- **Suave em computadores mais lentos:** a animação continua suave enquanto o app carrega por trás.
+- **Reduzir movimento:** com "reduzir movimento" ligado, você vê só uma transição curta e simples.
+
+### Correções
+- A tela de início agora mostra o slogan também em espanhol, português, francês e japonês. Antes mostrava em inglês.
+- O nome na tela de início não muda mais de fonte por um momento quando o app abre.
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+Eine ruhigere, klarere Startanimation, wenn du SharkyClips öffnest. Sie ist kürzer, lässt dich nie warten und passt zu jedem Design.
+
+### Verbessert
+- **Neue Startanimation:** eine feine goldene Linie zeichnet die Haifischflosse, ein sanftes Licht gleitet darüber, und der Name setzt sich an seinen Platz. Andere Designs nutzen ihre eigenen Farben und deine Akzentfarbe.
+- **Kein Warten:** die Animation läuft, während SharkyClips startet. Ist die App früher bereit, endet sie schneller. Das Öffnen geht jetzt etwa eine Sekunde schneller als vorher.
+- **Längere Starts:** dauert der Start länger, atmet das Logo langsam, damit du siehst, dass die App noch arbeitet.
+- **Mit jeder Taste überspringen:** ein Klick oder eine beliebige Taste überspringt die Animation sofort.
+- **Flüssig auf langsameren Computern:** die Animation bleibt flüssig, während die App im Hintergrund lädt.
+- **Bewegung reduzieren:** ist „Bewegung reduzieren“ an, siehst du nur eine kurze, einfache Überblendung.
+
+### Behoben
+- Der Startbildschirm zeigt den Slogan jetzt auch auf Spanisch, Portugiesisch, Französisch und Japanisch. Vorher zeigte er Englisch.
+- Der Name auf dem Startbildschirm wechselt beim Öffnen der App nicht mehr kurz die Schrift.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+Une animation d'ouverture plus calme et plus nette quand tu lances SharkyClips. Elle est plus courte, ne te fait jamais attendre et va avec tous les thèmes.
+
+### Améliorations
+- **Nouvelle animation d'ouverture :** une fine ligne dorée dessine l'aileron du requin, une douce lumière passe dessus et le nom se met en place. Les autres thèmes utilisent leurs propres couleurs et ta couleur d'accent.
+- **Elle ne te fait jamais attendre :** l'animation se joue pendant le démarrage de SharkyClips. Si l'appli est prête plus tôt, elle se termine plus vite. L'ouverture est maintenant environ une seconde plus rapide qu'avant.
+- **Démarrages plus longs :** si le démarrage prend plus de temps, le logo respire lentement, pour que tu voies que l'appli travaille encore.
+- **Passe-la avec n'importe quelle touche :** un clic ou n'importe quelle touche passe l'animation tout de suite.
+- **Fluide sur les ordinateurs plus lents :** l'animation reste fluide pendant que l'appli se charge derrière.
+- **Réduire les animations :** quand « réduire les animations » est activé, tu ne vois qu'un fondu court et simple.
+
+### Corrections
+- L'écran de démarrage affiche maintenant le slogan aussi en espagnol, portugais, français et japonais. Avant, il l'affichait en anglais.
+- Le nom sur l'écran de démarrage ne change plus de police un court instant à l'ouverture de l'appli.
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+Nyugodtabb, letisztultabb nyitóanimáció, amikor elindítod a SharkyClipset. Rövidebb, soha nem várakoztat, és minden témához illik.
+
+### Fejlesztések
+- **Új nyitóanimáció:** egy vékony arany vonal megrajzolja a cápauszonyt, lágy fény siklik át rajta, és a név a helyére kerül. A többi téma a saját színeit és a te kiemelőszínedet használja.
+- **Soha nem várakoztat:** az animáció a SharkyClips indulása közben fut. Ha az alkalmazás hamarabb kész, gyorsabban véget ér. A megnyitás most körülbelül egy másodperccel gyorsabb, mint korábban.
+- **Hosszabb indulás:** ha az indulás tovább tart, a logó lassan „lélegzik”, így látod, hogy az alkalmazás még dolgozik.
+- **Átugrás bármelyik gombbal:** egy kattintás vagy bármelyik gomb azonnal átugorja az animációt.
+- **Gördülékeny lassabb gépeken is:** az animáció akkor is gördülékeny marad, amikor az alkalmazás a háttérben töltődik.
+- **Mozgás csökkentése:** ha a „mozgás csökkentése” be van kapcsolva, csak egy rövid, egyszerű áttűnést látsz.
+
+### Javítások
+- Az indítóképernyő most spanyolul, portugálul, franciául és japánul is mutatja a szlogent. Korábban angolul mutatta.
+- Az indítóképernyőn lévő név már nem vált betűtípust egy pillanatra, amikor az alkalmazás megnyílik.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+Более спокойная и чёткая анимация при запуске SharkyClips. Она короче, никогда не заставляет ждать и подходит к любой теме.
+
+### Улучшения
+- **Новая анимация запуска:** тонкая золотая линия рисует плавник акулы, по нему проходит мягкий свет, а название встаёт на место. Другие темы используют свои цвета и ваш акцентный цвет.
+- **Никакого ожидания:** анимация идёт, пока SharkyClips запускается. Если приложение готово раньше, она заканчивается быстрее. Теперь приложение открывается примерно на секунду быстрее, чем раньше.
+- **Долгий запуск:** если запуск идёт дольше, логотип медленно «дышит», чтобы было видно, что приложение ещё работает.
+- **Пропуск любой клавишей:** щелчок или любая клавиша сразу пропускает анимацию.
+- **Плавно и на медленных компьютерах:** анимация остаётся плавной, пока приложение загружается позади неё.
+- **Уменьшение движения:** если включено «уменьшение движения», вы видите только короткое простое затухание.
+
+### Исправления
+- Экран запуска теперь показывает слоган и на испанском, португальском, французском и японском. Раньше он показывал английский.
+- Название на экране запуска больше не меняет на миг шрифт, когда открывается приложение.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+حركة افتتاحية أهدأ وأوضح عند تشغيل SharkyClips. إنها أقصر، ولا تجعلك تنتظر أبدًا، وتناسب كل السمات.
+
+### تحسينات
+- **حركة افتتاحية جديدة:** خط ذهبي رفيع يرسم زعنفة القرش، ويمر فوقها ضوء ناعم، ثم يستقر الاسم في مكانه. السمات الأخرى تستخدم ألوانها الخاصة ولون التمييز الذي اخترته.
+- **لا انتظار أبدًا:** تعمل الحركة أثناء بدء تشغيل SharkyClips. إذا كان التطبيق جاهزًا مبكرًا، تنتهي بشكل أسرع. أصبح فتح التطبيق الآن أسرع بنحو ثانية واحدة من قبل.
+- **بدء أطول:** إذا استغرق البدء وقتًا أطول، يتنفس الشعار ببطء، لترى أن التطبيق ما زال يعمل.
+- **التخطي بأي مفتاح:** نقرة أو أي مفتاح يتخطى الحركة فورًا.
+- **سلسة على الأجهزة الأبطأ:** تبقى الحركة سلسة بينما يتم تحميل التطبيق خلفها.
+- **تقليل الحركة:** عند تفعيل "تقليل الحركة"، لا ترى إلا تلاشيًا قصيرًا وبسيطًا.
+
+### إصلاحات
+- تعرض شاشة البدء الآن الشعار النصي بالإسبانية والبرتغالية والفرنسية واليابانية أيضًا. كانت تعرضه بالإنجليزية من قبل.
+- لم يعد الاسم على شاشة البدء يغيّر خطه للحظة عند فتح التطبيق.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+启动 SharkyClips 时的开场动画更沉稳、更利落。它更短，从不让你等待，并且适配每一种主题。
+
+### 改进
+- **全新开场动画：**一条细细的金线勾勒出鲨鱼鳍，一道柔光从上面掠过，名称随后稳稳落位。其他主题会使用各自的颜色和你的强调色。
+- **从不让你等待：**动画在 SharkyClips 启动时播放。如果应用提前准备好，动画会更快结束。现在打开应用比以前快了大约一秒。
+- **启动较慢时：**如果启动需要更长时间，标志会缓慢地"呼吸"，让你知道应用仍在工作。
+- **按任意键跳过：**点击或按任意键即可立即跳过动画。
+- **较慢的电脑上也流畅：**应用在后台加载时，动画依然保持流畅。
+- **减少动态效果：**开启"减少动态效果"后，你只会看到一个简短的淡入淡出。
+
+### 修复
+- 启动画面现在也会用西班牙语、葡萄牙语、法语和日语显示标语。以前显示的是英语。
+- 应用打开时，启动画面上的名称不再短暂地变换字体。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+SharkyClips を起動したときのオープニングアニメーションが、より落ち着いて洗練されました。短くなり、待たされることがなく、どのテーマにも合います。
+
+### 改善
+- **新しいオープニングアニメーション：**細い金色の線がサメのひれを描き、やわらかな光がその上を流れ、名前が所定の位置に収まります。ほかのテーマでは、そのテーマの色とあなたのアクセントカラーが使われます。
+- **待たされません：**アニメーションは SharkyClips の起動中に再生されます。アプリの準備が早く整えば、そのぶん早く終わります。アプリを開くのが以前より約 1 秒速くなりました。
+- **起動に時間がかかるとき：**起動が長引くと、ロゴがゆっくり「呼吸」するので、アプリがまだ動いていることがわかります。
+- **どのキーでもスキップ：**クリックするか、どれかのキーを押すと、すぐにアニメーションをスキップできます。
+- **遅いパソコンでもなめらか：**アプリが裏で読み込まれている間も、アニメーションはなめらかなままです。
+- **視差効果を減らす：**「視差効果を減らす」がオンのときは、短くシンプルなフェードだけが表示されます。
+
+### 修正
+- 起動画面のスローガンが、スペイン語、ポルトガル語、フランス語、日本語でも表示されるようになりました。以前は英語で表示されていました。
+- アプリを開くとき、起動画面の名前のフォントが一瞬変わることがなくなりました。
+
+</details>
+
 ## [1.2.87] - 2026-12-05
 Making, changing or deleting one clip now changes only that clip. Your other clips stay exactly as they are, and sharing them never waits.
 

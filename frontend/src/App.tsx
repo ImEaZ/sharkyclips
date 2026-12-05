@@ -341,7 +341,7 @@ export default function App() {
       )}
       {showOnboarding && <Onboarding onDone={() => setOnboarded(true)} />}
       {showTour && <EasyTour onDone={() => updateUi({ tour_done: true })} />}
-      {!splashDone && <Launch onDone={() => setSplashDone(true)} />}
+      {!splashDone && <Launch ready={!!state} onDone={() => setSplashDone(true)} />}
     </>
   );
 }

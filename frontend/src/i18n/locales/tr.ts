@@ -638,7 +638,7 @@ const tr: Record<string, string> = {
   "perf.ollama_autostart_desc": "Kapalı: SharkyClips, Ollama'yı yalnızca gerektiğinde başlatır ve iş bitince durdurur.",
   // 1.2.1: splash, onboarding, what's new, dev banner, publish states
   "brand.slogan": "En iyi anların avlanmaya hazır.",
-  "splash.skip": "Geçmek için tıklayın veya Esc'ye basın",
+  "splash.skip": "Geçmek için tıklayın veya bir tuşa basın",
   "onb.step.language": "Dil",
   "onb.step.content": "İçerik",
   "onb.step.performance": "Performans",

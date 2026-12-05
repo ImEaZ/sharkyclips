@@ -625,7 +625,7 @@ const zh: Record<string, string> = {
   "perf.ollama_autostart_desc": "关闭时：SharkyClips 仅在需要时启动 Ollama，用完后停止。",
   // 1.2.1: splash, onboarding, what's new, dev banner, publish states
   "brand.slogan": "猎取你的高光时刻。",
-  "splash.skip": "点击或按 Esc 跳过",
+  "splash.skip": "点击或按任意键跳过",
   "onb.step.language": "语言",
   "onb.step.content": "内容",
   "onb.step.performance": "性能",
