@@ -1,5 +1,7 @@
 // 1.2.90 Swipe to pick: a match's clips in 30 seconds. One card at a time, full screen, the 9:16 video
 // playing with sound as it will be shared (the rendered Short: facecam layout, captions, bleeps).
+// 1.2.93: a clip without a video plays as the live preview (LiveClip: the render plan drawn live from the
+// source video - same cut, captions, banner, graphics and bleeps), never the raw wide video.
 //   right = pick (to share), left = skip (only a mark: nothing is deleted), up = the 3 title options
 //   mouse drag, touch, keys (→ ← ↑, Ctrl+Z, Space, M, Esc) and buttons do the same things
 // Every decision is saved at once (web/deck.py), so leaving half-way keeps them and the deck opens where
@@ -15,6 +17,7 @@ import { useMotion } from "../motion";
 import { deckApi, type Deck, type DeckDecision } from "../share";
 import { useToast } from "../toast";
 import { Icon } from "./Icons";
+import LiveClip from "./LiveClip";
 import "../swipe.css";
 
 type Card = Deck["cards"][number];
@@ -437,8 +440,8 @@ function DeckCard({
   const v = useRef<HTMLVideoElement>(null);
   const [blocked, setBlocked] = useState(false);
   const kind = card.video.kind;
-  const src = kind === "clip" ? urls.clip(pid, card.id, card.video.stamp) : kind === "source" ? `${urls.source(pid)}#t=${card.start.toFixed(2)},${card.end.toFixed(2)}` : null;
-  const poster = kind !== "none" ? urls.clipPoster(pid, card.id, kind === "clip" ? card.video.stamp : `${card.start}-${card.end}`) : undefined;
+  const src = kind === "clip" ? urls.clip(pid, card.id, card.video.stamp) : null;
+  const poster = kind === "clip" ? urls.clipPoster(pid, card.id, card.video.stamp) : undefined;
 
   useEffect(() => {
     const el = v.current;
@@ -453,7 +456,6 @@ function DeckCard({
       el.pause();
       return;
     }
-    if (kind === "source" && (el.currentTime < card.start || el.currentTime > card.end)) el.currentTime = card.start;
     el.muted = muted;
     el.play().catch(() => {
       // the browser allows sound only after a click: play muted and show "Tap for sound"
@@ -487,11 +489,23 @@ function DeckCard({
             poster={poster}
             preload="auto"
             playsInline
-            loop={kind === "clip"}
+            loop
             data-testid={depth === 0 ? "swipe-video" : undefined}
-            onTimeUpdate={(e) => {
-              const el = e.currentTarget;
-              if (kind === "source" && el.currentTime >= card.end) el.currentTime = card.start;
+          />
+        ) : kind === "source" ? (
+          <LiveClip
+            pid={pid}
+            cid={card.id}
+            start={card.start}
+            end={card.end}
+            playing={active}
+            muted={muted}
+            testid={depth === 0 ? "swipe-live" : undefined}
+            title={title || t("swipe.no_title")}
+            noteClass="swp-note"
+            onBlocked={() => {
+              setBlocked(true);
+              onMutedByBrowser();
             }}
           />
         ) : (
@@ -499,7 +513,6 @@ function DeckCard({
             <Icon name="film" size={34} />
           </div>
         )}
-        {kind === "source" && <span className="swp-note">{t("swipe.raw_preview")}</span>}
       </div>
       <span className="swp-tint pick" aria-hidden="true" />
       <span className="swp-tint skip" aria-hidden="true" />

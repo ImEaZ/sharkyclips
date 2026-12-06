@@ -39,6 +39,8 @@ export function joinerFor(lang: string | null): string {
 export interface CaptionFrame {
   words: string[];
   active: number; // index of the word being spoken
+  /** 1.2.93: masked swears (the render paints them BLEEP_RED when the bleep look is on) */
+  bleeped: boolean[];
 }
 
 /** Which caption is on screen at time t (absolute seconds). */
@@ -51,7 +53,7 @@ export function captionAt(groups: Word[][], t: number, clipEnd: number): Caption
     if (t >= start && t < end) {
       let active = 0;
       for (let i = 0; i < g.length; i++) if (t >= g[i].start) active = i;
-      return { words: g.map((w) => w.word), active };
+      return { words: g.map((w) => w.word), active, bleeped: g.map((w) => !!(w as { censored?: boolean }).censored) };
     }
   }
   return null;

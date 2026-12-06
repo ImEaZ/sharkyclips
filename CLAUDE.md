@@ -31,6 +31,10 @@ SharkyClips (called ClipForge before 1.2.1) is a free, local stream-highlight cl
   website" job attaches `website-<v>.zip` (real sizes + SHA-256), the site repo's hourly workflow puts it live,
   `site-check.yml` goes red daily when the live site != the newest release. Check by hand:
   `python docs/sitegen/check_release.py --site https://utkualsir.github.io/sharkyclips-site/`.
+- Before tagging, run EVERY CI check locally (1.2.93 owner rule): axe, layout, preview, release-note
+  length / language checks (`test_updates_page.py`, `test_welcome.py`), i18n, ruff, the golden paths
+  (`golden_path.py`, `swipe_check.py`, `timeline_check.py`, `manual-clip-check.mjs`). A check that can't run
+  locally: push to main first and tag only once CI is green. No half-fix releases for one feature.
 - Then: commit, `git tag vX.Y.Z` on that release commit, `git push`, `git push origin vX.Y.Z`
   and `gh release create vX.Y.Z --verify-tag` (from the tag, notes = the CHANGELOG entry).
   The updater offers only a strictly higher VERSION (semver) and never goes back.
@@ -196,6 +200,14 @@ SharkyClips (called ClipForge before 1.2.1) is a free, local stream-highlight cl
   LoL match end = `game/matchend.py` (recorder GameEnd / API silent, else an idle process). E2E:
   `backend/tests/e2e/swipe_check.py` (fake YouTube; it must NOT keep golden_path's SHARKYCLIPS_NO_GOVERNOR: that
   also stops the publish loop) + `frontend/scripts/swipe-check.mjs`; CI runs it in the golden-path action.
+- Live preview + match timeline (1.2.93): `GET .../candidates/{cid}/live` (`studio.live_view`: the plan from
+  `platforms_api._render_options`, the renderer's `text_geometry`, `live.gaps` = what the preview can't show) +
+  `components/LiveClip.tsx` (Quick pick, board, share sheet; never renders). Timeline = `game/loltimeline.py`
+  (every match event in video time, side me / ally / enemy from the recorder's `roster`; stored as
+  `game_events.json` "timeline") + `web/timeline_api.py` (events, clips, talk / laugh peaks, markers; POST
+  `/timeline/range` = build-up per kind + `smart_end`, 5-180 s) + `components/MatchTimeline.tsx` (clusters,
+  N / P, zoom). E2E: `backend/tests/e2e/timeline_check.py` (timeline-check.mjs + live-preview-check.mjs, 3 h /
+  500 marks fixture; `--gif` remakes `docs/timeline-live-preview.gif`); CI runs it in the golden-path action.
 - Icons/logo come from `installer/make_icons.py` (one geometry; `frontend/src/components/Brand.tsx`
   and `backend/sharkyclips/web/splash.html` copy the same paths).
 - Settings folder: `~/.sharkyclips` (`config.config_dir()`); `migrate.py` moves an old `~/.clipforge`

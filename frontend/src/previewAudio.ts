@@ -136,6 +136,8 @@ function graphFor(v: HTMLMediaElement): Graph | null {
     osc.start();
     const g = { ctx, voice, tone, osc };
     graphs.set(v, g);
+    // 1.2.93: the browser checks read the live gains from the element (live-preview-check.mjs)
+    (v as HTMLMediaElement & { scGains?: () => [number, number] }).scGains = () => [voice.gain.value, tone.gain.value];
     return g;
   } catch {
     return null;
@@ -237,4 +239,18 @@ export function attachBleeps(v: HTMLVideoElement, plan: BleepPlan): () => void {
     events.forEach((ev) => v.removeEventListener(ev, schedule));
     reset();
   };
+}
+
+/** 1.2.93: the element is going away (a card of the deck / board): close its audio graph, so many
+ * cards never keep many AudioContexts open. */
+export function releaseAudio(v: HTMLMediaElement): void {
+  const g = graphs.get(v);
+  if (!g) return;
+  graphs.delete(v);
+  try {
+    g.osc.stop();
+  } catch {
+    /* already stopped */
+  }
+  g.ctx.close().catch(() => {});
 }

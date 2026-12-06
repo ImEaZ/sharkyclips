@@ -41,6 +41,8 @@ import SwearReview from "../components/SwearReview";
 import VoicesPanel from "../components/VoicesPanel";
 import FacecamEditor from "../components/FacecamEditor";
 import HypeMap from "../components/HypeMap";
+import MatchTimeline from "../components/MatchTimeline";
+import { ClipEditor } from "../components/ClipEditor";
 import { Icon } from "../components/Icons";
 import { fmtRatio, PublishPanel, SignalStats } from "../components/Panels";
 import { Advanced, JobLine, Segmented, Toggle, Sep } from "../components/ui";
@@ -662,6 +664,7 @@ export default function ProjectPage({ id }: { id: string }) {
     memes: "off",
   };
   const [voicesRev, setVoicesRev] = useState(0);
+  const [cutFrom, setCutFrom] = useState<{ start: number; end: number } | null>(null); // 1.2.93 "Clip from here"
   const rejected = useMemo(() => new Set(review?.rejected ?? []), [review]);
   const edit: ClipEdit | undefined = selected
     ? review?.edits?.[selected.id]
@@ -1580,6 +1583,9 @@ export default function ProjectPage({ id }: { id: string }) {
                         hookText={hookText}
                         fx={previewFx}
                         brand={options.brand ? activeBrand : null}
+                        text={plan?.text ?? null}
+                        banner={options.banner ?? ""}
+                        bleeps={plan && plan.bleep_mode !== "off" ? plan.bleep_src : null}
                       />
                       <PlatformOverlay plan={plan} view={pview} />
                       <EndBadge show={endShown} mode={endMode} />
@@ -1720,6 +1726,20 @@ export default function ProjectPage({ id }: { id: string }) {
                 </div>
               )}
             </section>
+
+            {project.playable && (
+              // 1.2.93: the whole match on one strip under the full video
+              <MatchTimeline
+                pid={id}
+                video={video}
+                rev={cands.length}
+                onSeek={seek}
+                onClip={(r) => {
+                  video.current?.pause();
+                  setCutFrom(r);
+                }}
+              />
+            )}
 
             {selected && (
               <TranscriptEditor
@@ -2476,6 +2496,9 @@ export default function ProjectPage({ id }: { id: string }) {
               hookText={hookText}
               fx={previewFx}
               brand={options.brand ? activeBrand : null}
+              text={plan?.text ?? null}
+              banner={options.banner ?? ""}
+              bleeps={plan && plan.bleep_mode !== "off" ? plan.bleep_src : null}
             />
           }
           onSelect={(c) => select(c, true)}
@@ -2495,6 +2518,15 @@ export default function ProjectPage({ id }: { id: string }) {
         />
       )}
       {keysOpen && <ShortcutSheet onClose={() => setKeysOpen(false)} />}
+      {cutFrom && (
+        <ClipEditor
+          pid={id}
+          cid={null}
+          initial={cutFrom}
+          onClose={() => setCutFrom(null)}
+          onDone={() => load()}
+        />
+      )}
       {facecamOpen && (
         <FacecamEditor
           projectId={id}

@@ -146,6 +146,11 @@ if (PARTS.includes("flow")) {
     return vs.length === 2 && vs.every((v) => v.readyState >= 3 && v.preload === "auto" && v.paused);
   }, null, { timeout: 20000 }).then(() => true, () => false);
   check(preloaded, "the next 2 clips are preloaded (readyState >= 3) and wait paused");
+  // 1.2.93: a clip without a video plays as the live preview (the Short drawn live), never the raw wide video
+  const srcCards = start.cards.slice(0, 3).filter((c) => c.video.kind === "source").length;
+  const liveCards = await page.locator(".swp-card .lc").count();
+  check(liveCards === srcCards, `clips without a video show the live preview (${liveCards} of ${srcCards})`);
+  check((await page.locator(".swp-card video.swp-video").count()) === 3 - srcCards, "only rendered clips play their own file");
   if (gif) await frame(page, 8, 90);
 
   // ---- mouse drag right = pick, 60 fps, no stall of the next video

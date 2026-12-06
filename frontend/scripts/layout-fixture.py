@@ -66,6 +66,32 @@ def _json(path: Path, data: object) -> None:
     path.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
+# 1.2.93: a LoL match matched to the video (game/lolmatch.py "timeline": every event, yours / your team's
+# / the enemy's), as video seconds (EVENT_T). The e2e check (timeline_check.py) reads the same table.
+LOL_EVENTS = [
+    (4.5, "first_blood", "me", "Shark", "Viktor", {}),
+    (8.0, "kill", "ally", "Lux Main", "Lux", {"victim": "Enemy1"}),
+    (12.0, "death", "me", "Enemy2", "Zed", {"victim": "Shark"}),
+    (20.0, "dragon", "ally", "Lee Sin", "LeeSin", {"dragon": "Fire"}),
+    (26.0, "kill", "enemy", "Enemy3", "Ahri", {"victim": "Lux Main"}),
+    (33.2, "multikill", "me", "Shark", "Viktor", {"n": 5, "start": 29.0}),
+    (40.0, "baron", "me", "Shark", "Viktor", {"steal": True}),
+    (44.5, "ace", "ally", "Lux Main", "Lux", {}),
+    (55.0, "multikill", "enemy", "Enemy3", "Ahri", {"n": 2, "start": 53.5}),
+]
+
+
+def lol_timeline() -> dict:
+    tl = [{"t": t, "kind": k, "side": side, "mine": side == "me", "who": who, "champion": ch, "game_time": t + 60, **x,
+           "match": "lol-match_2026-10-01_19-00-00.events.json"} for t, k, side, who, ch, x in LOL_EVENTS]
+    return {"version": 1, "used": True, "confidence": "high", "clues": ["file_name", "mtime"], "video_start_wall": 1790000000.0,
+            "matches": [{"file": "lol-match_2026-10-01_19-00-00.events.json", "champion": "Viktor", "mode": "CLASSIC",
+                         "result": "win", "player": "Shark#EUW", "inside": True}], "champion": "Viktor",
+            "events": [{"t": 33.2, "code": "lol_pentakill", "strength": 1.0, "start": 29.0, "end": 33.2, "source": "live",
+                        "value": "5", "champion": "Viktor"}],
+            "timeline": tl}
+
+
 def build(root: Path) -> str:
     home, ws = root / "home", root / "ws"
     shutil.rmtree(root, ignore_errors=True)
@@ -126,8 +152,16 @@ def build(root: Path) -> str:
     _json(d / "highlights.json", {"version": 1, "project_id": PID, "mode": "gaming", "language": "tr",
                                   "duration": SECONDS, "created_at": "2026-10-01T00:00:00+00:00", "candidates": cands})
     curve = [round(50 + 45 * math.sin(i / 3.0) * math.cos(i / 11.0)) for i in range(int(SECONDS))]
+    # 1.2.93 match timeline: talk / laugh peaks (the voice + laughter curves), a LoL match, live markers
+    voice = [round(30 + 60 * max(0.0, math.sin(i / 4.0))) if i % 17 < 9 else 20 for i in range(int(SECONDS))]
+    laugh = [90 if i in (22, 23, 47) else 10 for i in range(int(SECONDS))]
     _json(d / "hype_curve.json", {"version": 1, "project_id": PID, "mode": "gaming", "duration": SECONDS,
-                                  "resolution_s": 1, "scale": 100, "combined": curve})
+                                  "resolution_s": 1, "scale": 100, "combined": curve,
+                                  "signals": {"voice": {"share": 0.2, "values": voice},
+                                              "laughter": {"share": 0.1, "values": laugh}}})
+    _json(d / "game_events.json", lol_timeline())
+    _json(d / "markers.json", {"markers": [{"t": 18.4, "source": "hotkey"}, {"t": 51.2, "source": "chat", "by": "mod"}],
+                               "recording_start": 1790000000})
     _json(d / "review.json", {"highlights_created_at": "2026-10-01T00:00:00+00:00", "accepted": ["c01", "c02", "c04"],
                               "hooks": {}, "options": OPTIONS,
                               "facecam": {"x": 0.02, "y": 0.6, "w": 0.25, "h": 0.33, "source": "auto", "confidence": 0.9},

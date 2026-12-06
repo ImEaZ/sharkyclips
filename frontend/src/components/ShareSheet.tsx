@@ -19,6 +19,7 @@ import { CaptionFixer } from "./EasyCut";
 import { ClipEditor, splitTags, tagsLength } from "./ClipEditor";
 import { Icon } from "./Icons";
 import { TitleOptions } from "./TitleOptions";
+import LiveClip from "./LiveClip";
 import { PlatformIcon } from "./PlatformIcons";
 import { problemText, TikTokDeclaration, TikTokPanel } from "./PublishAll";
 
@@ -583,14 +584,19 @@ function Preview({ pid, card, view, platform, handle }: { pid: string; card: Sha
   const vid = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
   const hasVideo = card.video.kind !== "none";
-  const src = card.video.kind === "clip" ? urls.clip(pid, card.id, card.video.stamp) : `${urls.source(pid)}#t=${card.start.toFixed(2)},${card.end.toFixed(2)}`;
+  // 1.2.93: a clip without a video: the live preview (LiveClip), never the raw wide video
+  const live = card.video.kind === "source";
+  const src = card.video.kind === "clip" ? urls.clip(pid, card.id, card.video.stamp) : "";
   const text = view ? (platform === "youtube" ? view.drafts.youtube.title : view.drafts[platform].caption) : card.title;
   useEffect(() => setPlaying(false), [card.id]);
   const toggle = () => {
+    if (live) {
+      setPlaying((p) => !p);
+      return;
+    }
     const v = vid.current;
     if (!v) return;
     if (v.paused) {
-      if (card.video.kind === "source" && (v.currentTime < card.start || v.currentTime > card.end)) v.currentTime = card.start;
       v.play().then(() => setPlaying(true)).catch(() => {});
     } else {
       v.pause();
@@ -599,7 +605,9 @@ function Preview({ pid, card, view, platform, handle }: { pid: string; card: Sha
   };
   return (
     <div className={`shs-phone pf-accent-${platform}`}>
-      {hasVideo ? (
+      {live ? (
+        <LiveClip key={card.id} pid={pid} cid={card.id} start={card.start} end={card.end} playing={playing} muted={false} title={card.title} preload="metadata" testid="shs-live" />
+      ) : hasVideo ? (
         <video
           key={card.id}
           ref={vid}
@@ -607,12 +615,8 @@ function Preview({ pid, card, view, platform, handle }: { pid: string; card: Sha
           src={src}
           poster={urls.clipPoster(pid, card.id, card.video.kind === "clip" ? card.video.stamp : `${card.start}-${card.end}`)}
           playsInline
-          loop={card.video.kind === "clip"}
+          loop
           preload="none"
-          onTimeUpdate={() => {
-            const v = vid.current;
-            if (v && card.video.kind === "source" && v.currentTime >= card.end) v.currentTime = card.start;
-          }}
           onPause={() => setPlaying(false)}
           aria-label={card.title}
         />

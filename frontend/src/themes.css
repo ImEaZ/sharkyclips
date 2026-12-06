@@ -28,6 +28,9 @@
   --media-shadow: rgba(0, 0, 0, 0.7);
   --mask: #000000; /* alpha masks only */
   --on-danger: #ffffff;
+  /* text / icons on the coloured match-timeline marks (1.2.93): light ink on dark fills, dark on gold / amber */
+  --on-mark: #ffffff;
+  --on-mark-dark: #1a1205;
   --danger-fill: #b3261e;
   --danger-fill-hover: #9c2019;
   /* drawn phone mock-ups */

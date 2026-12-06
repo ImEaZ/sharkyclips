@@ -3,7 +3,7 @@ import { urls, type BrandPreset, type Candidate, type ClipOptions, type Facecam,
 import { captionAt, groupWords, joinerFor, upper } from "../captions";
 import { coverRect, gfxPillPath, gfxStateAt, OUT_W, SPLIT_TOP as OUT_SPLIT, splitRects, toMain, zoomRect, zoomsAt, type GfxPlanView, type PreviewFx, type Rect } from "../previewMath";
 import { motion } from "../motion";
-import { EXPORT } from "../exportLook";
+import { ASS_EM, ASS_WEIGHT, EXPORT } from "../exportLook";
 
 // Canvas size (9:16). The picture is cut and zoomed with previewMath.ts = what the renderer
 // does (backend/sharkyclips/clips.py at 1080x1920); captions / hook / brand are drawn on top.
@@ -25,6 +25,24 @@ interface Props {
   /** smart zoom + meme shake / punch from the render plan (null: none) */
   fx?: PreviewFx | null;
   brand?: BrandPreset | null;
+  /** 1.2.93: where the renderer puts the text (clips.render_geometry, safe zone included); null: the layout defaults */
+  text?: TextGeo | null;
+  /** 1.2.93: the headline banner (replaces the hook for the whole clip), "" = none */
+  banner?: string;
+  /** 1.2.93: source-time bleeps: the renderer's "#@!" icon is drawn while one plays */
+  bleeps?: [number, number][] | null;
+}
+
+/** 1.2.93: the renderer's text geometry on the 1080x1920 canvas (studio.live_view "text"). */
+export interface TextGeo {
+  layout: string;
+  cap_x: number;
+  cap_y: number;
+  hook_y: number;
+  banner_y: number;
+  scale: number;
+  margin_l: number;
+  margin_r: number;
 }
 
 export function resolveLayout(layout: ClipOptions["layout"], facecam: Facecam | null) {
@@ -82,7 +100,7 @@ function drawGfx(ctx: CanvasRenderingContext2D, gp: GfxPlanView, tm: number, red
   return "";
 }
 
-export default function VerticalPreview({ video, clip, range, options, facecam, words, lang, hookText, fx, brand }: Props) {
+export default function VerticalPreview({ video, clip, range, options, facecam, words, lang, hookText, fx, brand, text, banner = "", bleeps }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const tiny = useMemo(() => {
     const c = document.createElement("canvas");
@@ -167,13 +185,15 @@ export default function VerticalPreview({ video, clip, range, options, facecam, 
         // captions
         const cap = options.subtitles === "none" ? null : captionAt(groups, t, end);
         if (cap) {
-          const capY = layout === "split" ? SPLIT_TOP : 1390 * S;
+          const capY = text ? text.cap_y * S : layout === "split" ? SPLIT_TOP : 1390 * S;
+          const capX = text ? text.cap_x * S : W / 2;
           const st = options.subtitles;
           const bold = st === "bold";
           const loud = st === "pop" || st === "neon"; // 1.2.78 styles drawn in capitals
+          const fs = text?.scale ?? 1; // clips.ass_for sz(): every size times the safe zone's scale
           const size =
-            (bold ? 86 : st === "pop" ? 104 : st === "neon" ? 84 : st === "boxed" ? 78 : st === "typewriter" ? 66 : st === "clean" ? 62 : 56) * S;
-          ctx.font = `${options.subtitles === "minimal" ? 500 : 800} ${size}px ${fontFam}`;
+            (bold ? 86 : st === "pop" ? 104 : st === "neon" ? 84 : st === "boxed" ? 78 : st === "typewriter" ? 66 : st === "clean" ? 62 : 56) * S * fs;
+          ctx.font = `${options.subtitles === "minimal" ? 500 : ASS_WEIGHT} ${size * ASS_EM}px ${fontFam}`;
           ctx.textBaseline = "middle";
           ctx.direction = lang === "ar" ? "rtl" : "ltr";
           ctx.textAlign = "center";
@@ -186,63 +206,83 @@ export default function VerticalPreview({ video, clip, range, options, facecam, 
             const padX = 18 * S * 1.4;
             const padY = 18 * S;
             ctx.fillStyle = high;
-            ctx.fillRect(W / 2 - fw / 2 - padX, capY - size / 2 - padY, fw + padX * 2, size + padY * 2);
+            ctx.fillRect(capX - fw / 2 - padX, capY - size / 2 - padY, fw + padX * 2, size + padY * 2);
             ctx.fillStyle = EXPORT.hookText;
-            ctx.fillText(full, W / 2, capY);
+            ctx.fillText(full, capX, capY);
           } else if (st === "neon") {
             ctx.save();
             ctx.shadowColor = high;
             ctx.shadowBlur = 16;
             ctx.lineWidth = 4 * S * 2;
             ctx.strokeStyle = high;
-            ctx.strokeText(full, W / 2, capY);
+            ctx.strokeText(full, capX, capY);
             ctx.restore();
             ctx.fillStyle = prim;
-            ctx.fillText(full, W / 2, capY);
+            ctx.fillText(full, capX, capY);
           } else if (options.subtitles === "clean") {
             ctx.fillStyle = EXPORT.cleanBox;
             const padX = 14 * S * 1.4;
             const padY = 14 * S;
             ctx.beginPath();
-            ctx.roundRect(W / 2 - fw / 2 - padX, capY - size / 2 - padY, fw + padX * 2, size + padY * 2, 6);
+            ctx.roundRect(capX - fw / 2 - padX, capY - size / 2 - padY, fw + padX * 2, size + padY * 2, 6);
             ctx.fill();
             ctx.fillStyle = prim;
-            ctx.fillText(full, W / 2, capY);
+            ctx.fillText(full, capX, capY);
           } else if (bold && lang !== "ar") {
             // word by word so the spoken word can be highlighted
             ctx.textAlign = "left";
-            let x = W / 2 - fw / 2;
+            let x = capX - fw / 2;
             ctx.lineJoin = "round";
-            ctx.lineWidth = 7 * S * 2;
+            ctx.lineWidth = 7 * S * 2 * fs;
+            const redBleep = options.bleep_visual !== false;
             texts.forEach((w, i) => {
               const piece = i < texts.length - 1 ? w + joiner : w;
               ctx.strokeStyle = outline;
               ctx.strokeText(w, x, capY);
-              ctx.fillStyle = i === cap.active ? high : prim;
+              ctx.fillStyle = redBleep && cap.bleeped[i] ? EXPORT.bleepRed : i === cap.active ? high : prim;
               ctx.fillText(w, x, capY);
               x += ctx.measureText(piece).width;
             });
           } else {
             const thick = bold || st === "pop" || st === "typewriter";
             ctx.lineJoin = "round";
-            ctx.lineWidth = (thick ? 7 : 2) * S * 2;
+            ctx.lineWidth = (thick ? 7 : 2) * S * 2 * fs;
             ctx.strokeStyle = thick ? outline : EXPORT.thinOutline;
-            ctx.strokeText(full, W / 2, capY);
+            ctx.strokeText(full, capX, capY);
             ctx.fillStyle = prim;
-            ctx.fillText(full, W / 2, capY);
+            ctx.fillText(full, capX, capY);
           }
         }
         // hook
         // (a seamless loop shows it for the last moment too: it is already there when the clip starts over)
-        if (options.hook && hookText && (t - start < 3.2 || (options.loop && t <= end && end - t < 0.8))) {
-          const hookY = (layout === "fit" ? 330 : 120) * S;
-          const size = 64 * S;
-          ctx.font = `800 ${size}px ${fontFam}`;
+        if (banner) {
+          // 1.2.93 headline banner (clips.ass_for "banner" style): the whole clip, top-aligned at banner_y,
+          // the brand kit's highlight colour as the box, navy ink, 62 px, box padding 20
+          const by = (text ? text.banner_y : layout === "split" ? 768 - 66 : layout === "fit" ? 330 : 120) * S;
+          const bx = text ? text.cap_x * S : W / 2;
+          const size = 62 * S * (text?.scale ?? 1);
+          const pad = 20 * S;
+          ctx.font = `${ASS_WEIGHT} ${size * ASS_EM}px ${fontFam}`;
           ctx.direction = lang === "ar" ? "rtl" : "ltr";
           ctx.textAlign = "center";
           ctx.textBaseline = "top";
-          // wrap to max width
-          const maxW = W - 2 * 90 * S - 2 * 22 * S;
+          const bw = ctx.measureText(banner).width;
+          ctx.fillStyle = brand?.caption_highlight || EXPORT.highlight;
+          ctx.fillRect(bx - bw / 2 - pad, by - pad / 2, bw + pad * 2, size * 1.18 + pad);
+          ctx.fillStyle = EXPORT.hookText;
+          ctx.fillText(banner, bx, by + size * 0.09);
+        } else if (options.hook && hookText && (t - start < 3.2 || (options.loop && t <= end && end - t < 0.8))) {
+          const hookY = (text ? text.hook_y : layout === "fit" ? 330 : 120) * S;
+          const hookX = text ? text.cap_x * S : W / 2;
+          const hs = text?.scale ?? 1;
+          const size = 64 * S * hs;
+          ctx.font = `${ASS_WEIGHT} ${size * ASS_EM}px ${fontFam}`;
+          ctx.direction = lang === "ar" ? "rtl" : "ltr";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "top";
+          // wrap to max width (the hook style's margins: geo.margin_l / margin_r + 20, box border 22)
+          // (libass wraps a \pos line at the frame minus the margins; the box border doesn't count)
+          const maxW = W - ((text?.margin_l ?? 70) + (text?.margin_r ?? 70) + 40) * S;
           const lines: string[] = [];
           let line = "";
           for (const word of hookText.split(/\s+/)) {
@@ -254,15 +294,37 @@ export default function VerticalPreview({ video, clip, range, options, facecam, 
           }
           if (line) lines.push(line);
           const lh = size * 1.18;
-          const pad = 22 * S;
+          const pad = 22 * S * hs;
           ctx.fillStyle = EXPORT.hookBox;
           lines.forEach((l, i) => {
             const lw = ctx.measureText(l).width;
-            ctx.fillRect(W / 2 - lw / 2 - pad, hookY + i * lh - pad / 2, lw + pad * 2, lh + pad);
+            ctx.fillRect(hookX - lw / 2 - pad, hookY + i * lh - pad / 2, lw + pad * 2, lh + pad);
           });
           ctx.fillStyle = EXPORT.hookText;
-          lines.forEach((l, i) => ctx.fillText(l, W / 2, hookY + i * lh + (lh - size) / 2));
+          lines.forEach((l, i) => ctx.fillText(l, hookX, hookY + i * lh + (lh - size) / 2));
         }
+      }
+
+      // 1.2.93: the renderer's bleep icon ("#@!" in a red box) while a bleep plays
+      if (inClip && bleeps?.length && options.bleep_icon !== false && options.bleep_visual !== false) {
+        const on = bleeps.some(([a, b]) => b - a >= 0.05 && t >= a && t < Math.max(b, a + 0.35));
+        if (on) {
+          const sc = text?.scale ?? 1;
+          const ix = (OUT_W - 120 * sc) * S;
+          const iy = (layout === "split" ? (text ? text.cap_y : 768) - 150 * sc : 260 * sc) * S;
+          const size = 46 * sc * S; // the "bleepicon" style at rest (\fscx100): Fontsize 46, box border 12
+          ctx.font = `${ASS_WEIGHT} ${size * ASS_EM}px Arial, sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.direction = "ltr";
+          const iw = ctx.measureText("#@!").width;
+          const pad = 12 * sc * S;
+          ctx.fillStyle = EXPORT.bleepRed;
+          ctx.fillRect(ix - iw / 2 - pad, iy - size / 2 - pad, iw + pad * 2, size + pad * 2);
+          ctx.fillStyle = EXPORT.caption;
+          ctx.fillText("#@!", ix, iy);
+        }
+        cv.dataset.bleep = on ? "1" : "";
       }
 
       // 1.2.58 animated graphics: the server's placed items, the renderer's per-frame look
@@ -286,7 +348,7 @@ export default function VerticalPreview({ video, clip, range, options, facecam, 
           ctx.globalAlpha = 1;
         }
         if (brand.handle && brand.show_handle) {
-          ctx.font = `800 ${38 * S}px ${fontFam}`;
+          ctx.font = `${ASS_WEIGHT} ${38 * S * ASS_EM}px ${fontFam}`;
           ctx.textAlign = right ? "right" : "left";
           ctx.textBaseline = top ? "top" : "bottom";
           ctx.direction = "ltr";
@@ -317,7 +379,7 @@ export default function VerticalPreview({ video, clip, range, options, facecam, 
       events.forEach((e) => v.removeEventListener(e, kick));
       logo?.removeEventListener("load", kick);
     };
-  }, [video, clip, range?.start, range?.end, options, facecam, groups, lang, hookText, tiny, fx, brand, logo]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [video, clip, range?.start, range?.end, options, facecam, groups, lang, hookText, tiny, fx, brand, logo, text, banner, bleeps]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return <canvas ref={canvas} width={W} height={H} aria-hidden="true" />;
 }

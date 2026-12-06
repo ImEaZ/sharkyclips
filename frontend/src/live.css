@@ -1,0 +1,39 @@
+/* 1.2.93 live preview (components/LiveClip.tsx): the source video is hidden, the canvas shows the Short */
+.lc {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: var(--media-bg);
+  overflow: hidden;
+}
+.lc-src {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+.lc canvas,
+.lc-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+.lc-note {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: var(--tip-bg);
+  color: var(--on-media);
+  font-size: 11.5px;
+  line-height: 1.35;
+  text-align: center;
+  pointer-events: none;
+}

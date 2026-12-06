@@ -29,6 +29,7 @@ import { Icon } from "./Icons";
 import { Modal } from "./ui";
 import { TitleOptions } from "./TitleOptions";
 import VerticalPreview from "./VerticalPreview";
+import MatchTimeline from "./MatchTimeline";
 
 const FALLBACK = { max_s: 180, min_s: 5, by: { youtube: 180, tiktok: 600, reels: 900 }, limited_by: "youtube" };
 const NEW_LEN = 30; // a clip made by hand starts this long
@@ -70,9 +71,11 @@ type Props = {
   onShare?: (cid: string) => void;
   /** above another open dialog (the share sheet) */
   top?: boolean;
+  /** 1.2.93: a new clip starts with this range (the match timeline's "Clip from here") */
+  initial?: { start: number; end: number } | null;
 };
 
-export function ClipEditor({ pid, cid, onClose, onDone, onShare, top }: Props) {
+export function ClipEditor({ pid, cid, onClose, onDone, onShare, top, initial }: Props) {
   const { t, num } = useI18n();
   const toast = useToast();
   const meta = useMeta();
@@ -129,6 +132,12 @@ export function ClipEditor({ pid, cid, onClose, onDone, onShare, top }: Props) {
       setRange(r);
       setOpened(r);
       setView(viewAround(Math.min(r.start, cand.start), Math.max(r.end, cand.end), duration));
+    } else if (initial && initial.end > initial.start) {
+      // 1.2.93: from the match timeline: the range around the moment, inside the limits
+      const r = moveRange("end", initial.start, initial.end, initial.end, limits);
+      setRange({ start: r.start, end: r.end });
+      setOpened({ start: r.start, end: r.end });
+      setView(viewAround(r.start, r.end, duration));
     } else {
       const r = newRange(0, NEW_LEN, limits);
       setRange(r);
@@ -444,7 +453,7 @@ export function ClipEditor({ pid, cid, onClose, onDone, onShare, top }: Props) {
                   tabIndex={-1}
                 />
                 {clip && (
-                  <VerticalPreview video={video} clip={clip} range={range} options={options} facecam={facecam} words={previewWords} lang={project.language} hookText={hookText} fx={fx} brand={null} />
+                  <VerticalPreview video={video} clip={clip} range={range} options={options} facecam={facecam} words={previewWords} lang={project.language} hookText={hookText} fx={fx} brand={null} text={plan?.text ?? null} banner={options.banner ?? ""} bleeps={plan && plan.bleep_mode !== "off" ? plan.bleep_src : null} />
                 )}
                 <button type="button" className="ce-play" onClick={toggle} aria-pressed={playing} aria-label={playing ? t("ce.pause") : t("ce.play")} data-testid="ce-play">
                   <Icon name={playing ? "pause" : "play"} size={22} />
@@ -535,6 +544,26 @@ export function ClipEditor({ pid, cid, onClose, onDone, onShare, top }: Props) {
               onSeek={seek}
               limitMax={lim.max_s}
             />
+            {hasSource && (
+              // 1.2.93: the whole match on one strip: jump to a moment, "Use this moment" fills the range
+              <MatchTimeline
+                embedded
+                pid={pid}
+                video={video}
+                onSeek={(tt) => {
+                  seek(tt);
+                  if (range && (tt < view[0] || tt > view[1])) setView(viewAround(Math.min(range.start, tt), Math.max(range.end, tt), duration));
+                }}
+                onClip={(r) => {
+                  const m = moveRange("end", r.start, r.end, r.end, limits);
+                  setRange({ start: m.start, end: m.end });
+                  setView(viewAround(m.start, m.end, duration));
+                  seek(m.start);
+                }}
+                clipLabel={t("tl.use_range")}
+                hideClips
+              />
+            )}
           </div>
         )}
       </Modal>

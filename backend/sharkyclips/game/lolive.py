@@ -287,6 +287,9 @@ class Match:
         self.polls = 0
         self.errors = 0
         self.game_time = 0.0  # the latest game clock seen
+        # 1.2.93: everyone in the match: name (Riot ID game name) -> {"team", "champion"} (the match
+        # timeline tells your team's events from the enemy's)
+        self.roster: dict[str, dict] = {}
 
     def game_start(self) -> float | None:
         if not self.offsets:
@@ -313,6 +316,7 @@ class Match:
             "obs_record_start": round(self.obs_start, 3) if self.obs_start else None,
             "seen_from": _iso(self.started_seen), "seen_to": _iso(self.last_ok),
             "end_reason": self.end_reason, "events": evs,
+            "roster": self.roster,
         }
 
 
@@ -539,6 +543,9 @@ class Recorder:
             if not isinstance(p, dict):
                 continue
             names = _names_of(p)
+            who = str(p.get("riotIdGameName") or p.get("summonerName") or p.get("riotId") or "").split("#", 1)[0].strip()
+            if who and (who in m.roster or len(m.roster) < 20):
+                m.roster[who] = {"team": str(p.get("team") or "").upper() or None, "champion": p.get("championName") or None}
             if names & m.player_names:
                 m.champion = p.get("championName") or m.champion
                 m.team = p.get("team") or m.team

@@ -231,7 +231,7 @@ def find(project: Project, matches: list[tuple[Path, dict]] | None = None) -> di
     if start is None or conf == "low":
         return {"used": False, "why": "low_confidence", "clues": [k for k, _ in clues]}
     end = start + duration
-    used, files = [], []
+    used, files, every = [], [], []
     for p, d in matches:
         g0 = d.get("game_start_wall")
         if not g0:
@@ -252,13 +252,16 @@ def find(project: Project, matches: list[tuple[Path, dict]] | None = None) -> di
                 shift = vt - e["t"]
                 used.append({**e, "t": round(vt, 2), "start": round(e["start"] + shift, 2),
                              "end": round(e["end"] + shift, 2), "game_time": e["t"], "match": p.name})
+        from .loltimeline import match_events  # 1.2.93: the match timeline shows every event
+
+        every += [{**x, "match": p.name} for x in match_events(d, start, duration)]
         files.append({"file": p.name, "champion": d.get("champion"), "mode": d.get("mode"),
                       "result": d.get("result"), "player": d.get("player"), "inside": inside})
     if not files:
         return {"used": False, "why": "no_match_in_time", "confidence": conf}
     return {"used": True, "confidence": conf, "clues": agreed, "video_start_wall": round(start, 3),
             "matches": files, "champion": next((f["champion"] for f in files if f.get("champion")), None),
-            "events": sorted(used, key=lambda e: e["t"])}
+            "events": sorted(used, key=lambda e: e["t"]), "timeline": sorted(every, key=lambda e: e["t"])}
 
 
 def attach(project: Project, matches: list[tuple[Path, dict]] | None = None) -> dict:

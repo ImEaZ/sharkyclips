@@ -9,6 +9,198 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## [1.2.93] - 2026-12-05
+Quick pick now shows each clip the way it will be shared, even before it is made. A new match timeline under your video shows every big moment, and one click turns any of them into a clip.
+
+### New
+- **Live preview:** clips that are not made yet now play in Quick pick and on the project page with the real vertical layout, your face cam, the captions, the title band and the bleeps. Nothing is made while you swipe.
+- **Match timeline:** a bar under the full video shows your League of Legends kills, deaths, multikills, aces, barons, dragons and first blood, each with its own icon and colour. Your own moments stand out from your team's.
+- **More on the timeline:** your automatic clips, the moments where you talk, laugh or shout, and your Ctrl+Alt+C marks are on the timeline too.
+- **Clip from here:** point at a moment, see what it is (for example "Pentakill - 24:13 (Viktor)"), and click to jump there. "Clip from here" picks a good start and end for you and opens the normal manual clip screen.
+- **Filters and keys:** show only your own moments, or turn each kind on and off. Press N and P to jump to the next or previous moment. Zoom in on long videos; moments close together are grouped.
+
+### Improved
+- **One look everywhere:** the preview uses the same layout, captions and safe area as the finished video, so what you see is what you share.
+- The timeline also works without game data: you then simply see your clips, talk peaks and marks.
+
+<!-- lang:tr -->
+**Türkçe**
+
+Hızlı seçim artık her klibi, daha hazırlanmadan bile, paylaşılacağı hâliyle gösteriyor. Videonun altındaki yeni maç zaman çizelgesi tüm büyük anları gösteriyor ve tek tıkla herhangi birinden klip yapabiliyorsun.
+
+### Yeni
+- **Canlı önizleme:** henüz hazırlanmamış klipler artık Hızlı seçimde ve proje sayfasında gerçek dikey düzen, yüz kameran, altyazılar, başlık bandı ve biplerle oynuyor. Kaydırırken hiçbir şey hazırlanmıyor.
+- **Maç zaman çizelgesi:** tam videonun altındaki bir şerit League of Legends'taki öldürmelerini, ölümlerini, çoklu öldürmeleri, ace'leri, baronları, ejderhaları ve ilk kanı kendi simgesi ve rengiyle gösteriyor. Senin anların takımınınkinden ayrı görünüyor.
+- **Çizelgede daha fazlası:** otomatik kliplerin, konuştuğun, güldüğün ya da bağırdığın anlar ve Ctrl+Alt+C işaretlerin de çizelgede.
+- **Buradan klip yap:** bir anın üzerine gel, ne olduğunu gör (örneğin "Pentakill - 24:13 (Viktor)") ve tıklayıp oraya git. "Buradan klip yap" senin için iyi bir başlangıç ve bitiş seçip normal elle klip ekranını açıyor.
+- **Filtreler ve tuşlar:** yalnızca kendi anlarını göster ya da her türü açıp kapat. Sonraki ya da önceki ana gitmek için N ve P'ye bas. Uzun videolarda yakınlaştır; birbirine yakın anlar gruplanıyor.
+
+### İyileştirmeler
+- **Her yerde aynı görünüm:** önizleme bitmiş videoyla aynı düzeni, altyazıları ve güvenli alanı kullanıyor; gördüğün, paylaştığın oluyor.
+- Çizelge oyun verisi olmadan da çalışıyor: o zaman sadece kliplerini, konuşma anlarını ve işaretlerini görüyorsun.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+La selección rápida ahora muestra cada clip tal como se compartirá, incluso antes de hacerlo. Una nueva línea de tiempo de la partida bajo tu vídeo muestra cada gran momento, y con un clic conviertes cualquiera en un clip.
+
+### Nuevo
+- **Vista previa en vivo:** los clips que aún no están hechos se reproducen en la selección rápida y en la página del proyecto con el formato vertical real, tu cámara, los subtítulos, la banda del título y los pitidos. No se hace nada mientras deslizas.
+- **Línea de tiempo de la partida:** una barra bajo el vídeo completo muestra tus asesinatos, muertes, multiasesinatos, aces, barones, dragones y primera sangre de League of Legends, cada uno con su icono y color. Tus momentos destacan sobre los de tu equipo.
+- **Más en la línea de tiempo:** tus clips automáticos, los momentos en que hablas, ríes o gritas y tus marcas de Ctrl+Alt+C también aparecen.
+- **Clip desde aquí:** pasa el ratón por un momento, mira qué es (por ejemplo "Pentakill - 24:13 (Viktor)") y haz clic para saltar allí. "Clip desde aquí" elige un buen inicio y final y abre la pantalla normal de clip manual.
+- **Filtros y teclas:** muestra solo tus momentos o activa y desactiva cada tipo. Pulsa N y P para ir al momento siguiente o anterior. Amplía en vídeos largos; los momentos cercanos se agrupan.
+
+### Mejoras
+- **El mismo aspecto en todas partes:** la vista previa usa el mismo formato, subtítulos y zona segura que el vídeo final, así que lo que ves es lo que compartes.
+- La línea de tiempo también funciona sin datos del juego: entonces ves tus clips, picos de voz y marcas.
+
+</details>
+
+<details><summary>Português</summary>
+
+<!-- lang:pt -->
+A escolha rápida agora mostra cada clipe como ele será compartilhado, mesmo antes de ser feito. Uma nova linha do tempo da partida sob o seu vídeo mostra cada grande momento, e com um clique você transforma qualquer um em clipe.
+
+### Novo
+- **Prévia ao vivo:** clipes que ainda não foram feitos agora tocam na escolha rápida e na página do projeto com o formato vertical real, sua câmera, as legendas, a faixa de título e os bipes. Nada é feito enquanto você desliza.
+- **Linha do tempo da partida:** uma barra sob o vídeo completo mostra seus abates, mortes, multiabates, aces, barões, dragões e primeiro sangue no League of Legends, cada um com seu ícone e cor. Seus momentos se destacam dos do seu time.
+- **Mais na linha do tempo:** seus clipes automáticos, os momentos em que você fala, ri ou grita e suas marcas de Ctrl+Alt+C também aparecem.
+- **Clipe daqui:** passe o mouse sobre um momento, veja o que é (por exemplo "Pentakill - 24:13 (Viktor)") e clique para ir até lá. "Clipe daqui" escolhe um bom início e fim e abre a tela normal de clipe manual.
+- **Filtros e teclas:** mostre só os seus momentos ou ligue e desligue cada tipo. Aperte N e P para ir ao momento seguinte ou anterior. Amplie em vídeos longos; momentos próximos são agrupados.
+
+### Melhorias
+- **O mesmo visual em todo lugar:** a prévia usa o mesmo formato, legendas e área segura do vídeo final, então o que você vê é o que você compartilha.
+- A linha do tempo também funciona sem dados do jogo: aí você vê seus clipes, picos de voz e marcas.
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+Die Schnellauswahl zeigt jeden Clip jetzt so, wie er geteilt wird, schon bevor er erstellt ist. Eine neue Match-Zeitleiste unter deinem Video zeigt jeden großen Moment, und mit einem Klick machst du daraus einen Clip.
+
+### Neu
+- **Live-Vorschau:** Clips, die noch nicht erstellt sind, spielen in der Schnellauswahl und auf der Projektseite jetzt im echten Hochformat mit deiner Facecam, den Untertiteln, dem Titelband und den Pieptönen. Beim Wischen wird nichts erstellt.
+- **Match-Zeitleiste:** Eine Leiste unter dem ganzen Video zeigt deine Kills, Tode, Multikills, Aces, Barone, Drachen und First Blood aus League of Legends, jeweils mit eigenem Symbol und eigener Farbe. Deine eigenen Momente heben sich von denen deines Teams ab.
+- **Mehr auf der Zeitleiste:** deine automatischen Clips, die Momente, in denen du sprichst, lachst oder schreist, und deine Strg+Alt+C-Markierungen sind auch dabei.
+- **Clip ab hier:** Zeige auf einen Moment, sieh, was es ist (zum Beispiel „Pentakill - 24:13 (Viktor)“), und klicke, um dorthin zu springen. „Clip ab hier“ wählt einen guten Anfang und ein gutes Ende und öffnet den normalen Bildschirm für manuelle Clips.
+- **Filter und Tasten:** Zeige nur deine eigenen Momente oder schalte jede Art ein und aus. Drücke N und P für den nächsten oder vorherigen Moment. Zoome in langen Videos; nahe Momente werden gruppiert.
+
+### Verbessert
+- **Überall derselbe Look:** Die Vorschau nutzt dasselbe Layout, dieselben Untertitel und denselben sicheren Bereich wie das fertige Video. Was du siehst, teilst du auch.
+- Die Zeitleiste funktioniert auch ohne Spieldaten: Dann siehst du einfach deine Clips, Sprechspitzen und Markierungen.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+Le choix rapide montre maintenant chaque clip tel qu'il sera partagé, même avant qu'il soit créé. Une nouvelle frise de la partie sous ta vidéo montre chaque grand moment, et un clic transforme n'importe lequel en clip.
+
+### Nouveau
+- **Aperçu en direct :** les clips qui ne sont pas encore créés se lisent maintenant dans le choix rapide et sur la page du projet avec le vrai format vertical, ta caméra, les sous-titres, le bandeau de titre et les bips. Rien n'est créé pendant que tu balayes.
+- **Frise de la partie :** une barre sous la vidéo complète montre tes éliminations, morts, multi-éliminations, aces, barons, dragons et premier sang dans League of Legends, chacun avec son icône et sa couleur. Tes propres moments se distinguent de ceux de ton équipe.
+- **Plus sur la frise :** tes clips automatiques, les moments où tu parles, ris ou cries, et tes marques Ctrl+Alt+C y sont aussi.
+- **Clip à partir d'ici :** survole un moment, vois ce que c'est (par exemple « Pentakill - 24:13 (Viktor) ») et clique pour y aller. « Clip à partir d'ici » choisit un bon début et une bonne fin et ouvre l'écran normal de clip manuel.
+- **Filtres et touches :** affiche seulement tes moments ou active et désactive chaque type. Appuie sur N et P pour aller au moment suivant ou précédent. Zoome dans les longues vidéos ; les moments proches sont regroupés.
+
+### Améliorations
+- **Le même rendu partout :** l'aperçu utilise la même mise en page, les mêmes sous-titres et la même zone sûre que la vidéo finale : ce que tu vois est ce que tu partages.
+- La frise marche aussi sans données de jeu : tu vois alors simplement tes clips, tes pics de voix et tes marques.
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+A gyors választás most minden klipet úgy mutat, ahogy megosztásra kerül, még mielőtt elkészülne. A videód alatti új meccs-idővonal minden nagy pillanatot megmutat, és egy kattintással bármelyikből klipet készíthetsz.
+
+### Új
+- **Élő előnézet:** a még el nem készült klipek most a gyors választásban és a projekt oldalán a valódi álló elrendezéssel, a kamerás képeddel, a feliratokkal, a címsávval és a sípolásokkal játszódnak le. Lapozás közben semmi sem készül.
+- **Meccs-idővonal:** a teljes videó alatti sáv mutatja a League of Legends-ben szerzett öléseidet, halálaidat, többszörös öléseidet, ace-eket, bárókat, sárkányokat és az első vért, mindegyiket saját ikonnal és színnel. A saját pillanataid kiemelkednek a csapatodéi közül.
+- **Még több az idővonalon:** az automatikus klipjeid, a pillanatok, amikor beszélsz, nevetsz vagy kiabálsz, és a Ctrl+Alt+C jelöléseid is ott vannak.
+- **Klip innen:** vidd az egeret egy pillanatra, nézd meg, mi az (például „Pentakill - 24:13 (Viktor)”), és kattints, hogy odaugorj. A „Klip innen” jó kezdetet és véget választ, és megnyitja a szokásos kézi klip képernyőt.
+- **Szűrők és billentyűk:** csak a saját pillanataidat mutasd, vagy kapcsold be és ki az egyes fajtákat. Nyomd meg az N és P billentyűt a következő vagy előző pillanathoz. Hosszú videóknál nagyíts; az egymáshoz közeli pillanatok csoportosulnak.
+
+### Fejlesztések
+- **Mindenhol ugyanaz a kinézet:** az előnézet ugyanazt az elrendezést, feliratokat és biztonságos területet használja, mint a kész videó, így amit látsz, azt osztod meg.
+- Az idővonal játékadatok nélkül is működik: ilyenkor egyszerűen a klipjeidet, a beszédcsúcsokat és a jelöléseidet látod.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+Быстрый выбор теперь показывает каждый клип так, как он будет опубликован, ещё до того, как он создан. Новая шкала матча под видео показывает все важные моменты, и одним щелчком любой из них можно превратить в клип.
+
+### Новое
+- **Живой предпросмотр:** ещё не созданные клипы теперь играют в быстром выборе и на странице проекта в настоящем вертикальном виде, с вашей веб-камерой, субтитрами, полосой заголовка и запикиванием. Пока вы листаете, ничего не создаётся.
+- **Шкала матча:** полоса под полным видео показывает ваши убийства, смерти, мультикиллы, эйсы, баронов, драконов и первую кровь в League of Legends, у каждого своя иконка и свой цвет. Ваши моменты выделяются на фоне моментов команды.
+- **Больше на шкале:** ваши автоматические клипы, моменты, когда вы говорите, смеётесь или кричите, и ваши отметки Ctrl+Alt+C тоже здесь.
+- **Клип отсюда:** наведите на момент, посмотрите, что это (например, «Pentakill - 24:13 (Viktor)»), и щёлкните, чтобы перейти туда. «Клип отсюда» сам выбирает хорошее начало и конец и открывает обычный экран ручного клипа.
+- **Фильтры и клавиши:** показывайте только свои моменты или включайте и выключайте каждый вид. Нажимайте N и P, чтобы перейти к следующему или предыдущему моменту. В длинных видео можно приблизить; близкие моменты группируются.
+
+### Улучшения
+- **Везде один вид:** предпросмотр использует ту же раскладку, субтитры и безопасную зону, что и готовое видео, поэтому вы публикуете то, что видите.
+- Шкала работает и без данных игры: тогда вы просто видите свои клипы, пики речи и отметки.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+يعرض الاختيار السريع الآن كل مقطع كما ستتم مشاركته، حتى قبل صنعه. ويعرض خط زمني جديد للمباراة تحت الفيديو كل لحظة كبيرة، وبنقرة واحدة تحوّل أيًا منها إلى مقطع.
+
+### جديد
+- **معاينة مباشرة:** المقاطع التي لم تُصنع بعد تُعرض الآن في الاختيار السريع وفي صفحة المشروع بالشكل العمودي الحقيقي، مع كاميرا وجهك والترجمة وشريط العنوان والصفير. لا يُصنع شيء أثناء التمرير.
+- **الخط الزمني للمباراة:** شريط تحت الفيديو الكامل يعرض عمليات القتل والموت والقتل المتعدد والـ ace والبارون والتنين وأول دم في League of Legends، لكلٍ منها رمز ولون خاص. لحظاتك أنت تبرز عن لحظات فريقك.
+- **المزيد على الخط الزمني:** مقاطعك التلقائية، واللحظات التي تتكلم فيها أو تضحك أو تصرخ، وعلامات Ctrl+Alt+C موجودة أيضًا.
+- **مقطع من هنا:** مرّر المؤشر على لحظة لترى ما هي (مثلًا "Pentakill - 24:13 (Viktor)")، وانقر للانتقال إليها. يختار "مقطع من هنا" بداية ونهاية جيدتين ويفتح شاشة المقطع اليدوي المعتادة.
+- **مرشحات ومفاتيح:** اعرض لحظاتك فقط، أو شغّل كل نوع وأوقفه. اضغط N و P للانتقال إلى اللحظة التالية أو السابقة. كبّر في الفيديوهات الطويلة؛ وتُجمع اللحظات المتقاربة معًا.
+
+### تحسينات
+- **الشكل نفسه في كل مكان:** تستخدم المعاينة التخطيط والترجمة والمنطقة الآمنة نفسها التي في الفيديو النهائي، فما تراه هو ما تشاركه.
+- يعمل الخط الزمني أيضًا بدون بيانات اللعبة: عندها ترى مقاطعك وذروات الكلام وعلاماتك فقط.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+快速挑选现在会按分享时的样子显示每个片段，即使它还没有制作。视频下方新的对局时间轴会显示每个精彩时刻，点一下就能把任意时刻做成片段。
+
+### 新功能
+- **实时预览：**还没有制作的片段现在在快速挑选和项目页面中以真实的竖屏布局播放，带有你的摄像头画面、字幕、标题条和消音。滑动时不会制作任何东西。
+- **对局时间轴：**完整视频下方的一条时间轴会显示你在英雄联盟中的击杀、死亡、多杀、团灭、大龙、小龙和一血，每种都有自己的图标和颜色。你自己的时刻会比队友的更醒目。
+- **时间轴上的更多内容：**你的自动片段、你说话、大笑或大喊的时刻，以及你的 Ctrl+Alt+C 标记也都在时间轴上。
+- **从这里剪辑：**把鼠标移到某个时刻上，就能看到它是什么（例如"Pentakill - 24:13 (Viktor)"），点击即可跳到那里。"从这里剪辑"会为你选好开头和结尾，并打开普通的手动剪辑页面。
+- **筛选和按键：**只显示你自己的时刻，或分别打开和关闭每种类型。按 N 和 P 跳到下一个或上一个时刻。长视频可以放大；靠得很近的时刻会合并成一组。
+
+### 改进
+- **处处一致的样子：**预览使用和成品视频相同的布局、字幕和安全区域，所见即所分享。
+- 没有游戏数据时时间轴也能用：这时你会看到自己的片段、说话高峰和标记。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+クイック選択では、クリップがまだ作られていなくても、共有されるときの見た目で表示されるようになりました。動画の下の新しい試合タイムラインには大事な瞬間がすべて表示され、ワンクリックでどれでもクリップにできます。
+
+### 新機能
+- **ライブプレビュー：**まだ作られていないクリップも、クイック選択とプロジェクトページで、実際の縦型レイアウト、顔カメラ、字幕、タイトル帯、ピー音つきで再生されます。スワイプ中は何も作られません。
+- **試合タイムライン：**動画全体の下のバーに、League of Legends でのキル、デス、マルチキル、エース、バロン、ドラゴン、ファーストブラッドが、それぞれ専用のアイコンと色で表示されます。あなた自身の瞬間はチームの瞬間より目立ちます。
+- **タイムラインにさらに：**自動クリップ、話したり笑ったり叫んだりした瞬間、Ctrl+Alt+C のマークも表示されます。
+- **ここからクリップ：**瞬間にマウスを合わせると内容がわかり（例：「Pentakill - 24:13 (Viktor)」）、クリックでそこへ移動します。「ここからクリップ」は良い開始と終了を選んで、いつもの手動クリップ画面を開きます。
+- **フィルターとキー：**自分の瞬間だけを表示したり、種類ごとにオン・オフできます。N と P で次または前の瞬間へ移動します。長い動画では拡大でき、近い瞬間はまとめて表示されます。
+
+### 改善
+- **どこでも同じ見た目：**プレビューは完成した動画と同じレイアウト、字幕、安全エリアを使うので、見たものがそのまま共有されます。
+- ゲームデータがなくてもタイムラインは使えます。その場合はクリップ、話の盛り上がり、マークだけが表示されます。
+
+</details>
+
 ## [1.2.92] - 2026-12-05
 A small fix for screen readers when you edit caption words.
 

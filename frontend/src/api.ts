@@ -370,6 +370,9 @@ export interface ClipOptions {
   /** 1.2.22: "****" with a pop in the captions, a "#@!" badge near the facecam */
   bleep_visual?: boolean;
   bleep_icon?: boolean;
+  /** 1.2.34 Easy 2.0: the headline banner text ("" = none), the Shorts safe zone */
+  banner?: string;
+  safe_zone?: "" | "shorts";
 }
 
 export type SwearStrict = "auto" | "normal" | "strict" | "paranoid";
@@ -572,7 +575,7 @@ export interface EditPlanView {
   end: number;
   fps: number;
   keep: [number, number][];
-  removed: { a: number; b: number; kind: "deleted" | "silence" | "filler" }[];
+  removed: { a: number; b: number; kind: "deleted" | "silence" | "filler" | "speed" }[];
   duration: number;
   words: PlanWord[];
   bleep_mode: "bleep" | "mute" | "off";
@@ -610,6 +613,26 @@ export interface EditPlanView {
   } | null;
   /** 1.2.22: swear_check_failed | swear_safety_net */
   warnings?: string[];
+  /** 1.2.34 speed-ups (slow parts at 1.2x): (source a, source b, factor) */
+  speed?: [number, number, number][];
+  /** 1.2.93: where the 9:16 render puts the text (studio.text_geometry) */
+  text?: import("./components/VerticalPreview").TextGeo;
+}
+
+/** 1.2.93: the live preview of a clip without a video: the render plan made with the options the clip
+ * is rendered with when shared (studio.live_view), plus where the renderer puts the text. */
+export interface LiveView extends EditPlanView {
+  geometry?: { layout: string; src: [number, number] };
+  text: import("./components/VerticalPreview").TextGeo;
+  live: {
+    options: ClipOptions;
+    hook: string;
+    banner: string;
+    facecam: Facecam | null;
+    /** render parts the live preview leaves out: music | replay | bubbles | dub | track | flash | intro | translate */
+    gaps: string[];
+    language: string | null;
+  };
 }
 
 /** 1.2.45: the small render of the file that goes to the platforms */
@@ -1835,6 +1858,7 @@ export const api = {
   // editing tools (1.2.4)
   plan: (id: string, cid: string, body: { options?: Partial<ClipOptions>; edit?: ClipEdit; music?: string | null } = {}) =>
     req<EditPlanView>("POST", `${P(id)}/candidates/${encodeURIComponent(cid)}/plan`, body),
+  live: (id: string, cid: string) => req<LiveView>("GET", `${P(id)}/candidates/${encodeURIComponent(cid)}/live`),
   finalPreview: (id: string, cid: string, body: { options?: Partial<ClipOptions>; hook?: string } = {}) =>
     req<{ job: Job }>("POST", `${P(id)}/candidates/${encodeURIComponent(cid)}/final-preview`, body),
   finalPreviewState: (id: string, cid: string) =>

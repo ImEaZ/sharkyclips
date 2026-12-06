@@ -92,6 +92,9 @@ def test_a_whole_match_is_recorded_and_written_next_to_the_recordings(game, tmp_
     d = json.loads(files[0].read_text(encoding="utf-8"))
     assert d["player"] == ME and d["champion"] == CHAMPION and d["team"] == "ORDER"
     assert d["mode"] == "CLASSIC" and d["result"] == "Win" and d["end_reason"] == "game_end"
+    # 1.2.93: everyone's team + champion (the match timeline tells your team's events from the enemy's)
+    assert d["roster"]["Enemy1"] == {"team": "CHAOS", "champion": "Yasuo"}
+    assert d["roster"]["Ally1"] == {"team": "ORDER", "champion": "Leona"} and d["roster"]["Sharky"]["champion"] == CHAMPION
     assert abs(d["game_start_wall"] - T0) < 0.01
     names = [e["EventName"] for e in d["events"]]
     for n in ("ChampionKill", "Multikill", "Ace", "BaronKill", "DragonKill", "FirstBlood", "GameEnd"):

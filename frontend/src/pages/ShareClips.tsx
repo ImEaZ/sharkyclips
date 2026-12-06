@@ -24,6 +24,7 @@ import { assistApi, assistKey, type AssistAction } from "../assist";
 import { AlreadyShared } from "../components/SharedBefore";
 import { TitleOptions } from "../components/TitleOptions";
 import SwipeDeck from "../components/SwipeDeck";
+import LiveClip from "../components/LiveClip";
 import { deckApi } from "../share";
 
 type Filter = "all" | "not_shared" | "shared" | "skipped";
@@ -550,10 +551,9 @@ function Tile({
   const kind: ShareKind = pending ? "not_shared" : s.kind;
   const shared = isShared(c);
   const hasVideo = c.video.kind !== "none";
-  const src =
-    c.video.kind === "clip"
-      ? urls.clip(pid, c.id, c.video.stamp)
-      : `${urls.source(pid)}#t=${c.start.toFixed(2)},${c.end.toFixed(2)}`;
+  // 1.2.93: a clip without a video plays as the live preview (LiveClip), never the raw wide video
+  const live = c.video.kind === "source";
+  const src = c.video.kind === "clip" ? urls.clip(pid, c.id, c.video.stamp) : "";
   const titleId = `sh-t-${c.id}`;
   // 1.2.70: "Did you post it? Yes / No" right on the card
   const onAssist = (id: string, a: AssistAction) => assistApi.act(id, a).then(() => shareChanged()).catch(() => {});
@@ -563,17 +563,12 @@ function Tile({
     if (!v) return;
     if (playing) {
       v.muted = !sound;
-      if (c.video.kind === "source" && (v.currentTime < c.start || v.currentTime > c.end)) v.currentTime = c.start;
       v.play().catch(() => {});
     } else {
       v.pause();
     }
   }, [playing, sound, c.start, c.end, c.video.kind]);
 
-  const onTime = () => {
-    const v = vid.current;
-    if (v && c.video.kind === "source" && v.currentTime >= c.end) v.currentTime = c.start; // loop the clip only
-  };
   const enter = () => {
     if (!hasVideo || window.matchMedia("(hover: none)").matches) return;
     hover.current = window.setTimeout(() => onPlay(true), 350);
@@ -602,16 +597,17 @@ function Tile({
       data-clip={c.id}
     >
       <div className="sh-media" onMouseEnter={enter} onMouseLeave={leave}>
-        {playing && hasVideo ? (
+        {playing && live ? (
+          <LiveClip pid={pid} cid={c.id} start={c.start} end={c.end} playing muted={!sound} title={c.title} testid="sh-live" />
+        ) : playing && hasVideo ? (
           <video
             ref={vid}
             src={src}
             className="sh-video"
             playsInline
-            loop={c.video.kind === "clip"}
+            loop
             muted={!sound}
             preload="metadata"
-            onTimeUpdate={onTime}
             aria-label={c.title}
           />
         ) : hasVideo ? (

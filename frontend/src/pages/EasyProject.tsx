@@ -2,7 +2,7 @@
 // one big grid, all at once -> 3 tick YouTube / Instagram / TikTok and press Share. Notices say per
 // clip "Shared to YouTube ✓" (with the link) or what went wrong. Everything else is in Pro mode.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ApiError, api, easyApi, type EasyView } from "../api";
+import { ApiError, api, easyApi, urls, type EasyView } from "../api";
 import { ClipEditor } from "../components/ClipEditor";
 import { EasyProgress } from "../components/Easy";
 import { ShareSheet } from "../components/ShareSheet";
@@ -12,6 +12,7 @@ import { useJobs } from "../jobs";
 import { href } from "../router";
 import { shareChanged } from "../share";
 import { ShareBoardView } from "./ShareClips";
+import MatchTimeline from "../components/MatchTimeline";
 
 export default function EasyProject({ id, fromLibrary = false }: { id: string; fromLibrary?: boolean }) {
   const { t } = useI18n();
@@ -21,6 +22,7 @@ export default function EasyProject({ id, fromLibrary = false }: { id: string; f
   const prepared = useRef(false);
   // 1.2.85: a clip by hand also while the video is worked on, or when no clips were found
   const [cutting, setCutting] = useState(false);
+  const [cutFrom, setCutFrom] = useState<{ start: number; end: number } | null>(null); // 1.2.93 "Clip from here"
   const [sharing, setSharing] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -124,11 +126,16 @@ export default function EasyProject({ id, fromLibrary = false }: { id: string; f
         </div>
       )}
       {hasClips && <ShareBoardView id={id} easy offer={!working} />}
+      {view.state !== "error" && <EasyMatch pid={id} rev={nClips} onClip={(r) => (setCutFrom(r), setCutting(true))} />}
       {cutting && (
         <ClipEditor
           pid={id}
           cid={null}
-          onClose={() => setCutting(false)}
+          initial={cutFrom}
+          onClose={() => {
+            setCutting(false);
+            setCutFrom(null);
+          }}
           onDone={() => {
             load();
             shareChanged();
@@ -138,6 +145,43 @@ export default function EasyProject({ id, fromLibrary = false }: { id: string; f
       )}
       {sharing && <ShareSheet pid={id} clipIds={[sharing]} onClose={() => setSharing(null)} onChanged={() => shareChanged()} />}
     </main>
+  );
+}
+
+/** 1.2.93: the full video with the match timeline under it (find a missed moment, clip it). */
+function EasyMatch({ pid, rev, onClip }: { pid: string; rev: number; onClip: (r: { start: number; end: number }) => void }) {
+  const { t } = useI18n();
+  const video = useRef<HTMLVideoElement>(null);
+  const [bad, setBad] = useState(false);
+  if (bad) return null;
+  return (
+    <div className="ez-match" data-testid="ez-match">
+      <MatchTimeline
+        media={
+          <video
+            ref={video}
+            className="ez-match-video"
+            src={urls.source(pid)}
+            preload="metadata"
+            controls
+            playsInline
+            aria-label={t("tl.video")}
+            onError={() => setBad(true)}
+          />
+        }
+        pid={pid}
+        video={video}
+        rev={rev}
+        onSeek={(t) => {
+          const v = video.current;
+          if (v) v.currentTime = t;
+        }}
+        onClip={(r) => {
+          video.current?.pause();
+          onClip(r);
+        }}
+      />
+    </div>
   );
 }
 

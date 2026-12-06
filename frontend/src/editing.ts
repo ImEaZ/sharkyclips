@@ -120,11 +120,18 @@ export function usePreviewPlayback(
     const v = video.current;
     if (!v || !active) return;
     const removed = plan?.removed ?? [];
+    // 1.2.93: the render's speed-ups (slow parts at 1.2x) play at that speed (the bleeps follow: ratechange)
+    const speed = plan?.speed ?? [];
     let raf = 0;
     const tick = () => {
       const t = v.currentTime;
-      const cut = removed.find((r) => t >= r.a - 0.02 && t < r.b - 0.02);
+      const cut = removed.find((r) => r.kind !== "speed" && t >= r.a - 0.02 && t < r.b - 0.02); // a speed-up part plays (faster)
       if (cut) v.currentTime = cut.b;
+      if (speed.length) {
+        const sp = speed.find(([a, b]) => t >= a && t < b);
+        const rate = sp ? sp[2] : 1;
+        if (Math.abs(v.playbackRate - rate) > 0.001) v.playbackRate = rate;
+      }
       if (end != null && t >= end - 1 / 60) {
         if (loopStart != null) {
           v.currentTime = loopStart; // the end flows into the start, again and again
@@ -147,6 +154,7 @@ export function usePreviewPlayback(
     return () => {
       cancelAnimationFrame(raf);
       v.removeEventListener("play", start);
+      if (speed.length) v.playbackRate = 1;
     };
   }, [video, active, plan, end, loopStart]); // eslint-disable-line react-hooks/exhaustive-deps
 }

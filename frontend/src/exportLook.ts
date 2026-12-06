@@ -12,4 +12,11 @@ export const EXPORT = {
   hookBox: "#ffffff",
   hookText: "#0E1A33",
   handle: "#ffffff",
+  bleepRed: "#E83C3C", // BLEEP_RED: the bleep badge (1.2.93 live preview)
 } as const;
+
+// libass sizes a font by its whole cell (ascent + descent = Fontsize); a canvas font size is the em.
+// Arial: em = Fontsize * 2048 / 2288 (measured: libass Arial Bold 86 -> 367 px for "KELIME30", the em at 77 px).
+// The burned-in text is Arial BOLD (700): weight 800 makes Windows pick Arial Black, a wider face (1.2.93).
+export const ASS_EM = 2048 / 2288;
+export const ASS_WEIGHT = 700;

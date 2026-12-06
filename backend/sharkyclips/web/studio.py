@@ -63,6 +63,7 @@ def api_plan(project_id: str, cid: str, body: dict | None = None) -> dict:
         out["geometry"] = clips_mod.preview_geometry(opts.layout, w, h, Facecam.from_dict(fc))
         out["safe_zones"] = safe_zones()
         out["graphics"] = clips_mod.preview_graphics(plan, opts, Facecam.from_dict(fc), w, h)
+        out["text"] = text_geometry(opts, Facecam.from_dict(fc))  # 1.2.93
         if body.get("samples"):  # the render's zoom at these source times (preview check)
             lay = out["geometry"]["layout"]
             out["samples"] = [clips_mod.picture_at(plan, lay, float(t)) for t in list(body["samples"])[:200]]
@@ -70,6 +71,86 @@ def api_plan(project_id: str, cid: str, body: dict | None = None) -> dict:
                 for s in out["samples"]:
                     s["gfx"] = clips_mod.graphics_at(out["graphics"], s["tm"])
     return out
+
+
+def live_gaps(opts: ClipOptions, plan, layout: str) -> list[str]:
+    """The render parts the live preview leaves out (the rest - cut, zoom, captions, hook / banner,
+    graphics, bleeps, cuts and speed-ups - it shows the way the renderer makes them)."""
+    fx = getattr(plan, "fx", None)
+    gaps = []
+    if getattr(plan, "music", None) is not None:
+        gaps.append("music")
+    if fx is not None and getattr(fx, "inserts", None):
+        gaps.append("replay")
+    if fx is not None and getattr(fx, "bubbles", None):
+        gaps.append("bubbles")
+    if getattr(plan, "dub", None) is not None:
+        gaps.append("dub")
+    if opts.track == "auto" and layout == "crop":
+        gaps.append("track")
+    if opts.hook_flash:
+        gaps.append("flash")
+    if getattr(plan, "intro_s", 0) or getattr(plan, "outro_s", 0):
+        gaps.append("intro")
+    return gaps
+
+
+def live_view(project, cid: str) -> dict:
+    """1.2.93 live preview of a clip that has no video yet: the render plan made with the very options
+    the clip is rendered with when it's shared (platforms_api._render_options: Easy's choices or
+    Pro's), plus where the renderer puts the captions, hook and banner. One source: the preview cuts
+    the picture with the plan's geometry (previewMath.ts = clips.split_rects) and bleeps the plan's
+    own bleep_src. Reads only: never starts a render or any other job (test_live_preview.py)."""
+    from .platforms_api import _render_options
+
+    A = _app()
+    review = state.load_review(project)
+    cand = state.effective_cand(A._cand(project, cid), review)
+    opts_d, hook = _render_options(project, cand)
+    opts = ClipOptions.from_dict({**opts_d, "hook_text": hook})
+    fps = max(1, round(min(60.0, float(project.load_meta().get("fps") or 30))))
+    plan = plan_mod.build(project, cand, opts, vertical=True, fps=fps)
+    out = plan.to_dict()
+    out["clip_id"] = cid
+    out["brand_preset"] = plan.brand
+    fc_d = review.get("facecam")
+    fc = Facecam.from_dict(fc_d)
+    w, h = _source_size(project)
+    out["geometry"] = clips_mod.preview_geometry(opts.layout, w, h, fc)
+    out["graphics"] = clips_mod.preview_graphics(plan, opts, fc, w, h)
+    out["text"] = text_geometry(opts, fc)
+    layout = out["text"]["layout"]
+    from .easy import _lang
+
+    lang = _lang(project)
+    if opts.subtitle_lang and opts.subtitle_lang != lang:
+        out_gap = ["translate"]
+    else:
+        out_gap = []
+    # the hook text the renderer burns in (clips.clip_text): yours, else the clip's publish hook, else its
+    # first sentence; an empty text here would leave the hook out of the preview only
+    hook_shown = opts.hook_text or (cand.get("publish") or {}).get("hook_text") or clips_mod.first_sentence(cand.get("text") or "")
+    out["live"] = {"options": opts.to_dict(), "hook": hook_shown if opts.hook and not opts.banner else "",
+                   "banner": opts.banner, "facecam": fc_d, "gaps": live_gaps(opts, plan, layout) + out_gap,
+                   "language": lang}
+    return out
+
+
+def text_geometry(opts: ClipOptions, fc) -> dict:
+    """Where the plain 9:16 render puts captions, hook and banner (clips.render_geometry with the
+    Shorts safe zone when it's on), for the live preview: the same numbers ass_for() uses."""
+    spec = clips_mod.with_safe_zone(clips_mod.OutputSpec(), opts)
+    layout, geo = clips_mod.render_geometry(spec, opts, fc)
+    cap_y = geo.cap_y if geo.cap_y is not None else (clips_mod.SPLIT_TOP if layout == "split" else 1390)
+    hook_y = geo.hook_y if geo.hook_y is not None else (120 if layout != "fit" else 330)
+    return {"layout": layout, "cap_x": geo.cap_x, "cap_y": cap_y, "hook_y": hook_y,
+            "banner_y": clips_mod.banner_y(geo, layout), "scale": geo.scale,
+            "margin_l": geo.margin_l, "margin_r": geo.margin_r}
+
+
+@router.get("/api/projects/{project_id}/candidates/{cid}/live")
+def api_live(project_id: str, cid: str) -> dict:
+    return live_view(_app()._project(project_id), cid)
 
 
 def safe_zones() -> dict:
