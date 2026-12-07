@@ -984,12 +984,13 @@ def api_app_state() -> dict:
 @app.get("/api/licenses")
 def api_licenses() -> dict:
     """About & licenses: the app and the optional AI models it downloads (with credit links)."""
-    from .. import dub, imagegen
+    from .. import dub, imagegen, voiceclip
     from ..voices import align
 
     return {"app": {"name": "SharkyClips", "version": __version__, "license": "MIT"},
             "groups": [{"id": "voice", "items": dub.LICENSES}, {"id": "covers", "items": imagegen.LICENSES},
-                       {"id": "swears", "items": align.LICENSES}, {"id": "ui", "items": UI_LICENSES},
+                       {"id": "swears", "items": align.LICENSES}, {"id": "voiceclip", "items": voiceclip.LICENSES},
+                       {"id": "ui", "items": UI_LICENSES},
                        {"id": "dict", "items": DICT_LICENSES}]}
 
 
@@ -1805,8 +1806,16 @@ async def api_upload(request: Request, filename: str = Query(...), mode: str = Q
 
 
 @app.get("/api/projects/{project_id}")
-def api_project(project_id: str) -> dict:
-    project = _project(project_id)
+def api_project(project_id: str, request: Request) -> dict:
+    from . import opentrace
+
+    try:
+        project = _project(project_id)
+    except HTTPException:
+        opentrace.record("project", project_id, origin="missing", referer=request.headers.get("referer"))
+        raise
+    opentrace.record("project", project_id, project, project.source_path,
+                     "source" if project.source_path else "missing", referer=request.headers.get("referer"))
     meta = project.load_meta()
     hl = state.load_highlights(project)
     review = state.load_review(project, hl)
@@ -2200,9 +2209,12 @@ def _export_file(project: Project, name: str) -> Path:
 
 
 @app.get("/api/projects/{project_id}/exports/{name}/video")
-def api_export_video(project_id: str, name: str, download: bool = False):
+def api_export_video(project_id: str, name: str, request: Request, download: bool = False):
+    from . import opentrace
+
     project = _project(project_id)
     path = _export_file(project, name)
+    opentrace.record("export", project_id, project, path, "export", clip=name, referer=request.headers.get("referer"))
     title = slugify(project.load_meta().get("title") or project.id, 50)
     return FileResponse(path, media_type="video/mp4", filename=f"{title}-{name}.mp4" if download else None,
                         content_disposition_type="attachment" if download else "inline")
@@ -2638,25 +2650,36 @@ async def api_chat_import(project_id: str, request: Request, filename: str = Que
 
 
 @app.get("/api/projects/{project_id}/media/source")
-def api_media_source(project_id: str):
+def api_media_source(project_id: str, request: Request):
+    from . import opentrace
+
+    ref = request.headers.get("referer")
     project = _project(project_id)
     proxy = _proxy_path(project)
     if not _playable(project) and proxy.is_file():
+        opentrace.record("video", project_id, project, proxy, "proxy", referer=ref)
         return FileResponse(proxy, media_type="video/mp4")
     src = project.source_path
     if src is None:
+        opentrace.record("video", project_id, project, None, "missing", referer=ref)
         raise HTTPException(404, "Source video missing")
+    opentrace.record("video", project_id, project, src, "source", referer=ref)
     media = {".webm": "video/webm", ".mov": "video/quicktime"}.get(src.suffix.lower(), "video/mp4")
     return FileResponse(src, media_type=media)
 
 
 @app.get("/api/projects/{project_id}/clips/{cid}/video")
-def api_clip_video(project_id: str, cid: str, download: bool = False):
+def api_clip_video(project_id: str, cid: str, request: Request, download: bool = False):
+    from . import opentrace
+
+    ref = request.headers.get("referer")
     project = _project(project_id)
     clip = state.load_clips(project).get(cid)
     if not clip:
+        opentrace.record("clip", project_id, project, None, "missing", clip=cid, referer=ref)
         raise HTTPException(404, "Clip not rendered")
     path = project.dir / "clips" / clip["file"]
+    opentrace.record("clip", project_id, project, path, "clips.json", clip=cid, referer=ref)
     title = slugify(project.load_meta().get("title") or project.id, 50)
     return FileResponse(path, media_type="video/mp4",
                         filename=f"{title}-{clip['file']}" if download else None,
@@ -2830,6 +2853,7 @@ from .multipost import router as _multipost_router  # noqa: E402 - one Publish b
 from .assist_api import router as _assist_router  # noqa: E402 - assisted upload in your browser (1.2.70)
 from .trash_api import router as _trash_router  # noqa: E402 - delete + trash + disk usage (1.2.41)
 from .storage_api import router as _storage_router  # noqa: E402 - where your videos are saved (1.2.79)
+from .disk_api import router as _disk_router  # noqa: E402 - disk space limit + cleanup list (1.2.96)
 from .fullvideo_api import router as _fullvideo_router  # noqa: E402 - full video + Channel style (1.2.51)
 from .setup_api import router as _setup_router  # noqa: E402 - first-run downloads + diagnostics (1.2.56)
 from .mystyle_api import router as _mystyle_router  # noqa: E402 - My style template (1.2.63)
@@ -2853,6 +2877,7 @@ app.include_router(_retention_router)
 app.include_router(_publishing_router)
 app.include_router(_easy_router)
 app.include_router(_live_router)
+app.include_router(_disk_router)
 app.include_router(_channels_router)
 app.include_router(_phone_router)
 app.include_router(_covers_router)

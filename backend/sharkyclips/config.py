@@ -113,9 +113,15 @@ DEFAULTS: dict[str, Any] = {
     "marker_hotkey": "ctrl+alt+c",
     "marker_hotkey_enabled": True,
     # 1.2.77: say one of these while recording / streaming to mark a moment (found in the transcript
-    # afterwards with the local Whisper; nothing listens live)
-    "marker_phrases": ["clip it", "klip al"],
+    # afterwards with the local Whisper; 1.2.96: also heard live when "Say clip it" is on)
+    "marker_phrases": ["clip it", "klip al", "zrób klipa"],
     "marker_phrases_enabled": True,
+    # 1.2.96 "Say clip it": the microphone is heard live (voiceclip.py). OFF until switched on.
+    "voice_clip_enabled": False,
+    "voice_clip_device": "",  # "" = the first microphone
+    "voice_clip_sensitivity": "normal",  # low | normal | high
+    "voice_clip_sound": True,  # a short sound when a phrase is heard
+    "disk_limit_gb": 0,  # 1.2.96: "SharkyClips uses at most X GB" (0 = no limit; a warning only, never a delete)
     "live_clip_command": "!clip",
     "live_twitch_channel": "",  # read-only: "!clip" from you / your mods + chat for the bubbles
     "live_youtube_chat": False,

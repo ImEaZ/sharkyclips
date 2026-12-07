@@ -12,6 +12,8 @@ import { AccountsGrid } from "../components/Accounts";
 import { UI_LANGUAGES, useI18n } from "../i18n";
 import { chooseLanguage, useMeta } from "../meta";
 import { StorageCard } from "../components/Storage";
+import { DiskCard } from "../components/DiskSpace";
+import { VoiceClipCard } from "../components/VoiceClip";
 import { Personalization } from "../components/Personalization";
 import { useUiMode } from "../uimode";
 import { TrashCard } from "../components/Trash";
@@ -209,6 +211,8 @@ export default function EasySettings() {
 
       <CaptionWordsCard easy />
 
+      <VoiceClipCard easy />
+
       <TrashCard easy />
 
       <section className="card ez-set-card" aria-labelledby="ez-set-phone">
@@ -237,6 +241,8 @@ export default function EasySettings() {
       <Personalization easy />
 
       <StorageCard easy />
+
+      <DiskCard easy />
 
       <AboutCard easy />
 

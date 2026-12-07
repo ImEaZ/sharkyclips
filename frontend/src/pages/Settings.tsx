@@ -39,6 +39,8 @@ import { AboutCard } from "../components/Licenses";
 import { DeviceSettings } from "../components/SpeedSettings";
 import { TrashCard } from "../components/Trash";
 import { StorageCard } from "../components/Storage";
+import { DiskCard } from "../components/DiskSpace";
+import { VoiceClipCard } from "../components/VoiceClip";
 import { Personalization } from "../components/Personalization";
 
 function SpeedCompare({ info, fast }: { info: LlmInfo; fast: boolean }) {
@@ -689,6 +691,8 @@ export default function Settings() {
 
           <StorageCard />
 
+          <DiskCard />
+
           <section className="card setting" id="content-language">
             <div>
               <h2>{t("settings.content_language")}</h2>
@@ -1011,6 +1015,8 @@ export default function Settings() {
             <AutoClipCard />
 
             <MarkersCard />
+
+            <VoiceClipCard />
 
             <PhoneCard />
 

@@ -391,7 +391,7 @@ def test_marker_phrases_setting_api():
     client = TestClient(app)
     try:
         v = client.get("/api/live").json()["markers"]
-        assert v["phrases"] == ["clip it", "klip al"] and v["phrases_enabled"] is True
+        assert v["phrases"] == ["clip it", "klip al", "zrób klipa"] and v["phrases_enabled"] is True
         v = client.put("/api/live/markers", json={"phrases": " Clip it,  bunu kes , clip IT,"}).json()["markers"]
         assert v["phrases"] == ["Clip it", "bunu kes"]
         assert client.put("/api/live/markers", json={"phrases": "this phrase has far too many words"}).status_code == 400

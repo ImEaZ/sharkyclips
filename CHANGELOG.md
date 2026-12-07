@@ -9,6 +9,228 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## [1.2.96] - 2026-12-07
+Say "clip it" while you play and SharkyClips marks the moment, no key press needed. A new Disk space card shows what takes up room and helps you free it, always only with your OK.
+
+### New
+- **Say "clip it":** switch it on in Settings, then say "clip it", "klip al" or "zrób klipa" (or your own phrase) during a match. The moment is marked like Ctrl+Alt+C, shows on the match timeline and becomes one of your first clips. It is off until you switch it on.
+- **Your voice stays yours:** only the microphone you pick is heard, never game sound or voice chat from your speakers. The sound is never recorded, saved or sent: only the time a phrase was heard is kept. It runs on the processor at low priority and never uses the graphics card.
+- **Disk space card:** see how much room projects, source videos, made clips, models and the trash take, and set a limit such as "use at most 100 GB".
+- **Free up space list:** when SharkyClips gets close to its limit, or less than 10 GB is free, a calm message offers a list: first the source videos of fully shared projects, then the oldest shared projects, then the trash. Nothing goes until you tick it and confirm.
+
+### Improved
+- In that list, projects with clips you have not shared yet come unticked, with a warning.
+- Videos and clips from the list go to the trash first, so you can still get them back. Your projects, titles and upload history stay.
+- Bug reports now also say which video the app opened and where it came from, so the "same clip opens for every project" problem can be found faster.
+- The Polish phrase "zrób klipa" is now also found in your recordings.
+
+<!-- lang:tr -->
+**Türkçe**
+
+Oynarken "klip al" de, SharkyClips o anı işaretlesin; tuşa basmana gerek yok. Yeni Disk alanı kartı neyin yer kapladığını gösteriyor ve yer açmana yardım ediyor, her zaman yalnızca senin onayınla.
+
+### Yeni
+- **"Klip al" de:** Ayarlar'dan aç, sonra maç sırasında "klip al", "clip it" ya da "zrób klipa" (veya kendi sözünü) söyle. An, Ctrl+Alt+C gibi işaretleniyor, maç zaman çizelgesinde görünüyor ve ilk kliplerinden biri oluyor. Sen açana kadar kapalı.
+- **Sesin sende kalıyor:** yalnızca seçtiğin mikrofon duyuluyor; hoparlörden gelen oyun sesi ya da sesli sohbet asla duyulmuyor. Ses asla kaydedilmiyor, saklanmıyor, gönderilmiyor: yalnızca sözün duyulduğu zaman tutuluyor. İşlemcide düşük öncelikle çalışıyor, ekran kartını hiç kullanmıyor.
+- **Disk alanı kartı:** projelerin, kaynak videoların, yapılan kliplerin, modellerin ve çöp kutusunun ne kadar yer kapladığını gör; "en fazla 100 GB kullan" gibi bir sınır koy.
+- **Yer açma listesi:** SharkyClips sınırına yaklaşınca ya da 10 GB'tan az yer kalınca sakin bir mesaj bir liste öneriyor: önce tüm klipleri paylaşılmış projelerin kaynak videoları, sonra en eski paylaşılmış projeler, sonra çöp kutusu. Sen işaretleyip onaylamadan hiçbir şey gitmiyor.
+
+### İyileştirmeler
+- Bu listede henüz paylaşmadığın klipleri olan projeler işaretsiz ve uyarıyla geliyor.
+- Listeden giden videolar ve klipler önce çöp kutusuna gidiyor, yani yine geri alabilirsin. Projelerin, başlıkların ve yükleme geçmişin kalıyor.
+- Hata bildirimleri artık uygulamanın hangi videoyu açtığını ve nereden aldığını da söylüyor; böylece "her projede aynı klip açılıyor" sorunu daha hızlı bulunabilir.
+- Lehçe "zrób klipa" sözü artık kayıtlarında da aranıyor.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+Di «clip it» mientras juegas y SharkyClips marca el momento, sin pulsar ninguna tecla. Una nueva tarjeta de Espacio en disco muestra qué ocupa sitio y te ayuda a liberarlo, siempre solo con tu permiso.
+
+### Nuevo
+- **Di «clip it»:** actívalo en Ajustes y di «clip it», «klip al» o «zrób klipa» (o tu propia frase) durante una partida. El momento se marca como con Ctrl+Alt+C, aparece en la línea de tiempo de la partida y se convierte en uno de tus primeros clips. Está apagado hasta que lo actives.
+- **Tu voz es tuya:** solo se escucha el micrófono que eliges, nunca el sonido del juego ni el chat de voz de tus altavoces. El sonido nunca se graba, guarda ni envía: solo se guarda el momento en que se oyó la frase. Funciona en el procesador con prioridad baja y nunca usa la tarjeta gráfica.
+- **Tarjeta de Espacio en disco:** mira cuánto ocupan los proyectos, los vídeos de origen, los clips hechos, los modelos y la papelera, y pon un límite como «usar como máximo 100 GB».
+- **Lista para liberar espacio:** cuando SharkyClips se acerca a su límite, o quedan menos de 10 GB libres, un aviso tranquilo ofrece una lista: primero los vídeos de origen de proyectos totalmente compartidos, luego los proyectos compartidos más antiguos y luego la papelera. Nada se va hasta que lo marcas y confirmas.
+
+### Mejoras
+- En esa lista, los proyectos con clips que aún no has compartido aparecen sin marcar y con un aviso.
+- Los vídeos y clips de la lista van primero a la papelera, así que aún puedes recuperarlos. Tus proyectos, títulos e historial de subidas se quedan.
+- Los informes de errores ahora también dicen qué vídeo abrió la app y de dónde salió, para encontrar antes el problema de «se abre el mismo clip en todos los proyectos».
+- La frase polaca «zrób klipa» ahora también se busca en tus grabaciones.
+
+</details>
+
+<details><summary>Português</summary>
+
+<!-- lang:pt -->
+Diga “clip it” enquanto joga e o SharkyClips marca o momento, sem apertar nenhuma tecla. Um novo cartão de Espaço em disco mostra o que ocupa espaço e ajuda a liberá-lo, sempre só com o seu OK.
+
+### Novo
+- **Diga “clip it”:** ligue em Configurações e diga “clip it”, “klip al” ou “zrób klipa” (ou sua própria frase) durante uma partida. O momento é marcado como no Ctrl+Alt+C, aparece na linha do tempo da partida e vira um dos seus primeiros clipes. Fica desligado até você ligar.
+- **Sua voz continua sua:** só o microfone que você escolhe é ouvido, nunca o som do jogo ou o chat de voz das suas caixas de som. O som nunca é gravado, salvo ou enviado: só fica o momento em que a frase foi ouvida. Roda no processador com prioridade baixa e nunca usa a placa de vídeo.
+- **Cartão de Espaço em disco:** veja quanto espaço ocupam projetos, vídeos de origem, clipes feitos, modelos e a lixeira, e defina um limite como “usar no máximo 100 GB”.
+- **Lista para liberar espaço:** quando o SharkyClips chega perto do limite, ou há menos de 10 GB livres, um aviso tranquilo oferece uma lista: primeiro os vídeos de origem de projetos totalmente compartilhados, depois os projetos compartilhados mais antigos, depois a lixeira. Nada sai até você marcar e confirmar.
+
+### Melhorias
+- Nessa lista, projetos com clipes que você ainda não compartilhou vêm desmarcados, com um aviso.
+- Vídeos e clipes da lista vão primeiro para a lixeira, então você ainda pode recuperá-los. Seus projetos, títulos e histórico de envios ficam.
+- Os relatórios de erro agora também dizem qual vídeo o app abriu e de onde ele veio, para achar mais rápido o problema de “o mesmo clipe abre em todos os projetos”.
+- A frase polonesa “zrób klipa” agora também é procurada nas suas gravações.
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+Sag beim Spielen „Clip it“ und SharkyClips markiert den Moment, ganz ohne Tastendruck. Eine neue Karte „Speicherplatz“ zeigt, was Platz belegt, und hilft beim Freigeben, immer nur mit deinem OK.
+
+### Neu
+- **Sag „Clip it“:** schalte es in den Einstellungen ein und sag während eines Matches „clip it“, „klip al“ oder „zrób klipa“ (oder deinen eigenen Satz). Der Moment wird wie mit Strg+Alt+C markiert, erscheint auf der Match-Zeitleiste und wird einer deiner ersten Clips. Aus, bis du es einschaltest.
+- **Deine Stimme bleibt bei dir:** nur das gewählte Mikrofon wird gehört, nie Spielton oder Voice-Chat aus deinen Lautsprechern. Der Ton wird nie aufgenommen, gespeichert oder gesendet: nur die Zeit, zu der ein Satz gehört wurde, bleibt. Es läuft mit niedriger Priorität auf dem Prozessor und nutzt nie die Grafikkarte.
+- **Karte „Speicherplatz“:** sieh, wie viel Platz Projekte, Quellvideos, fertige Clips, Modelle und der Papierkorb belegen, und setze ein Limit wie „höchstens 100 GB“.
+- **Liste zum Platzschaffen:** wenn SharkyClips nah an sein Limit kommt oder weniger als 10 GB frei sind, bietet eine ruhige Meldung eine Liste an: zuerst die Quellvideos ganz geteilter Projekte, dann die ältesten geteilten Projekte, dann den Papierkorb. Nichts verschwindet, bevor du es anhakst und bestätigst.
+
+### Verbessert
+- In dieser Liste kommen Projekte mit noch nicht geteilten Clips ohne Haken und mit einem Hinweis.
+- Videos und Clips aus der Liste kommen zuerst in den Papierkorb, du kannst sie also noch zurückholen. Projekte, Titel und Upload-Verlauf bleiben.
+- Fehlerberichte sagen jetzt auch, welches Video die App geöffnet hat und woher es kam, damit sich das Problem „derselbe Clip öffnet sich bei jedem Projekt“ schneller finden lässt.
+- Der polnische Satz „zrób klipa“ wird jetzt auch in deinen Aufnahmen gesucht.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+Dis « clip it » en jouant et SharkyClips marque le moment, sans appuyer sur une touche. Une nouvelle carte Espace disque montre ce qui prend de la place et t'aide à en libérer, toujours seulement avec ton accord.
+
+### Nouveau
+- **Dis « clip it » :** active-le dans les Réglages, puis dis « clip it », « klip al » ou « zrób klipa » (ou ta propre phrase) pendant un match. Le moment est marqué comme avec Ctrl+Alt+C, apparaît sur la frise du match et devient l'un de tes premiers clips. Désactivé jusqu'à ce que tu l'actives.
+- **Ta voix reste à toi :** seul le micro choisi est écouté, jamais le son du jeu ni le chat vocal de tes haut-parleurs. Le son n'est jamais enregistré, sauvegardé ni envoyé : seul le moment où la phrase a été entendue est gardé. Il tourne sur le processeur en priorité basse et n'utilise jamais la carte graphique.
+- **Carte Espace disque :** vois combien de place prennent les projets, les vidéos sources, les clips faits, les modèles et la corbeille, et fixe une limite comme « au maximum 100 Go ».
+- **Liste pour libérer de l'espace :** quand SharkyClips approche de sa limite, ou qu'il reste moins de 10 Go, un message calme propose une liste : d'abord les vidéos sources des projets entièrement partagés, puis les plus anciens projets partagés, puis la corbeille. Rien ne part avant que tu coches et confirmes.
+
+### Améliorations
+- Dans cette liste, les projets avec des clips pas encore partagés arrivent décochés, avec un avertissement.
+- Les vidéos et clips de la liste vont d'abord dans la corbeille, tu peux donc encore les récupérer. Tes projets, titres et l'historique des envois restent.
+- Les rapports de bug disent maintenant aussi quelle vidéo l'app a ouverte et d'où elle venait, pour trouver plus vite le problème « le même clip s'ouvre pour chaque projet ».
+- La phrase polonaise « zrób klipa » est maintenant aussi cherchée dans tes enregistrements.
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+Mondd játék közben, hogy „clip it”, és a SharkyClips megjelöli a pillanatot, gombnyomás nélkül. Az új Tárhely kártya megmutatja, mi foglal helyet, és segít felszabadítani, mindig csak a jóváhagyásoddal.
+
+### Új
+- **Mondd: „clip it”:** kapcsold be a Beállításokban, aztán meccs közben mondd: „clip it”, „klip al” vagy „zrób klipa” (vagy a saját mondatodat). A pillanat a Ctrl+Alt+C-hez hasonlóan megjelölődik, megjelenik a meccs idővonalán, és az egyik első klipped lesz. Kikapcsolva marad, amíg be nem kapcsolod.
+- **A hangod a tiéd marad:** csak a kiválasztott mikrofon hallatszik, soha a hangszóróból jövő játékhang vagy hangcsevegés. A hangot soha nem rögzítjük, nem mentjük és nem küldjük el: csak az marad meg, mikor hangzott el a mondat. Alacsony prioritással fut a processzoron, a videókártyát soha nem használja.
+- **Tárhely kártya:** nézd meg, mennyi helyet foglalnak a projektek, a forrásvideók, a kész klipek, a modellek és a kuka, és állíts be korlátot, például „legfeljebb 100 GB”.
+- **Helyfelszabadító lista:** ha a SharkyClips közel jár a korláthoz, vagy kevesebb mint 10 GB szabad, egy nyugodt üzenet listát ajánl: először a teljesen megosztott projektek forrásvideói, aztán a legrégebbi megosztott projektek, végül a kuka. Semmi sem tűnik el, amíg be nem jelölöd és jóvá nem hagyod.
+
+### Fejlesztések
+- A listában a még meg nem osztott klipeket tartalmazó projektek jelöletlenül, figyelmeztetéssel jelennek meg.
+- A listából törölt videók és klipek először a kukába kerülnek, így még visszaállíthatók. A projektek, címek és a feltöltési előzmények megmaradnak.
+- A hibajelentések most azt is megmondják, melyik videót nyitotta meg az alkalmazás és honnan, hogy gyorsabban meglegyen a „minden projektnél ugyanaz a klip nyílik meg” hiba oka.
+- A lengyel „zrób klipa” mondatot most a felvételeidben is keressük.
+
+</details>
+
+<details><summary>Polski</summary>
+
+<!-- lang:pl -->
+Powiedz podczas gry „zrób klipa”, a SharkyClips zaznaczy ten moment, bez naciskania klawiszy. Nowa karta Miejsce na dysku pokazuje, co zajmuje miejsce, i pomaga je zwolnić, zawsze tylko za twoją zgodą.
+
+### Nowości
+- **Powiedz „zrób klipa”:** włącz to w Ustawieniach, a potem podczas meczu powiedz „zrób klipa”, „clip it” albo „klip al” (lub własną frazę). Moment zostaje zaznaczony jak Ctrl+Alt+C, pojawia się na osi czasu meczu i staje się jednym z pierwszych klipów. Wyłączone, dopóki tego nie włączysz.
+- **Twój głos zostaje u ciebie:** słychać tylko wybrany mikrofon, nigdy dźwięk gry ani czat głosowy z głośników. Dźwięk nigdy nie jest nagrywany, zapisywany ani wysyłany: zostaje tylko czas, w którym padła fraza. Działa na procesorze z niskim priorytetem i nigdy nie używa karty graficznej.
+- **Karta Miejsce na dysku:** zobacz, ile miejsca zajmują projekty, filmy źródłowe, gotowe klipy, modele i kosz, i ustaw limit, np. „najwyżej 100 GB”.
+- **Lista zwalniania miejsca:** gdy SharkyClips zbliża się do limitu albo zostaje mniej niż 10 GB, spokojny komunikat proponuje listę: najpierw filmy źródłowe w pełni udostępnionych projektów, potem najstarsze udostępnione projekty, potem kosz. Nic nie znika, dopóki tego nie zaznaczysz i nie potwierdzisz.
+
+### Ulepszenia
+- Na tej liście projekty z jeszcze nieudostępnionymi klipami są niezaznaczone i mają ostrzeżenie.
+- Filmy i klipy z listy trafiają najpierw do kosza, więc nadal możesz je odzyskać. Projekty, tytuły i historia wysyłek zostają.
+- Raporty błędów mówią teraz też, który film otworzyła aplikacja i skąd go wzięła, żeby szybciej znaleźć problem „w każdym projekcie otwiera się ten sam klip”.
+- Polska fraza „zrób klipa” jest teraz szukana także w twoich nagraniach.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+Скажи во время игры «clip it», и SharkyClips отметит момент, без нажатия клавиш. Новая карточка «Место на диске» показывает, что занимает место, и помогает его освободить, всегда только с твоего согласия.
+
+### Новое
+- **Скажи «clip it»:** включи в Настройках и скажи во время матча «clip it», «klip al» или «zrób klipa» (или свою фразу). Момент отмечается, как по Ctrl+Alt+C, появляется на шкале матча и становится одним из первых клипов. Выключено, пока ты не включишь.
+- **Твой голос остаётся твоим:** слышен только выбранный микрофон, никогда не звук игры или голосовой чат из колонок. Звук никогда не записывается, не сохраняется и не отправляется: хранится только время, когда прозвучала фраза. Работает на процессоре с низким приоритетом и никогда не использует видеокарту.
+- **Карточка «Место на диске»:** смотри, сколько места занимают проекты, исходные видео, готовые клипы, модели и корзина, и задай лимит, например «не больше 100 ГБ».
+- **Список для освобождения места:** когда SharkyClips близок к лимиту или свободно меньше 10 ГБ, спокойное сообщение предлагает список: сначала исходные видео полностью опубликованных проектов, потом самые старые опубликованные проекты, потом корзина. Ничего не удаляется, пока ты не отметишь и не подтвердишь.
+
+### Улучшения
+- В этом списке проекты с ещё не опубликованными клипами не отмечены и показаны с предупреждением.
+- Видео и клипы из списка сначала попадают в корзину, так что их ещё можно вернуть. Проекты, названия и история загрузок остаются.
+- Отчёты об ошибках теперь также говорят, какое видео открыло приложение и откуда оно взялось, чтобы быстрее найти проблему «во всех проектах открывается один и тот же клип».
+- Польская фраза «zrób klipa» теперь ищется и в твоих записях.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+قل «clip it» أثناء اللعب وسيضع SharkyClips علامة على اللحظة دون ضغط أي زر. بطاقة «مساحة القرص» الجديدة تعرض ما يشغل المساحة وتساعدك على تحريرها، دائمًا بموافقتك فقط.
+
+### جديد
+- **قل «clip it»:** شغّلها من الإعدادات، ثم قل «clip it» أو «klip al» أو «zrób klipa» (أو عبارتك الخاصة) أثناء المباراة. تُعلَّم اللحظة مثل Ctrl+Alt+C، وتظهر على الخط الزمني للمباراة وتصبح من أوائل مقاطعك. متوقفة حتى تشغّلها.
+- **صوتك يبقى لك:** يُسمع الميكروفون الذي تختاره فقط، ولا يُسمع أبدًا صوت اللعبة أو الدردشة الصوتية من السماعات. لا يُسجَّل الصوت ولا يُحفظ ولا يُرسل: يُحفظ فقط وقت سماع العبارة. تعمل على المعالج بأولوية منخفضة ولا تستخدم بطاقة الرسوميات أبدًا.
+- **بطاقة مساحة القرص:** اعرف كم تشغل المشاريع والفيديوهات المصدر والمقاطع الجاهزة والنماذج وسلة المهملات، وضع حدًا مثل «بحد أقصى 100 غيغابايت».
+- **قائمة تحرير المساحة:** عندما يقترب SharkyClips من حده، أو تبقى أقل من 10 غيغابايت، تعرض رسالة هادئة قائمة: أولًا الفيديوهات المصدر للمشاريع المنشورة بالكامل، ثم أقدم المشاريع المنشورة، ثم سلة المهملات. لا يُزال شيء حتى تحدده وتؤكد.
+
+### تحسينات
+- في هذه القائمة تظهر المشاريع التي فيها مقاطع لم تنشرها بعد دون تحديد ومع تنبيه.
+- تذهب الفيديوهات والمقاطع من القائمة إلى سلة المهملات أولًا، فيمكنك استعادتها. تبقى مشاريعك وعناوينك وسجل الرفع.
+- تذكر تقارير الأخطاء الآن أيضًا أي فيديو فتحه التطبيق ومن أين جاء، لإيجاد مشكلة «يُفتح المقطع نفسه في كل المشاريع» أسرع.
+- يُبحث الآن عن العبارة البولندية «zrób klipa» في تسجيلاتك أيضًا.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+玩游戏时说“clip it”，SharkyClips 就会标记那一刻，无需按键。新的“磁盘空间”卡片显示哪些内容占用空间，并帮你释放空间，始终只在你同意时进行。
+
+### 新功能
+- **说“clip it”：** 在设置中打开，然后在比赛中说“clip it”、“klip al”或“zrób klipa”（或你自己的短语）。这一刻会像 Ctrl+Alt+C 一样被标记，显示在比赛时间线上，并成为你最先得到的剪辑之一。在你打开之前保持关闭。
+- **你的声音只属于你：** 只听你选择的麦克风，绝不听扬声器里的游戏声音或语音聊天。声音绝不会被录制、保存或发送：只保留听到短语的时间。它以低优先级在处理器上运行，从不使用显卡。
+- **磁盘空间卡片：** 查看项目、原始视频、已生成的剪辑、模型和回收站各占多少空间，并设置上限，例如“最多使用 100 GB”。
+- **释放空间列表：** 当 SharkyClips 接近上限，或剩余空间不足 10 GB 时，会有一条温和的提示给出列表：先是所有剪辑都已分享的项目的原始视频，然后是最早的已分享项目，最后是回收站。在你勾选并确认之前，什么都不会删除。
+
+### 改进
+- 在这个列表里，还有未分享剪辑的项目默认不勾选，并带有提醒。
+- 列表中的视频和剪辑会先移到回收站，所以你仍然可以恢复。你的项目、标题和上传记录都会保留。
+- 错误报告现在还会写明应用打开了哪个视频以及它来自哪里，以便更快找到“每个项目都打开同一个剪辑”的问题。
+- 现在也会在你的录像里查找波兰语短语“zrób klipa”。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+プレイ中に「clip it」と言うだけで、SharkyClips がその瞬間に印を付けます。キーを押す必要はありません。新しい「ディスク容量」カードは何が容量を使っているかを示し、空き容量を増やす手助けをします。実行はいつもあなたの許可があるときだけです。
+
+### 新機能
+- **「clip it」と言う：** 設定でオンにして、試合中に「clip it」「klip al」「zrób klipa」（または自分のフレーズ）と言います。その瞬間が Ctrl+Alt+C と同じように印され、試合のタイムラインに表示され、最初に作られるクリップの一つになります。オンにするまではオフです。
+- **あなたの声はあなたのもの：** 聞き取るのは選んだマイクだけで、スピーカーから出るゲーム音やボイスチャットは聞きません。音声は録音・保存・送信されません。フレーズが聞こえた時刻だけが残ります。低い優先度でプロセッサ上で動き、グラフィックカードは使いません。
+- **ディスク容量カード：** プロジェクト、元の動画、作成したクリップ、モデル、ゴミ箱がどれだけ容量を使っているかを確認し、「最大 100 GB まで」のような上限を設定できます。
+- **空き容量を増やすリスト：** SharkyClips が上限に近づくか、空きが 10 GB を切ると、控えめなメッセージがリストを提案します。最初はすべてのクリップを共有したプロジェクトの元の動画、次に共有済みの古いプロジェクト、最後にゴミ箱です。チェックして確認するまで何も消えません。
+
+### 改善
+- このリストでは、まだ共有していないクリップがあるプロジェクトはチェックなしで、注意書きと一緒に表示されます。
+- リストから選んだ動画やクリップはまずゴミ箱に移るので、まだ元に戻せます。プロジェクト、タイトル、アップロード履歴は残ります。
+- バグ報告に、アプリがどの動画を開き、それがどこから来たかも書かれるようになり、「どのプロジェクトでも同じクリップが開く」問題を早く見つけられます。
+- ポーランド語のフレーズ「zrób klipa」も録画の中から探すようになりました。
+
+</details>
+
 ## [1.2.95] - 2026-12-07
 Kick and Twitch links download reliably again, without ads and without cut-off videos. Polish is now the 12th language, and bug reports fill in the details for you.
 

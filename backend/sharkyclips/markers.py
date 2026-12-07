@@ -6,8 +6,9 @@ the markers that fall inside it are written to <project>/markers.json in video s
 highlight engine turns them into top candidates ("marked by you", build-up included).
 
 Spoken markers (1.2.77): say a short phrase while you record or stream ("clip it", "klip al",
-your own in Settings). Nothing listens live: no microphone process runs. After the recording, the
-local Whisper transcript is searched for the phrase and every hit becomes a marker (source "voice").
+your own in Settings). After the recording, the local Whisper transcript is searched for the phrase
+and every hit becomes a marker (source "voice"). 1.2.96: with "Say clip it" switched on (voiceclip.py,
+off by default) the microphone is also heard live and a phrase becomes a live marker at once.
 The clip ends just before the phrase, so "clip it" itself isn't in the video.
 
 Global hotkey (Windows): RegisterHotKey on a thread of its own with a message loop. It works
@@ -34,10 +35,11 @@ BUILD_UP_S = 25.0  # seconds before a marker that the clip keeps (what led to it
 AFTER_S = 6.0
 MERGE_S = 15.0  # marks this close (hotkey + a mod's !clip a moment later) share one clip
 
-DEFAULT_PHRASES = ("clip it", "klip al")
+DEFAULT_PHRASES = ("clip it", "klip al", "zrób klipa")  # 1.2.96: + Polish
 # Whisper writes short phrases in several ways: these count as the same phrase.
 PHRASE_VARIANTS = {"clip it": ("clipit", "clip it", "klip it", "clip et"),
-                   "klip al": ("klipal", "klip al", "kılip al", "klib al", "klibi al", "clip al")}
+                   "klip al": ("klipal", "klip al", "kılip al", "klib al", "klibi al", "clip al"),
+                   "zrob klipa": ("zrob klipa", "zrób klipa", "zrob klip", "zrób klip")}
 VOICE_END_GAP_S = 0.12  # the clip ends this long before the phrase starts
 
 _lock = threading.RLock()

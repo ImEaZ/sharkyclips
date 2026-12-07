@@ -1099,11 +1099,14 @@ def free_parts(project: Project) -> dict:
     return {"files": files, "source_bytes": source_bytes, "render_bytes": render, "original": original}
 
 
-def free_space(project_id: str, with_original: bool = False) -> dict:
+def free_space(project_id: str, with_original: bool = False, keep_in_trash: bool = False) -> dict:
     """Deletes the stream video and every rendered file of a project FOR GOOD (the user confirmed
     the number of GB first): they move into a trash item that is purged right away. The project's
     JSON (clips, titles, what was shared) stays, so the board and the upload history keep working;
-    the posts on the platforms are never touched."""
+    the posts on the platforms are never touched.
+
+    keep_in_trash (1.2.96, the Disk space cleanup list): the files stay in the trash item for the
+    normal keep days (Restore puts them back) instead of being purged at once."""
     project = get_project(project_id)
     with _lock:
         _cancel_jobs(project.id)
@@ -1138,7 +1141,10 @@ def free_space(project_id: str, with_original: bool = False) -> dict:
                "deleted_at": _iso(_now()), "expires_at": _iso(_now()), "bytes": size_of(home) if home.exists() else 0,
                "files": done, "data": {"clips_json": {}, "candidates": []}, "plans": {}, "posts": None, "original": None}
         freed = rec["bytes"] + orig_freed
-        if done:
+        if done and keep_in_trash:
+            rec["expires_at"] = _iso(_expires(rec))
+            _finish(rec)
+        elif done:
             _save(rec)
             try:
                 purge(tid)

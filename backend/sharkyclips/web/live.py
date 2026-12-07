@@ -105,6 +105,9 @@ class LiveService:
         self.last_scan: float | None = None
         self.last_error: str | None = None
         self.last_marker: dict | None = None
+        self.voice = None  # voiceclip.Listener while "Say clip it" is on (1.2.96)
+        self._voice_key: tuple | None = None
+        self._voice_dl: threading.Thread | None = None
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None
         self._lock = threading.RLock()
@@ -140,10 +143,61 @@ class LiveService:
                 self.youtube = None
             if yt and self.youtube is None:
                 self.youtube = livechat.YoutubeReader(self.on_chat).start()
+            self._voice_apply()
+
+    # ---- "Say clip it" (1.2.96): the microphone is opened ONLY while the setting is on
+    def _voice_apply(self) -> None:
+        from .. import voiceclip
+
+        want = config.get("voice_clip_enabled") is True
+        if not want:
+            if self.voice is not None:
+                self.voice.stop()
+                self.voice = None
+            self._voice_key = None
+            return
+        if not voiceclip.models_ready():
+            if self._voice_dl is None or not self._voice_dl.is_alive():
+                def fetch() -> None:
+                    try:
+                        voiceclip.download_models()
+                    except Exception:  # noqa: BLE001 - shown by download_state()
+                        return
+                    self.reconfigure()
+
+                self._voice_dl = threading.Thread(target=fetch, name="voiceclip-download", daemon=True)
+                self._voice_dl.start()
+            return
+        device = str(config.get("voice_clip_device") or "")
+        lang = voiceclip.whisper_language()
+        key = (device, lang)
+        if self.voice is not None and self._voice_key == key and self.voice.alive():
+            return
+        if self.voice is not None:
+            self.voice.stop()
+        mdir = voiceclip.model_dir()
+        self.voice = voiceclip.Listener(
+            source_factory=lambda: voiceclip.MicSource(device or None),
+            recognizer_factory=lambda: voiceclip.WhisperRecognizer(mdir, lang),
+            segmenter_factory=lambda: voiceclip.SileroSegmenter(mdir / "silero_vad.onnx"),
+            on_hit=self._voice_heard,
+            phrases=lambda: markers.marker_phrases(even_if_off=True),
+            sensitivity=lambda: str(config.get("voice_clip_sensitivity") or voiceclip.DEFAULT_SENSITIVITY)).start()
+        self._voice_key = key
+
+    def _voice_heard(self, at: float, phrase: str) -> None:
+        m = markers.add("voice", by=phrase, at=at)
+        if m is not None:
+            self.last_marker = m
+            if config.get("voice_clip_sound") is not False:
+                markers.confirm_sound()
 
     def stop(self) -> None:
         self._stop.set()
         self.hotkey.stop()
+        if self.voice is not None:
+            self.voice.stop()
+            self.voice = None
         for r in (self.twitch, self.youtube):
             if r is not None:
                 r.stop()
@@ -408,3 +462,56 @@ def api_marker_add(body: dict | None = None) -> dict:
 def api_marker_delete(mid: str) -> dict:
     markers.remove(mid)
     return {"recent": markers.recent(10)}
+
+
+# ===================================================================== "Say clip it" (1.2.96)
+
+
+def _voice_view(devices: bool = False) -> dict:
+    from .. import voiceclip
+
+    lis = _service.voice
+    out = {"enabled": config.get("voice_clip_enabled") is True,
+           "device": str(config.get("voice_clip_device") or ""),
+           "sensitivity": str(config.get("voice_clip_sensitivity") or voiceclip.DEFAULT_SENSITIVITY),
+           "sound": config.get("voice_clip_sound") is not False,
+           "phrases": markers.marker_phrases(even_if_off=True),
+           "language": voiceclip.whisper_language(),
+           "models_ready": voiceclip.models_ready(), "download": voiceclip.download_state(),
+           "download_mb": voiceclip.DOWNLOAD_MB, "disk_mb": voiceclip.DISK_MB,
+           "supported": voiceclip.sherpa_ok(),
+           "listener": None if lis is None else lis.view()}
+    if devices:
+        out["devices"] = voiceclip.list_devices()
+    return out
+
+
+@router.get("/api/voiceclip")
+def api_voiceclip(devices: bool = False) -> dict:
+    return _voice_view(devices)
+
+
+@router.put("/api/voiceclip")
+def api_voiceclip_put(body: dict, request: Request) -> dict:
+    from .. import voiceclip
+
+    changes: dict = {}
+    if "enabled" in body:
+        if body["enabled"] and not _app()._is_local(request):
+            raise SharkyClipsError("The microphone can only be switched on at the PC SharkyClips runs on.")
+        changes["voice_clip_enabled"] = bool(body["enabled"])
+    if "device" in body:
+        dev = " ".join(str(body["device"] or "").split())[:200]
+        if dev and voiceclip.LOOPBACK.search(dev):
+            raise SharkyClipsError("That device plays what the PC plays, it isn't a microphone.")
+        changes["voice_clip_device"] = dev
+    if "sensitivity" in body:
+        if body["sensitivity"] not in voiceclip.SENSITIVITY:
+            raise SharkyClipsError("Pick low, normal or high.")
+        changes["voice_clip_sensitivity"] = body["sensitivity"]
+    if "sound" in body:
+        changes["voice_clip_sound"] = bool(body["sound"])
+    if changes:
+        config.update(**changes)
+        _service.reconfigure()
+    return _voice_view("device" in body)

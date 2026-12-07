@@ -54,6 +54,11 @@ jobs:
           node-version: 24
       - name: Lint (ruff)
         run: python -m ruff check backend installer
+      - name: Cache the "Say clip it" speech models (silero VAD + Whisper base, ~160 MB; test_voiceclip.py)
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/sharkyclips-test/voiceclip
+          key: voiceclip-models-v1
       - name: Bleep guarantee (end-to-end render, every swear bleeped)
         run: python -m pytest -q backend/tests/test_bleep_guarantee.py
       - name: Tests (pytest, parallel with pytest-xdist)
@@ -195,6 +200,9 @@ jobs:
       - name: Preview matches the render plan
         working-directory: frontend
         run: node scripts/preview-check.mjs http://127.0.0.1:8799 "$LAYOUT_PID" "$RUNNER_TEMP/layout-shots"
+      - name: Say clip it + Disk space in 12 languages, 3 presets, light / dark (axe + layout, 1280x800)
+        working-directory: frontend
+        run: node scripts/voice-disk-check.mjs http://127.0.0.1:8799
       - name: Accessibility (axe, Classic light / dark) + delete / undo flow
         working-directory: frontend
         run: AXE_PRESETS=classic node scripts/axe-check.mjs http://127.0.0.1:8799 "$LAYOUT_PID"

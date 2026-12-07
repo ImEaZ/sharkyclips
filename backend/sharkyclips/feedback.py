@@ -152,6 +152,15 @@ def bug_report(jobs: list[dict]) -> dict:
                          + (f" (worked: {src['worked']})" if src.get("worked") else ""))
     else:
         lines.append("Last step: nothing ran since SharkyClips started")
+    try:  # issue #36: which project was asked for, which file was served and where it came from
+        from .web import opentrace
+
+        opened = opentrace.lines()
+    except Exception:  # noqa: BLE001
+        opened = []
+    if opened:
+        lines.append("Last opened (asked project -> file, from):")
+        lines += [f"  {mask(x)[:240]}" for x in opened[-8:]]
     log = [mask(x)[:300] for x in log_tail(lines=LOG_LINES)]
     return {"version": __version__, "system": system_label(), "hardware": _hardware(),
             "details": "\n".join(lines), "log": "\n".join(log)[-3500:]}
