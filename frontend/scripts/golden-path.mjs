@@ -179,6 +179,8 @@ try {
     await shot("manual-texts");
     await page.locator('[data-testid="mc-share"]').click();
     await page.locator('[data-testid="shs-go"]').waitFor({ timeout: 20000 }).catch(() => fail("Share did not open the share sheet"));
+    // the title box stays empty + disabled until the sheet's texts load (then it re-mounts with them)
+    await page.locator('[data-testid="share-title-input"]:not([disabled])').waitFor({ timeout: 20000 }).catch(() => fail("the share sheet's title never loaded"));
     await shot("manual-sheet");
     const shown = await page.locator('[data-testid="share-title-input"]').inputValue();
     if (shown !== title) fail(`the share sheet shows "${shown}", not the typed title`);
