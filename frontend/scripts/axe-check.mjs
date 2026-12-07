@@ -3,6 +3,7 @@
 // Same server as layout-check.mjs (python frontend/scripts/layout-fixture.py <dir>, then serve).
 //   node scripts/axe-check.mjs http://127.0.0.1:8799 <project-id>
 import { apiHeaders } from "./api-token.mjs";
+import { isolate, setMode as putState } from "./fixture-state.mjs";
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 
@@ -18,7 +19,7 @@ const AXE = readFileSync(req.resolve("axe-core/axe.min.js"), "utf8");
 async function putMode(request, url, mode) {
   for (let i = 1; ; i++) {
     try {
-      return await request.put(url, { data: { mode }, timeout: 60000, headers: H });
+      return await putState(base, H, mode); // 1.2.94: checked: a request the server ignores fails
     } catch (e) {
       if (i >= 3) throw e;
     }
@@ -27,6 +28,7 @@ async function putMode(request, url, mode) {
 
 const [base, pid] = process.argv.slice(2);
 const H = await apiHeaders(base); // 1.2.52: the API token for write requests
+const fx = await isolate(base, H, { project: pid }); // 1.2.94: every view sets its mode; all is put back at the end
 if (!base || !pid) throw new Error("usage: node axe-check.mjs <base-url> <project-id>");
 const P = encodeURIComponent(pid);
 const LANG = process.env.AXE_LANG || "tr";
@@ -242,6 +244,7 @@ console.log("");
 if (failures.length) {
   for (const f of failures) console.log(f.screen, JSON.stringify(f.bad, null, 1));
   console.log(`AXE PROBLEMS on ${failures.length} views`);
-  process.exit(1);
+  await fx.done(1);
 }
 console.log(`Axe OK: ${SCREENS.length * 2 * PRESETS.length} views (${LANG}, dark/light, presets ${PRESETS.join("/")}) + the delete / undo flow.`);
+await fx.done(0);

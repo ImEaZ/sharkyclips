@@ -6,6 +6,7 @@
 //   node frontend/scripts/cross-browser-check.mjs http://127.0.0.1:8799 <project-id>
 //   CB_BROWSERS=firefox  (default: chrome,msedge,firefox)   CB_QUICK=1 (fewer combinations)
 import { apiHeaders } from "./api-token.mjs";
+import { isolate, setMode as putState } from "./fixture-state.mjs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 
@@ -19,6 +20,7 @@ try {
 const [base, pid] = process.argv.slice(2);
 if (!base || !pid) throw new Error("usage: node cross-browser-check.mjs <base-url> <project-id>");
 const H = await apiHeaders(base);
+const fx = await isolate(base, H, { project: pid }); // 1.2.94: put back at the end
 const P = encodeURIComponent(pid);
 const quick = process.env.CB_QUICK === "1";
 const BROWSERS = (process.env.CB_BROWSERS || "chrome,msedge,firefox").split(",");
@@ -38,7 +40,8 @@ const fail = (w, m) => problems.push(`${w}: ${m}`);
 async function setMode(request, mode) {
   for (let i = 0; i < 3; i++) {
     try {
-      return await request.put(`${base}/api/easy/settings`, { data: { mode }, headers: H, timeout: 60000 });
+      void request;
+      return await putState(base, H, mode); // 1.2.94: checked
     } catch (e) {
       if (i === 2) throw e;
     }
@@ -126,6 +129,7 @@ for (const bname of BROWSERS) {
 }
 if (problems.length) {
   console.log([...new Set(problems)].join("\n"));
-  process.exit(1);
+  await fx.done(1);
 }
 console.log("cross-browser OK");
+await fx.done(0);

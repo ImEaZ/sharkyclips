@@ -208,6 +208,14 @@ SharkyClips (called ClipForge before 1.2.1) is a free, local stream-highlight cl
   `/timeline/range` = build-up per kind + `smart_end`, 5-180 s) + `components/MatchTimeline.tsx` (clusters,
   N / P, zoom). E2E: `backend/tests/e2e/timeline_check.py` (timeline-check.mjs + live-preview-check.mjs, 3 h /
   500 marks fixture; `--gif` remakes `docs/timeline-live-preview.gif`); CI runs it in the golden-path action.
+- "Why this score?" (1.2.94) = `scorewhy.py` + `web/score_api.py` + `components/ScoreWhy.tsx`: the panel's parts are
+  `analyze.SCORE_WEIGHTS` / `score_from_parts` (the same function `viral_score` uses; never a second copy, never an
+  LLM "why"), points rounded to add up to the card's score (`card_score`: the sum for the clip as cut now). The
+  suggestion = a `shaping.nudge` button tried without saving, shown only when it gains >= 1 point. E2E:
+  `backend/tests/e2e/score_check.py` (+ `--gif docs/score-panel.gif`); CI runs it in the golden-path action.
+- Browser checks on a shared fixture server set up their own state and put it back (`frontend/scripts/fixture-state.mjs`:
+  mode checked after setting, settings / review / clips made by hand restored, also on a crash); prove order
+  independence with `node frontend/scripts/run-shuffled.mjs <url> <pid> [rounds] [seed]`.
 - Icons/logo come from `installer/make_icons.py` (one geometry; `frontend/src/components/Brand.tsx`
   and `backend/sharkyclips/web/splash.html` copy the same paths).
 - Settings folder: `~/.sharkyclips` (`config.config_dir()`); `migrate.py` moves an old `~/.clipforge`

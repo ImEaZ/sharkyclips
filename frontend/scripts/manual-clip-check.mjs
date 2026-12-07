@@ -10,6 +10,7 @@
 import { createRequire } from "node:module";
 import { mkdirSync } from "node:fs";
 import { apiHeaders } from "./api-token.mjs";
+import { isolate } from "./fixture-state.mjs";
 
 const req = createRequire(import.meta.url);
 const { chromium } = req("playwright");
@@ -31,7 +32,9 @@ const check = (ok, what) => {
 
 const channel = process.env.LAYOUT_CHANNEL || (process.platform === "win32" ? "msedge" : undefined);
 const browser = await chromium.launch({ ...(channel ? { channel } : {}), headless: true });
-await (await browser.newContext()).request.put(`${base}/api/easy/settings`, { headers: H, data: { ui_mode: "easy" } }).catch(() => {});
+// 1.2.94: Easy mode, checked (it sent "ui_mode" before, which the server ignores: the check then ran in
+// whatever mode the previous check left); the clips it makes and its edits are removed at the end
+const fx = await isolate(base, H, { mode: "easy", project: pid });
 
 for (const theme of ["light", "dark"]) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
@@ -198,6 +201,7 @@ for (const theme of ["light", "dark"]) {
 await browser.close();
 if (failures.length) {
   console.log(`[manual-clip] ${failures.length} check(s) failed:\n - ${failures.join("\n - ")}`);
-  process.exit(1);
+  await fx.done(1);
 }
 say("all checks passed");
+await fx.done(0);

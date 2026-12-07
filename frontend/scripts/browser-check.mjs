@@ -6,6 +6,7 @@
 // scroll the edit window (it must not jump back to the top), switch the UI language (incl. RTL),
 // change the content language, start a render, and the publish dialog's title field.
 import { apiHeaders } from "./api-token.mjs";
+import { isolate, setMode as putState } from "./fixture-state.mjs";
 import { createRequire } from "node:module";
 
 const req = createRequire(import.meta.url);
@@ -13,6 +14,7 @@ const pw = req("playwright");
 const [base, pid] = process.argv.slice(2);
 if (!base || !pid) throw new Error("usage: node browser-check.mjs <base-url> <project-id>");
 const H = await apiHeaders(base);
+const fx = await isolate(base, H, { project: pid }); // 1.2.94: each step sets its mode; all is put back at the end
 const P = encodeURIComponent(pid);
 const wanted = (process.env.BROWSERS || "chromium,firefox,webkit").split(",").map((s) => s.trim()).filter(Boolean);
 const failures = [];
@@ -22,7 +24,8 @@ const fail = (b, msg) => {
 };
 
 async function setMode(request, mode) {
-  await request.put(`${base}/api/easy/settings`, { data: { mode }, headers: H, timeout: 60000 });
+  void request;
+  await putState(base, H, mode); // 1.2.94: checked: a request the server ignores fails
 }
 
 
@@ -223,6 +226,7 @@ if (wanted.length) {
 
 if (failures.length) {
   console.log(`\n${failures.length} browser check(s) failed:\n` + failures.join("\n"));
-  process.exit(1);
+  await fx.done(1);
 }
 console.log("browser checks OK");
+await fx.done(0);

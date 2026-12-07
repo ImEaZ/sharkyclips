@@ -14,6 +14,7 @@
 // LAYOUT_CHANNEL=msedge uses the installed Edge; CI uses Playwright's Chromium (the fixture's
 // source video is VP9 for it). Changes the fixture's render settings. Exit code 1 on failure.
 import { apiHeaders } from "./api-token.mjs";
+import { isolate, setMode as putState } from "./fixture-state.mjs";
 import { mkdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
@@ -30,7 +31,7 @@ try {
 async function putMode(request, url, mode) {
   for (let i = 1; ; i++) {
     try {
-      return await request.put(url, { data: { mode }, timeout: 60000, headers: H });
+      return await putState(base, H, mode); // 1.2.94: checked: a request the server ignores fails
     } catch (e) {
       if (i >= 3) throw e;
     }
@@ -49,7 +50,7 @@ const problems = [];
 
 const browser = await chromium.launch({ channel: process.env.LAYOUT_CHANNEL || undefined, headless: true });
 const api = (await browser.newContext()).request;
-await putMode(api, `${base}/api/easy/settings`, "pro");
+const fx = await isolate(base, H, { mode: "pro", project: pid }); // 1.2.94: its own state, put back at the end
 
 async function openProject(w, h) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
@@ -261,6 +262,7 @@ for (const style of ["minimal", "bold"]) {
 await browser.close();
 if (problems.length) {
   console.log(`\n${problems.length} problem(s):\n- ${problems.join("\n- ")}`);
-  process.exit(1);
+  await fx.done(1);
 }
 console.log("\nPreview matches the render plan.");
+await fx.done(0);

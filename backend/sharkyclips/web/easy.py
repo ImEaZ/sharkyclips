@@ -732,6 +732,8 @@ def view(project: Project) -> dict:
     votes = taste_mod.votes_for(project.id)
     tm = taste_mod.model()
     mode_name = hl.get("mode") or meta.get("mode") or "gaming"
+    from .. import scorewhy
+
     cards = []
     rstates = []
     for c in top:
@@ -747,7 +749,9 @@ def view(project: Project) -> dict:
             or (pubd.get("titles") or [None])[0] or (_tpl_titles(project, c, lang) or [(c.get("text") or "")[:90]])[0],
             "titles": [t for t in (pubd.get("titles") or [])][:6] or _tpl_titles(project, c, lang),
             "text": (c.get("text") or "")[:200],
-            "viral_score": pubd.get("viral_score"), "viral_label": state.viral_label(pubd.get("viral_score")),
+            # 1.2.94: the sum of the score's parts for the clip as it is cut now (Why this score?)
+            "viral_score": (vs := scorewhy.card_score(c, review, mode_name, hl, data)),
+            "viral_label": state.viral_label(vs),
             "start": eff["start"], "end": eff["end"], "duration": eff["duration"],
             "found": {"start": c["start"], "end": c["end"]},
             "bounds": {"start": max(0.0, c["start"] - 15), "end": min(dur or c["end"] + 15, c["end"] + 15)},

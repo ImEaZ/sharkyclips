@@ -287,20 +287,34 @@ def calibrate_quality(x: int) -> int:
     return int(min(100, max(0, (x - 5) * 20)))
 
 
-def viral_score(cand: dict, j: dict, length_score: int) -> int:
-    """Signals + LLM judgment -> 0..100.
+# 1.2.94: the viral score's parts, in the order they are added up. The "Why this score?" panel
+# (scorewhy.py) shows exactly these, so the formula lives here once (no second copy to drift).
+SCORE_WEIGHTS = {"moment": 0.22, "hook": 0.22, "retention": 0.22, "trend": 0.10, "length": 0.06, "quality": 0.18}
+NOT_SELF_CONTAINED = 0.85  # the whole score x this when the clip needs context to be understood
 
-    signal: half relative (best clip of the video = 100), half absolute hype (0.3 raw = 100),
-    so a quiet video's best clip doesn't automatically look viral."""
-    raw = cand.get("hype_raw", 0)
-    absolute = min(100.0, max(0.0, (raw - 0.15) / 0.45 * 100))  # calm talk ~0.15, wild stream ~0.6
-    signal = 0.4 * cand["hype_score"] + 0.6 * absolute
-    quality = calibrate_quality(max(j["funny"], j["exciting"], j["useful"]))
-    score = (0.22 * signal + 0.22 * calibrate(j["hook_score"]) + 0.22 * calibrate(j["retention_score"])
-             + 0.10 * calibrate(j["trend_fit_score"]) + 0.06 * length_score + 0.18 * quality)
-    if not j["self_contained"]:
-        score *= 0.85
-    return int(round(min(100, max(0, score))))
+
+def signal_value(hype_score: float, hype_raw: float) -> float:
+    """The signals' part, 0..100: 40 % relative (best clip of the video = 100), 60 % absolute hype
+    (0.6 raw = 100), so a quiet video's best clip doesn't automatically look viral."""
+    absolute = min(100.0, max(0.0, (hype_raw - 0.15) / 0.45 * 100))  # calm talk ~0.15, wild stream ~0.6
+    return 0.4 * hype_score + 0.6 * absolute
+
+
+def score_from_parts(values: dict, self_contained: bool) -> tuple[int, float]:
+    """(score 0..100, unrounded score) from the part values (0..100 each, keys of SCORE_WEIGHTS)."""
+    score = sum(SCORE_WEIGHTS[k] * values[k] for k in SCORE_WEIGHTS)
+    if not self_contained:
+        score *= NOT_SELF_CONTAINED
+    return int(round(min(100, max(0, score)))), score
+
+
+def viral_score(cand: dict, j: dict, length_score: int) -> int:
+    """Signals + LLM judgment -> 0..100 (parts: SCORE_WEIGHTS)."""
+    values = {"moment": signal_value(cand["hype_score"], cand.get("hype_raw", 0)),
+              "hook": calibrate(j["hook_score"]), "retention": calibrate(j["retention_score"]),
+              "trend": calibrate(j["trend_fit_score"]), "length": length_score,
+              "quality": calibrate_quality(max(j["funny"], j["exciting"], j["useful"]))}
+    return score_from_parts(values, bool(j["self_contained"]))[0]
 
 
 def snap_boundaries(transcript: dict, start: float, end: float, lo: float, hi: float,

@@ -20,6 +20,7 @@ import { ClipEditor, splitTags, tagsLength } from "./ClipEditor";
 import { Icon } from "./Icons";
 import { TitleOptions } from "./TitleOptions";
 import LiveClip from "./LiveClip";
+import { ScoreBadge } from "./ScoreWhy";
 import { PlatformIcon } from "./PlatformIcons";
 import { problemText, TikTokDeclaration, TikTokPanel } from "./PublishAll";
 
@@ -323,10 +324,28 @@ export function ShareSheet({
             <div className="shs-grid">
               <div className="shs-left">
                 <Preview pid={pid} card={card} view={view} platform={shown} handle={view?.accounts?.[shown]?.handle ?? null} />
-                {!many && board.has_source && board.kind !== "slideshow" && (
-                  <button type="button" className="btn btn-sm" data-testid="shs-trim" onClick={() => setTrim(true)}>
-                    <Icon name="scissors" /> {t("ce.edit_btn")}
-                  </button>
+                {!many && (board.has_source && board.kind !== "slideshow" || card.viral_score != null || card.manual) && (
+                  <div className="shs-tools">
+                    {board.has_source && board.kind !== "slideshow" && (
+                      <button type="button" className="btn btn-sm" data-testid="shs-trim" onClick={() => setTrim(true)}>
+                        <Icon name="scissors" /> {t("ce.edit_btn")}
+                      </button>
+                    )}
+                    {/* 1.2.94: the clip's score, with "Why this score?" */}
+                    <ScoreBadge
+                      pid={pid}
+                      cid={card.id}
+                      score={card.viral_score}
+                      manual={card.manual}
+                      scored={card.scored}
+                      className="scw-inline mono"
+                      testid="shs-score"
+                      onChanged={() => {
+                        loadBoard();
+                        onChanged?.();
+                      }}
+                    />
+                  </div>
                 )}
                 {tg.length > 1 && (
                   <div className="shs-preview-tabs" role="group" aria-label={t("ss.preview")}>

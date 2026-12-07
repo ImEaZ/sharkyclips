@@ -18,6 +18,7 @@ import { deckApi, type Deck, type DeckDecision } from "../share";
 import { useToast } from "../toast";
 import { Icon } from "./Icons";
 import LiveClip from "./LiveClip";
+import { ScoreBadge } from "./ScoreWhy";
 import "../swipe.css";
 
 type Card = Deck["cards"][number];
@@ -59,6 +60,8 @@ export default function SwipeDeck({
   const [muted, setMuted] = useState(false);
   const [paused, setPaused] = useState(false);
   const [titleOver, setTitleOver] = useState<Record<string, { text: string; pick: number }>>({});
+  // 1.2.94: a score changed in the score panel (a tap on its suggestion, "Score it"): this card only, the deck keeps its order
+  const [scoreOver, setScoreOver] = useState<Record<string, number | null>>({});
   const box = useRef<HTMLDivElement>(null);
   const els = useRef<Record<string, HTMLDivElement | null>>({});
   const queue = useRef<Promise<unknown>>(Promise.resolve());
@@ -179,7 +182,8 @@ export default function SwipeDeck({
   // ---------------------------------------------------------------- keys
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
-      if (document.querySelector('[aria-modal="true"]:not(.swp)')) return; // a dialog above the deck
+      // a dialog above the deck, or the score panel (1.2.94: its Esc closes only the panel)
+      if (document.querySelector('[aria-modal="true"]:not(.swp), .scw-panel')) return;
       const k = e.key.toLowerCase();
       if ((e.ctrlKey || e.metaKey) && k === "z") {
         e.preventDefault();
@@ -313,7 +317,7 @@ export default function SwipeDeck({
                 <DeckCard
                   key={c.id}
                   pid={pid}
-                  card={c}
+                  card={c.id in scoreOver ? { ...c, viral_score: scoreOver[c.id], scored: c.manual ? scoreOver[c.id] != null : c.scored } : c}
                   title={titleOver[c.id]?.text ?? c.title}
                   depth={depth}
                   active={depth === 0 && !titles && !paused}
@@ -326,6 +330,7 @@ export default function SwipeDeck({
                   paused={depth === 0 && paused}
                   onUnmute={() => setMuted(false)}
                   onMutedByBrowser={() => setMuted(true)}
+                  onScoreChanged={(s) => setScoreOver((m) => ({ ...m, [c.id]: s }))}
                 />
               ))}
               {done && !fly.length && (
@@ -420,6 +425,7 @@ function DeckCard({
   onTitles,
   onUnmute,
   onMutedByBrowser,
+  onScoreChanged,
 }: {
   pid: string;
   card: Card;
@@ -435,6 +441,7 @@ function DeckCard({
   onTitles?: () => void;
   onUnmute: () => void;
   onMutedByBrowser: () => void;
+  onScoreChanged: (score: number | null) => void;
 }) {
   const { t, num } = useI18n();
   const v = useRef<HTMLVideoElement>(null);
@@ -523,12 +530,31 @@ function DeckCard({
         {t("swipe.skip")}
       </span>
       <div className="swp-meta">
-        {score != null && (
-          <span className="swp-chip gold" data-testid={depth === 0 ? "swipe-score" : undefined}>
-            <Icon name="sparkles" size={12} /> {num(score)}
-          </span>
+        {/* 1.2.94: the score opens "Why this score?" (nothing is asked while it is closed); a clip made by
+            hand keeps its badge until "Score it" */}
+        {depth === 0 ? (
+          <ScoreBadge
+            pid={pid}
+            cid={card.id}
+            score={score}
+            manual={card.manual}
+            scored={card.scored}
+            className={card.manual && !card.scored ? "swp-chip" : "swp-chip gold"}
+            icon="sparkles"
+            manualLabel={t("manual.badge")}
+            testid={card.manual && !card.scored ? "swipe-manual" : "swipe-score"}
+            onChanged={onScoreChanged}
+          />
+        ) : (
+          <>
+            {score != null && !(card.manual && !card.scored) && (
+              <span className="swp-chip gold">
+                <Icon name="sparkles" size={12} /> {num(score)}
+              </span>
+            )}
+            {card.manual && !card.scored && <span className="swp-chip">{t("manual.badge")}</span>}
+          </>
         )}
-        {card.manual && <span className="swp-chip">{t("manual.badge")}</span>}
         <span className="swp-chip mono">{clock(card.duration)}</span>
       </div>
       {paused && depth === 0 && (

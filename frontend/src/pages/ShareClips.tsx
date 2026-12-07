@@ -25,6 +25,7 @@ import { AlreadyShared } from "../components/SharedBefore";
 import { TitleOptions } from "../components/TitleOptions";
 import SwipeDeck from "../components/SwipeDeck";
 import LiveClip from "../components/LiveClip";
+import { ScoreBadge } from "../components/ScoreWhy";
 import { deckApi } from "../share";
 
 type Filter = "all" | "not_shared" | "shared" | "skipped";
@@ -354,6 +355,7 @@ export function ShareBoardView({
               onRetry={() => retry([c.id])}
               onUnschedule={() => unschedule([c.id])}
               onRestore={isSkipped(c) ? () => restore([c.id]) : null}
+              onScoreChanged={load}
             />
           ))}
         </ul>
@@ -528,6 +530,7 @@ function Tile({
   onRetry,
   onUnschedule,
   onRestore,
+  onScoreChanged,
 }: {
   pid: string;
   c: ShareCard;
@@ -542,6 +545,7 @@ function Tile({
   onRetry: () => void;
   onUnschedule: () => void;
   onRestore: (() => void) | null;
+  onScoreChanged: () => void;
 }) {
   const { t, lang, num } = useI18n();
   const vid = useRef<HTMLVideoElement>(null);
@@ -623,19 +627,17 @@ function Tile({
           <input type="checkbox" checked={selected} onChange={onSelect} aria-label={t("share.select_clip", { title: c.title })} />
           <span aria-hidden="true" />
         </label>
-        {c.manual ? (
-          // 1.2.85: made by hand: no score
-          <span className="sh-score sh-manual mono" title={t("mc.badge_title")} data-testid="sh-manual-badge">
-            <Icon name="scissors" size={12} /> {t("mc.badge")}
-          </span>
-        ) : (
-          c.viral_score != null && (
-            <span className="sh-score mono" title={t("share.score")}>
-              <Icon name="zap" size={12} />
-              {num(Math.round(c.viral_score))}
-            </span>
-          )
-        )}
+        {/* 1.2.85: made by hand: "Manual" (no score until "Score it"); 1.2.94: the badge opens "Why this score?" */}
+        <ScoreBadge
+          pid={pid}
+          cid={c.id}
+          score={c.viral_score}
+          manual={c.manual}
+          scored={c.scored}
+          className={c.manual && !c.scored ? "sh-score sh-manual mono" : "sh-score mono"}
+          testid={c.manual && !c.scored ? "sh-manual-badge" : "sh-score"}
+          onChanged={onScoreChanged}
+        />
         {hasVideo && (
           <button
             type="button"

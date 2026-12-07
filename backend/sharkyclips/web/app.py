@@ -2843,6 +2843,7 @@ from .uploads_api import router as _uploads_router  # noqa: E402
 from .import_api import router as _import_router  # noqa: E402 - YouTube link import fixes (1.2.78)
 from .vocab_api import router as _vocab_router  # noqa: E402 - caption words per game (1.2.78)
 from .timeline_api import router as _timeline_router  # noqa: E402 - the match timeline (1.2.93)
+from .score_api import router as _score_router  # noqa: E402 - "Why this score?" (1.2.94)
 
 app.include_router(_auth_router)
 app.include_router(_studio_router)
@@ -2872,6 +2873,7 @@ app.include_router(_history_router)
 app.include_router(_uploads_router)
 app.include_router(_import_router)
 app.include_router(_vocab_router)
+app.include_router(_score_router)
 app.include_router(_timeline_router)
 
 

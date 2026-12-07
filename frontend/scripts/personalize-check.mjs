@@ -9,6 +9,7 @@ import { createRequire } from "node:module";
 import { join } from "node:path";
 import { mkdirSync } from "node:fs";
 import { apiHeaders } from "./api-token.mjs";
+import { isolate, setMode as putState } from "./fixture-state.mjs";
 
 const req = createRequire(join(process.cwd(), "index.js"));
 let chromium;
@@ -21,6 +22,7 @@ const [base, shotDir] = process.argv.slice(2);
 if (!base) throw new Error("usage: personalize-check.mjs <base> [shot-dir]");
 if (shotDir) mkdirSync(shotDir, { recursive: true });
 const H = await apiHeaders(base);
+const fx = await isolate(base, H, { mode: "pro" }); // 1.2.94: its own state, put back at the end
 
 const fails = [];
 const ok = (cond, what) => {
@@ -42,7 +44,6 @@ await ctx.addInitScript(() => {
   sessionStorage.setItem("sc-splash-shown", "1");
 });
 const page = await ctx.newPage();
-await page.request.put(`${base}/api/easy/settings`, { data: { mode: "pro" }, headers: H });
 await page.request.put(`${base}/api/settings`, { data: { ui_personal: { preset: "classic", mode: "dark", at: 1 } }, headers: H });
 await page.goto(`${base}/#/settings`, { waitUntil: "load" });
 await page.waitForSelector("#personalization");
@@ -107,6 +108,7 @@ await browser.close();
 console.log();
 if (fails.length) {
   console.log("PERSONALIZATION PROBLEMS:\n  " + fails.join("\n  "));
-  process.exit(1);
+  await fx.done(1);
 }
 console.log("Personalization OK.");
+await fx.done(0);

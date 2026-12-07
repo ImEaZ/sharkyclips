@@ -9,6 +9,187 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## [1.2.94] - 2026-12-07
+Tap a clip's score to see why it got that number. A small panel shows what the score is made of, says in one line what is strong and what is weak, and sometimes offers one tap that really raises the score.
+
+### New
+- **Why this score?:** tap or point at the score on a clip (on the clip cards, in Quick pick and in the share window). A small panel shows the parts of the score: the moment itself, the hook (the first 3 seconds), whether people keep watching, how fun or exciting it is, whether it fits current trends, and the length. The points add up to the score you see.
+- **One-line summary:** under the parts, one short sentence says what is strong and what is weak, for example "It has a big moment, but the first 3 seconds are slow."
+- **One-tap fix:** when a shorter or longer cut really raises the score, the panel offers it, for example "Trim to 36 s: score +3". Tap it and the clip is cut again and scored again. When no change helps, nothing is offered.
+- **Score your own clips:** clips you made by hand keep their "Manual" badge. Tap it and choose "Score it" to score them in the same way as the found clips.
+
+### Improved
+- The score now follows your cut: when you trim or lengthen a clip, the length part of its score changes with it. Before, the score kept the length of the first cut.
+- The panel opens only when you ask for it, so Quick pick stays just as smooth.
+
+<!-- lang:tr -->
+**Türkçe**
+
+Bir klibin puanına dokun, o puanı neden aldığını gör. Küçük bir panel puanın nelerden oluştuğunu gösteriyor, neyin güçlü neyin zayıf olduğunu tek satırda söylüyor ve bazen puanı gerçekten artıran tek dokunuşluk bir öneri sunuyor.
+
+### Yeni
+- **Neden bu puan?:** bir klibin puanına dokun ya da üzerine gel (klip kartlarında, Hızlı seç'te ve paylaşım penceresinde). Küçük bir panel puanın parçalarını gösteriyor: anın kendisi, kanca (ilk 3 saniye), izleyenin sonuna kadar kalıp kalmayacağı, ne kadar eğlenceli ya da heyecanlı olduğu, şu anki trendlere uyup uymadığı ve süre. Puanlar toplanınca gördüğün puanı veriyor.
+- **Tek satırlık özet:** parçaların altında kısa bir cümle neyin güçlü neyin zayıf olduğunu söylüyor, örneğin "Güçlü bir an var, ama ilk 3 saniye sakin."
+- **Tek dokunuşla düzelt:** daha kısa ya da daha uzun bir kesim puanı gerçekten artırıyorsa panel bunu öneriyor, örneğin "36 sn'ye kırp: puan +3". Dokununca klip yeniden kesiliyor ve yeniden puanlanıyor. Hiçbir değişiklik işe yaramıyorsa öneri çıkmıyor.
+- **Kendi kliplerini puanla:** elle yaptığın klipler "Manuel" rozetini koruyor. Rozete dokunup "Puanla"yı seçince bulunan kliplerle aynı şekilde puanlanıyorlar.
+
+### İyileştirmeler
+- Puan artık kesimini takip ediyor: bir klibi kısaltıp uzattığında puanının süre kısmı da değişiyor. Önceden puan ilk kesimin süresinde kalıyordu.
+- Panel yalnızca sen isteyince açılıyor, böylece Hızlı seç aynı akıcılıkta kalıyor.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+Toca la puntuación de un clip para ver por qué tiene ese número. Un pequeño panel muestra de qué está hecha la puntuación, dice en una línea qué es fuerte y qué es débil, y a veces ofrece un toque que de verdad la sube.
+
+### Nuevo
+- **¿Por qué esta puntuación?:** toca o pasa el ratón por la puntuación de un clip (en las tarjetas de clips, en la selección rápida y en la ventana de compartir). Un pequeño panel muestra las partes de la puntuación: el momento en sí, el gancho (los primeros 3 segundos), si la gente lo verá hasta el final, lo divertido o emocionante que es, si encaja con las tendencias actuales y la duración. Los puntos suman la puntuación que ves.
+- **Resumen en una línea:** bajo las partes, una frase corta dice qué es fuerte y qué es débil, por ejemplo "Tiene un gran momento, pero los primeros 3 segundos son lentos."
+- **Arreglo con un toque:** cuando un corte más corto o más largo sube de verdad la puntuación, el panel lo ofrece, por ejemplo "Recortar a 36 s: puntuación +3". Tócalo y el clip se vuelve a cortar y a puntuar. Si ningún cambio ayuda, no se ofrece nada.
+- **Puntúa tus propios clips:** los clips que hiciste a mano mantienen su insignia "Manual". Tócala y elige "Puntuar" para puntuarlos igual que los clips encontrados.
+
+### Mejoras
+- La puntuación ahora sigue tu corte: cuando recortas o alargas un clip, la parte de duración de su puntuación cambia con él. Antes, la puntuación se quedaba con la duración del primer corte.
+- El panel solo se abre cuando lo pides, así que la selección rápida sigue igual de fluida.
+
+</details>
+
+<details><summary>Português</summary>
+
+<!-- lang:pt -->
+Toque na pontuação de um clipe para ver por que ele tem esse número. Um pequeno painel mostra do que a pontuação é feita, diz em uma linha o que é forte e o que é fraco e às vezes oferece um toque que realmente aumenta a pontuação.
+
+### Novo
+- **Por que essa pontuação?:** toque ou passe o mouse sobre a pontuação de um clipe (nos cartões de clipes, na escolha rápida e na janela de compartilhar). Um pequeno painel mostra as partes da pontuação: o momento em si, o gancho (os 3 primeiros segundos), se as pessoas vão assistir até o fim, o quanto é divertido ou empolgante, se combina com as tendências atuais e a duração. Os pontos somam a pontuação que você vê.
+- **Resumo em uma linha:** abaixo das partes, uma frase curta diz o que é forte e o que é fraco, por exemplo "Tem um grande momento, mas os 3 primeiros segundos são lentos."
+- **Ajuste com um toque:** quando um corte mais curto ou mais longo realmente aumenta a pontuação, o painel oferece isso, por exemplo "Cortar para 36 s: pontuação +3". Toque e o clipe é cortado e pontuado de novo. Quando nenhuma mudança ajuda, nada é oferecido.
+- **Pontue seus próprios clipes:** os clipes que você fez à mão mantêm o selo "Manual". Toque nele e escolha "Pontuar" para pontuá-los do mesmo jeito que os clipes encontrados.
+
+### Melhorias
+- A pontuação agora acompanha o seu corte: quando você encurta ou alonga um clipe, a parte de duração da pontuação muda junto. Antes, a pontuação ficava com a duração do primeiro corte.
+- O painel só abre quando você pede, então a escolha rápida continua igualmente suave.
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+Tippe auf den Wert eines Clips, um zu sehen, warum er diese Zahl hat. Ein kleines Fenster zeigt, woraus der Wert besteht, sagt in einer Zeile, was stark und was schwach ist, und bietet manchmal einen Tipp an, der den Wert wirklich erhöht.
+
+### Neu
+- **Warum dieser Wert?:** Tippe auf den Wert eines Clips oder zeige darauf (auf den Clip-Karten, in der Schnellauswahl und im Teilen-Fenster). Ein kleines Fenster zeigt die Teile des Werts: den Moment selbst, den Hook (die ersten 3 Sekunden), ob die Leute bis zum Ende schauen, wie lustig oder spannend er ist, ob er zu den aktuellen Trends passt und die Länge. Die Punkte ergeben zusammen den Wert, den du siehst.
+- **Zusammenfassung in einer Zeile:** Unter den Teilen sagt ein kurzer Satz, was stark und was schwach ist, zum Beispiel „Er hat einen großen Moment, aber die ersten 3 Sekunden sind langsam.“
+- **Mit einem Tipp verbessern:** Wenn ein kürzerer oder längerer Schnitt den Wert wirklich erhöht, bietet das Fenster ihn an, zum Beispiel „Auf 36 s kürzen: Wert +3“. Tippe darauf, und der Clip wird neu geschnitten und neu bewertet. Wenn keine Änderung hilft, wird nichts angeboten.
+- **Eigene Clips bewerten:** Clips, die du selbst gemacht hast, behalten ihr Abzeichen „Eigener“. Tippe darauf und wähle „Bewerten“, um sie genauso zu bewerten wie die gefundenen Clips.
+
+### Verbessert
+- Der Wert folgt jetzt deinem Schnitt: Wenn du einen Clip kürzt oder verlängerst, ändert sich der Längen-Teil seines Werts mit. Vorher behielt der Wert die Länge des ersten Schnitts.
+- Das Fenster öffnet sich nur, wenn du es willst, deshalb bleibt die Schnellauswahl genauso flüssig.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+Touche le score d'un clip pour voir pourquoi il a ce chiffre. Un petit panneau montre de quoi le score est fait, dit en une ligne ce qui est fort et ce qui est faible, et propose parfois une touche qui fait vraiment monter le score.
+
+### Nouveau
+- **Pourquoi ce score ? :** touche ou survole le score d'un clip (sur les cartes des clips, dans le choix rapide et dans la fenêtre de partage). Un petit panneau montre les parties du score : le moment lui-même, l'accroche (les 3 premières secondes), si les gens regardent jusqu'au bout, à quel point c'est drôle ou intense, si ça colle aux tendances actuelles, et la durée. Les points font ensemble le score que tu vois.
+- **Résumé en une ligne :** sous les parties, une courte phrase dit ce qui est fort et ce qui est faible, par exemple « Il a un grand moment, mais les 3 premières secondes sont lentes. »
+- **Correction en une touche :** quand une coupe plus courte ou plus longue fait vraiment monter le score, le panneau la propose, par exemple « Couper à 36 s : score +3 ». Touche-la et le clip est recoupé et noté à nouveau. Quand aucun changement n'aide, rien n'est proposé.
+- **Note tes propres clips :** les clips que tu as faits toi-même gardent leur badge « Manuel ». Touche-le et choisis « Noter » pour les noter de la même façon que les clips trouvés.
+
+### Améliorations
+- Le score suit maintenant ta coupe : quand tu raccourcis ou rallonges un clip, la partie durée de son score change avec lui. Avant, le score gardait la durée de la première coupe.
+- Le panneau ne s'ouvre que quand tu le demandes, donc le choix rapide reste aussi fluide.
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+Koppints egy klip pontszámára, és megtudod, miért ennyi. Egy kis panel megmutatja, miből áll a pontszám, egy sorban elmondja, mi erős és mi gyenge, és néha felajánl egy koppintást, ami tényleg emeli a pontszámot.
+
+### Új
+- **Miért ez a pontszám?:** koppints egy klip pontszámára, vagy vidd rá az egeret (a klipkártyákon, a gyors választásban és a megosztás ablakban). Egy kis panel mutatja a pontszám részeit: magát a pillanatot, a horgot (az első 3 másodpercet), hogy végignézik-e, mennyire vicces vagy izgalmas, illik-e a mostani trendekhez, és a hosszt. A pontok összege a látott pontszám.
+- **Egysoros összefoglaló:** a részek alatt egy rövid mondat elmondja, mi erős és mi gyenge, például „Van benne egy nagy pillanat, de az első 3 másodperc lassú.”
+- **Javítás egy koppintással:** ha egy rövidebb vagy hosszabb vágás tényleg emeli a pontszámot, a panel felajánlja, például „Vágd 36 mp-re: pontszám +3”. Koppints rá, és a klipet újravágja és újrapontozza. Ha semmilyen változtatás nem segít, nincs ajánlat.
+- **Pontozd a saját klipjeidet:** a kézzel készített klipek megtartják a „Saját” jelvényüket. Koppints rá, és válaszd a „Pontozás” gombot, hogy ugyanúgy pontozza őket, mint a talált klipeket.
+
+### Fejlesztések
+- A pontszám most követi a vágásodat: ha rövidítesz vagy hosszabbítasz egy klipet, a pontszám hossz része is változik vele. Korábban a pontszám az első vágás hosszánál maradt.
+- A panel csak akkor nyílik meg, ha kéred, így a gyors választás ugyanolyan gördülékeny marad.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+Нажмите на балл клипа, чтобы увидеть, почему он такой. Небольшая панель показывает, из чего состоит балл, одной строкой говорит, что сильное, а что слабое, и иногда предлагает одно нажатие, которое действительно повышает балл.
+
+### Новое
+- **Почему такой балл?:** нажмите на балл клипа или наведите на него (на карточках клипов, в быстром выборе и в окне публикации). Небольшая панель показывает части балла: сам момент, зацепку (первые 3 секунды), досмотрят ли до конца, насколько это смешно или азартно, подходит ли к текущим трендам, и длину. Сумма очков равна баллу, который вы видите.
+- **Итог в одну строку:** под частями короткая фраза говорит, что сильное, а что слабое, например «Есть яркий момент, но первые 3 секунды медленные.»
+- **Исправить одним нажатием:** если более короткая или длинная нарезка действительно повышает балл, панель предлагает её, например «Обрезать до 36 с: балл +3». Нажмите, и клип обрежется и оценится заново. Если ничего не помогает, ничего не предлагается.
+- **Оценивайте свои клипы:** клипы, сделанные вручную, сохраняют значок «Свой». Нажмите на него и выберите «Оценить», чтобы оценить их так же, как найденные клипы.
+
+### Улучшения
+- Балл теперь следует за вашей нарезкой: если вы укорачиваете или удлиняете клип, часть балла за длину меняется вместе с ним. Раньше балл оставался с длиной первой нарезки.
+- Панель открывается только по вашему запросу, поэтому быстрый выбор остаётся таким же плавным.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+اضغط على درجة أي مقطع لترى لماذا حصل على هذا الرقم. تعرض لوحة صغيرة مما تتكوّن الدرجة، وتقول في سطر واحد ما القوي وما الضعيف، وأحيانًا تقترح ضغطة واحدة ترفع الدرجة فعلًا.
+
+### جديد
+- **لماذا هذه الدرجة؟:** اضغط على درجة المقطع أو مرّر المؤشر فوقها (في بطاقات المقاطع وفي الاختيار السريع وفي نافذة المشاركة). تعرض لوحة صغيرة أجزاء الدرجة: اللحظة نفسها، والخطّاف (أول 3 ثوانٍ)، وهل سيشاهده الناس حتى النهاية، ومدى مرحه أو إثارته، وهل يناسب الترندات الحالية، والمدة. مجموع النقاط هو الدرجة التي تراها.
+- **ملخص في سطر واحد:** تحت الأجزاء تقول جملة قصيرة ما القوي وما الضعيف، مثل "فيه لحظة كبيرة، لكن أول 3 ثوانٍ بطيئة."
+- **إصلاح بضغطة:** عندما يرفع قصٌّ أقصر أو أطول الدرجة فعلًا، تقترحه اللوحة، مثل "قصّه إلى 36 ث: الدرجة +3". اضغط عليه فيُقصّ المقطع من جديد ويُقيَّم من جديد. وإذا لم يساعد أي تغيير، لا يظهر أي اقتراح.
+- **قيّم مقاطعك الخاصة:** المقاطع التي صنعتها بنفسك تحتفظ بشارة "يدوي". اضغط عليها واختر "قيّمه" لتقييمها بنفس طريقة المقاطع المكتشفة.
+
+### تحسينات
+- الدرجة الآن تتبع قصّك: عندما تقصّر مقطعًا أو تطيله، يتغيّر جزء المدة في درجته معه. سابقًا كانت الدرجة تبقى على مدة القصّ الأول.
+- تفتح اللوحة فقط عندما تطلبها، لذلك يبقى الاختيار السريع سلسًا كما هو.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+点一下片段的分数，就能看到它为什么是这个分数。一个小面板会显示分数由哪些部分组成，用一句话说明哪里强、哪里弱，有时还会给出一个真正能提高分数的一键建议。
+
+### 新功能
+- **为什么是这个分数？:** 点一下或把鼠标移到片段的分数上（在片段卡片、快速挑选和分享窗口中）。小面板会显示分数的各个部分：这个时刻本身、开头吸引力（前 3 秒）、观众会不会看完、有多好笑或多刺激、是否符合当前热点，以及时长。各部分的分数加起来就是你看到的分数。
+- **一句话总结:** 在各部分下面，一句短话说明哪里强、哪里弱，例如"有高能时刻，但前 3 秒节奏慢。"
+- **一键改进:** 如果剪短或剪长真的能提高分数，面板会给出建议，例如"剪到 36 秒：分数 +3"。点一下，片段就会重新剪辑并重新评分。如果任何改动都没有帮助，就不会给出建议。
+- **给自己的片段评分:** 你手动剪的片段保留"手动"标记。点它并选择"评分"，就会用和自动找到的片段相同的方式评分。
+
+### 改进
+- 分数现在会跟随你的剪辑：当你把片段剪短或加长时，分数中的时长部分也会随之变化。以前分数一直停留在第一次剪辑的时长上。
+- 面板只在你需要时才打开，所以快速挑选依然流畅。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+クリップのスコアをタップすると、なぜその数字なのかが分かります。小さなパネルがスコアの内訳を表示し、強い点と弱い点を 1 行で伝え、ときどきスコアを本当に上げるワンタップの提案を出します。
+
+### 新機能
+- **なぜこのスコア？:** クリップのスコアをタップするか、マウスを重ねます（クリップカード、クイック選択、共有ウィンドウで）。小さなパネルにスコアの内訳が表示されます：見せ場そのもの、つかみ（最初の 3 秒）、最後まで見てもらえるか、どれだけ面白いか盛り上がるか、今のトレンドに合っているか、そして長さ。各項目の点数を足すと、表示されているスコアになります。
+- **1 行のまとめ:** 内訳の下に、強い点と弱い点を短い文で表示します。例：「大きな見せ場がありますが、最初の 3 秒がゆっくり。」
+- **ワンタップで改善:** 短く、または長くカットするとスコアが本当に上がる場合、パネルが提案します。例：「36 秒にカット：スコア +3」。タップするとクリップがカットし直され、採点し直されます。どの変更も役に立たないときは、何も提案しません。
+- **自分のクリップも採点:** 自分で作ったクリップは「手動」バッジのままです。バッジをタップして「採点する」を選ぶと、見つかったクリップと同じ方法で採点されます。
+
+### 改善
+- スコアがカットに合わせて変わるようになりました：クリップを短くしたり長くしたりすると、スコアの長さの部分も一緒に変わります。以前は最初のカットの長さのままでした。
+- パネルは必要なときだけ開くので、クイック選択はこれまでどおりなめらかです。
+
+</details>
+
 ## [1.2.93] - 2026-12-05
 Quick pick now shows each clip the way it will be shared, even before it is made. A new match timeline under your video shows every big moment, and one click turns any of them into a clip.
 

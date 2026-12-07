@@ -196,21 +196,25 @@ def board(project: Project) -> dict:
     from . import deck
 
     picks = deck.decisions(project)  # 1.2.90: swipe decisions ("skip" = the board's "Skipped" filter)
+    from .. import scorewhy
+
+    mode = hl.get("mode") or project.load_meta().get("mode") or "gaming"
     for c in WE.ranked(project, hl, review):
         eff = state.effective_cand(c, review)
+        score = scorewhy.card_score(c, review, mode, hl, data)  # 1.2.94: the sum of the parts (Why this score?)
         posts = M.clip_states(project, c["id"])
         clip = clips.get(c["id"])
         rendered = bool(clip and (project.dir / "clips" / clip["file"]).is_file())
-        pub = c.get("publish") or {}
         cards.append({
             "id": c["id"], "rank": c.get("rank"), "title": _title(project, c, data, items),
             "duration": float(eff["duration"]), "start": float(eff["start"]), "end": float(eff["end"]),
             "peak": float(c.get("peak") or eff["start"]),
-            "viral_score": pub.get("viral_score"), "viral_label": state.viral_label(pub.get("viral_score")),
+            "viral_score": score, "viral_label": state.viral_label(score),
             "video": {"kind": "clip", "stamp": str(clip.get("rendered_at") or clip["file"])} if rendered
             else {"kind": "source"} if has_source else {"kind": "none"},
             "status": _status(posts), "posts": posts,
-            "manual": bool(c.get("manual")),  # 1.2.85: made by hand (badge "Manual", no score)
+            "manual": bool(c.get("manual")),  # 1.2.85: made by hand (badge "Manual", no score until "Score it")
+            "scored": scorewhy.scored_by_hand(data, c["id"]) if c.get("manual") else None,
             "title_choice": title_choice(project, c, data, items),  # 1.2.89: 3 options, one tap
             "deck": picks.get(c["id"]),  # 1.2.90: "pick" / "skip" from Swipe to pick, None = not swiped
         })

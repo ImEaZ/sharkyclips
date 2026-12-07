@@ -36,6 +36,8 @@ export interface ShareCard {
   posts: ClipPosts;
   /** 1.2.85: a clip made by hand ("Manual" badge, no score) */
   manual?: boolean;
+  /** 1.2.94: a clip made by hand that was scored ("Score it" in the score panel) */
+  scored?: boolean | null;
   /** 1.2.89: 3 title options, one tap */
   title_choice?: TitleChoice;
   /** 1.2.90: the Swipe-to-pick decision ("skip" = the board's "Skipped" filter; nothing is deleted) */
