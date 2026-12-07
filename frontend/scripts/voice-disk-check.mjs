@@ -1,6 +1,6 @@
 // 1.2.96: the "Say clip it" card, the Disk space card, the cleanup dialog and the calm disk banner in
 // all 12 languages x 3 presets x light/dark at 1280x800: no axe violation (WCAG 2.1 A/AA + best practice),
-// nothing cut off or sticking out sideways. The banner is shown by a 1 GB limit that is put back at the end.
+// nothing cut off or sticking out sideways. The banner is shown by a 1 KB limit that is put back at the end.
 //   node scripts/voice-disk-check.mjs <base-url>      (LAYOUT_CHANNEL=msedge for the installed Edge)
 import { chromium } from "playwright";
 import { createRequire } from "node:module";
@@ -28,7 +28,7 @@ let views = 0;
 const browser = await chromium.launch(process.env.LAYOUT_CHANNEL ? { channel: process.env.LAYOUT_CHANNEL } : {});
 try {
   await setMode(base, H, "easy");
-  await api("PUT", "/api/disk/limit", { gb: 1 });
+  await api("PUT", "/api/disk/limit", { gb: 0.000001 }); // 1 KB: even the tiny CI fixture is over it, so the banner always shows
   for (const lang of LANGS)
     for (const preset of PRESETS)
       for (const theme of ["light", "dark"]) {

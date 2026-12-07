@@ -269,6 +269,6 @@ def api_limit(body: dict | None = Body(default=None)) -> dict:
         raise SharkyClipsError("Type a number of GB, or 0 for no limit.") from exc
     if gb < 0 or gb > 100000:
         raise SharkyClipsError("Type a number of GB between 1 and 100000, or 0 for no limit.")
-    config.update(disk_limit_gb=round(gb, 1))
+    config.update(disk_limit_gb=round(gb, 6))
     _invalidate()
     return overview(fresh=True)

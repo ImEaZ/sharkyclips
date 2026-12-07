@@ -154,7 +154,7 @@ def clear() -> int:
 
 
 def entries_for(project_id: str) -> dict[str, dict]:
-    return {e["clip_id"]: e for e in load()["entries"].values() if e["project_id"] == project_id}
+    return {e["clip_id"]: e for e in load()["entries"].values() if e.get("project_id") == project_id and "clip_id" in e}
 
 
 # ------------------------------------------------------------------ model
