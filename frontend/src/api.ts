@@ -1710,6 +1710,7 @@ export const api = {
   setupPlan: () => req<SetupPlan>("GET", "/api/setup"),
   setupDownload: (ids: string[]) => req<Job>("POST", "/api/setup/download", { ids }),
   diag: () => req<{ text: string }>("GET", "/api/diag"),
+  feedbackReport: () => req<{ version: string; system: string; hardware: string; details: string; log: string }>("GET", "/api/feedback/report"),
   clearDevFlag: () => req<AppState>("DELETE", "/api/app/dev"),
   meta: () => req<Meta>("GET", "/api/meta"),
   settings: () => req<Settings>("GET", "/api/settings"),
@@ -2370,6 +2371,9 @@ export interface PhoneStatus {
   link: string | null;
   send: boolean;
   send_top: number;
+  /** 1.2.95 (#43): a proxy for Telegram only ("" = the system proxy or none) */
+  proxy?: string;
+  system_proxy?: boolean;
 }
 
 export interface LanView {
@@ -2411,7 +2415,7 @@ export const phoneApi = {
   tgPair: () => req<PhoneStatus>("POST", "/api/phone/telegram/pair"),
   tgDisconnect: () => req<PhoneStatus>("DELETE", "/api/phone/telegram"),
   tgTest: () => req<{ ok: boolean }>("POST", "/api/phone/test"),
-  set: (body: Partial<{ send: boolean; send_top: number; lan: boolean }>) => req<PhoneView>("PUT", "/api/phone", body),
+  set: (body: Partial<{ send: boolean; send_top: number; lan: boolean; proxy: string }>) => req<PhoneView>("PUT", "/api/phone", body),
   restart: () => req<{ restarting: boolean }>("POST", "/api/update/restart"),
   approve: () => req<{ clips: ApproveClip[]; youtube: boolean }>("GET", "/api/approve"),
   act: (pid: string, cid: string, action: "upload" | "plan" | "skip") =>
@@ -2735,7 +2739,17 @@ export const importApi = {
   saveYoutube: (body: { browser?: string; file?: string }) => req<YoutubeImport>("PUT", "/api/import/youtube", body),
   updateTool: () =>
     req<YoutubeImport & { before: string | null; after: string | null; changed: boolean }>("POST", "/api/import/youtube/update-tool"),
+  vod: (check = false) => req<VodImport>("GET", `/api/import/vod${check ? "?check=true" : ""}`),
+  saveVod: (browser: string) => req<VodImport>("PUT", "/api/import/vod", { browser }),
 };
+
+// 1.2.95 (#37, #45): the browser whose Kick / Twitch sign-in is used (subscriber-only VODs)
+export interface VodImport {
+  browsers: { key: string; name: string; default: boolean; profile: boolean; readable?: boolean; reason?: string }[];
+  setting: string;
+  using: string | null;
+  default: string | null;
+}
 
 // 1.2.78 caption words per game (backend/sharkyclips/web/vocab_api.py)
 export interface VocabView {

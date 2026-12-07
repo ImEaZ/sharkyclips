@@ -15,6 +15,7 @@ const LOADERS: Record<string, () => Promise<{ default: Catalog }>> = {
   zh: () => import("./locales/zh"),
   ja: () => import("./locales/ja"),
   hu: () => import("./locales/hu"),
+  pl: () => import("./locales/pl"),
 };
 const loaded: Record<string, Catalog> = { en };
 const SUPPORTED = new Set(["en", ...Object.keys(LOADERS)]);
@@ -38,6 +39,7 @@ export const UI_LANGUAGES = [
   { code: "zh", name: "中文", flag: "cn" },
   { code: "ja", name: "日本語", flag: "jp" },
   { code: "hu", name: "Magyar", flag: "hu" },
+  { code: "pl", name: "Polski", flag: "pl" },
 ];
 export const RTL = new Set(["ar"]);
 // First launch: English, unless a language was already chosen (1.2.53).

@@ -21,12 +21,12 @@ PATTERNS = {
     "ar": ["{event}! {game}", "{event} في {game}", "يا له من {event}"],
     "zh": ["{event}！{game}", "{game}：{event}", "这波{event}太强了"],
     "ja": ["{event}！{game}", "{game}で{event}", "神{event}"],
-    "hu": ["{event}! {game}", "{event} a {game}-ban", "Micsoda {event}"],
+    "hu": ["{event}! {game}", "{event} a {game}-ban", "Micsoda {event}"], "pl": ["{event}! {game}", "{event} w {game}", "Ale {event}"],
 }
 NO_EVENT = {
     "en": "{game} moment", "tr": "{game} anı", "es": "Momento de {game}", "pt": "Momento de {game}",
     "ru": "Момент из {game}", "de": "{game}-Moment", "fr": "Moment {game}", "ar": "لحظة من {game}",
-    "zh": "{game}名场面", "ja": "{game}の名場面", "hu": "{game} pillanat",
+    "zh": "{game}名场面", "ja": "{game}の名場面", "hu": "{game} pillanat", "pl": "{game}: najlepszy moment",
 }
 
 

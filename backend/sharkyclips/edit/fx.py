@@ -51,7 +51,7 @@ FALLBACK_CAPTIONS = {
     "en": ["bruh", "NO WAY", "WHAT?!", "bro…"],
     "tr": ["NASIL?!", "bruh", "YOK ARTIK", "kanka…"],
     "de": ["WIE?!", "bruh", "NIEMALS", "Alter…"],
-    "hu": ["MI?!", "bruh", "NEM HISZEM", "tesó…"],
+    "hu": ["MI?!", "bruh", "NEM HISZEM", "tesó…"], "pl": ["CO?!", "bruh", "NIE WIERZĘ", "stary…"],
     "ru": ["ЧТО?!", "брух", "НЕ МОЖЕТ БЫТЬ", "бро…"],
     "ar": ["ماذا؟!", "bruh", "مستحيل", "يا أخي…"],
     "zh": ["啊？！", "离谱", "不是吧", "绷不住了"],
@@ -336,7 +336,7 @@ def _caption_path(project):
 CAPTION_VERSION = 3  # bump when the prompt changes (cached captions are written again)
 MAX_WORDS, MAX_CHARS = 3, 18
 EXAMPLES = {"en": "NO WAY, bruh, WHAT?!, ABSOLUTE CINEMA", "tr": "NASIL?!, YOK ARTIK, EFSANE, bruh",
-            "de": "WAS?!, ALTER, KRANK, bruh", "hu": "MI?!, NEM HISZEM, BRUTÁL, bruh",
+            "de": "WAS?!, ALTER, KRANK, bruh", "hu": "MI?!, NEM HISZEM, BRUTÁL, bruh", "pl": "CO?!, NIE WIERZĘ, KOSMOS, bruh",
             "ru": "ЧТО?!, ЖЕСТЬ, НЕ МОЖЕТ БЫТЬ, брух", "ar": "ماذا؟!, مستحيل, أسطوري", "zh": "啊？！, 离谱, 绝了, 不是吧"}
 
 

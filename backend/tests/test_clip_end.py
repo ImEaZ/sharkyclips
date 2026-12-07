@@ -95,6 +95,6 @@ def test_every_clip_player_shows_the_end_point():
     assert "<ClipVideo" in (SRC / "components" / "PreviewExtras.tsx").read_text(encoding="utf-8")
     editing = (SRC / "editing.ts").read_text(encoding="utf-8")
     assert re.search(r"v\.pause\(\);\s*v\.currentTime = end;", editing)  # stops ON the last frame
-    for lang in ("en", "tr", "es", "pt", "de", "fr", "hu", "ru", "ar", "zh", "ja"):
+    for lang in ("en", "tr", "es", "pt", "de", "fr", "hu", "pl", "ru", "ar", "zh", "ja"):
         loc = (SRC / "i18n" / "locales" / f"{lang}.ts").read_text(encoding="utf-8")
         assert '"clipend.end"' in loc and '"clipend.left"' in loc and "{s}" in loc.split('"clipend.left"')[1][:80]

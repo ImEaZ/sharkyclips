@@ -1,4 +1,4 @@
-"""1.2.74: the website (docs/sitegen -> docs/site) in 11 languages."""
+"""1.2.74: the website (docs/sitegen -> docs/site) in 12 languages."""
 
 from __future__ import annotations
 
@@ -37,16 +37,16 @@ def test_every_language_has_every_text():
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     texts = mod.load_texts()
-    assert sorted(texts) == sorted(["en", "tr", "es", "pt", "de", "fr", "hu", "ru", "ar", "zh", "ja"])
+    assert sorted(texts) == sorted(["en", "tr", "es", "pt", "de", "fr", "hu", "pl", "ru", "ar", "zh", "ja"])
     assert mod.check_texts(texts) == []
 
 
 def test_all_pages_are_written_with_alternates(site):
     mod, out = site
     pages = sorted(p.relative_to(out).as_posix() for p in out.rglob("*.html"))
-    assert len(pages) == 11 * 8 + 1  # 8 pages per language + 404
+    assert len(pages) == 12 * 8 + 1  # 8 pages per language + 404
     sitemap = (out / "sitemap.xml").read_text(encoding="utf-8")
-    assert sitemap.count("<loc>") == 88 and 'hreflang="x-default"' in sitemap
+    assert sitemap.count("<loc>") == 96 and 'hreflang="x-default"' in sitemap
     assert "Sitemap: https://utkualsir.github.io/sharkyclips-site/sitemap.xml" in (out / "robots.txt").read_text(encoding="utf-8")
     home = (out / "index.html").read_text(encoding="utf-8")
     for lang in ("en", "tr", "pt-BR", "zh-Hans", "ar", "x-default"):
@@ -113,7 +113,7 @@ def test_hero_shows_kick_promise_and_the_demo_video_first(site):
     video = re.search(r"<video\b[^>]*>", hero).group(0)
     for attr in ("autoplay", "muted", "loop", "playsinline", "controls", 'poster="img/demo-poster.webp"'):
         assert attr in video, attr
-    assert hero.count('<track kind="captions"') == 11 and 'srclang="en" label="English" src="img/demo-en.vtt" default' in hero
+    assert hero.count('<track kind="captions"') == 12 and 'srclang="en" label="English" src="img/demo-en.vtt" default' in hero
     for code in mod.CODES:
         vtt = (out / "img" / f"demo-{code}.vtt").read_text(encoding="utf-8")
         assert vtt.startswith("WEBVTT") and vtt.count("-->") == len(mod.DEMO_CUES)

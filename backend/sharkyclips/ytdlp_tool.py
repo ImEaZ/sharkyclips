@@ -123,13 +123,14 @@ def _reload() -> None:
     importlib.invalidate_caches()
 
 
-def update(timeout: float = 300.0) -> dict:
-    """pip-install the newest yt-dlp (+ its YouTube challenge solver) into the app's own Python."""
+def update(timeout: float = 300.0, extras: str = "default,curl-cffi") -> dict:
+    """pip-install the newest yt-dlp (+ its YouTube challenge solver, + curl_cffi for impersonation)
+    into the app's own Python."""
     from . import procs
 
     before = version()
     cmd = [sys.executable, "-m", "pip", "install", "--upgrade", "--quiet", "--disable-pip-version-check",
-           "yt-dlp[default]"]
+           f"yt-dlp[{extras}]"]
     try:
         res = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, **procs.no_window())
     except subprocess.TimeoutExpired:
@@ -141,3 +142,34 @@ def update(timeout: float = 300.0) -> dict:
     _reload()
     after = version()
     return {"before": before, "after": after, "changed": before != after}
+
+
+# --------------------------------------------------------------------------- 1.2.95: quiet update on start
+
+
+def auto_update(busy=lambda: False, now: float | None = None) -> dict | None:
+    """Once a day, on server start: the newest yt-dlp (+ curl_cffi for impersonation, which Kick wants),
+    quietly, never while a download runs. Sites change often; an old yt-dlp was one cause of #37."""
+    import os
+    import time
+
+    from .ui import console
+
+    if os.environ.get("SHARKYCLIPS_YTDLP_AUTOUPDATE") == "0" or busy():
+        return None
+    t = now if now is not None else time.time()
+    try:
+        last = float(config.get("ytdlp_checked_at") or 0)
+    except (TypeError, ValueError):
+        last = 0.0
+    if t - last < 24 * 3600:
+        return None
+    config.update(ytdlp_checked_at=t)
+    try:
+        res = update(extras="default,curl-cffi")
+    except Exception as exc:  # noqa: BLE001 - offline / no pip: the old one keeps working
+        console.print(f"[dim]Download tool: no update ({str(exc)[:120]})[/]")
+        return None
+    console.print(f"Download tool (yt-dlp): {res['before']} -> {res['after']}" if res["changed"]
+                  else f"Download tool (yt-dlp) is current: {res['after']}")
+    return res

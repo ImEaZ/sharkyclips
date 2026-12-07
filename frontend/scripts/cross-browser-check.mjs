@@ -24,7 +24,7 @@ const fx = await isolate(base, H, { project: pid }); // 1.2.94: put back at the 
 const P = encodeURIComponent(pid);
 const quick = process.env.CB_QUICK === "1";
 const BROWSERS = (process.env.CB_BROWSERS || "chrome,msedge,firefox").split(",");
-const LANGS = ["en", "tr", "es", "pt", "de", "fr", "hu", "ru", "ar", "zh", "ja"];
+const LANGS = ["en", "tr", "es", "pt", "de", "fr", "hu", "pl", "ru", "ar", "zh", "ja"];
 const SIZES = quick ? [[1280, 720]] : [[1280, 720], [1366, 768], [1440, 900]];
 const SCREENS = [
   ["easy", "#/"], ["easy", `#/p/${P}`], ["easy", "#/library"], ["easy", "#/settings"], ["easy", "#/publish-queue"],

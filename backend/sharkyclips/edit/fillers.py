@@ -20,6 +20,8 @@ DEFAULTS: dict[str, dict[str, list[str]]] = {
            "maybe": ["also", "naja", "halt"]},
     "hu": {"sure": ["ö", "öö", "öh", "őő", "hm", "hmm", "mm", "ee"],
            "maybe": ["hát", "izé", "szóval"]},
+    "pl": {"sure": ["yyy", "eee", "eem", "hmm", "hm", "mmm", "yy", "ee"],
+           "maybe": ["no", "jakby", "wiesz", "znaczy"]},
     "ru": {"sure": ["э", "ээ", "эм", "ээм", "мм", "хм", "а-а"],
            "maybe": ["ну", "вот", "типа", "короче"]},
     "ar": {"sure": ["امم", "ممم", "مم", "ااا", "اا"],

@@ -24,7 +24,7 @@ SR = 16000
 REPO = Path(__file__).resolve().parents[2]
 LOCALES = REPO / "frontend" / "src" / "i18n" / "locales"
 TRIGGERS = REPO / "backend" / "sharkyclips" / "highlights" / "triggers"
-APP_LANGS = ("en", "tr", "de", "hu", "ru", "ar", "zh", "es", "fr", "pt", "ja")
+APP_LANGS = ("en", "tr", "de", "hu", "ru", "ar", "zh", "es", "fr", "pt", "ja", "pl")
 
 
 @pytest.fixture(autouse=True)

@@ -56,6 +56,13 @@ def test_every_version_has_a_translated_summary(lang):
         assert e["summary_lang"] == lang and e["summary"], (lang, e["version"])
 
 
+def test_polish_notes_from_1_2_95_on():
+    """#42: Polish came with 1.2.95; every version from then on has its Polish summary (older ones: English)."""
+    for e in welcome.release_history("pl"):
+        if _semver(e["version"]) >= (1, 2, 95):
+            assert e["summary_lang"] == "pl" and e["summary"], e["version"]
+
+
 def test_turkish_details_are_grouped():
     for e in welcome.release_history("tr"):
         if e["details_lang"] == "tr":

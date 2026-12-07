@@ -8,7 +8,6 @@ import hashlib
 import json
 import os
 import shutil
-import socket
 import threading
 import time
 import wave
@@ -81,10 +80,9 @@ class FakeObs:
 
     def __init__(self, password: str = "pw", ms: int = 754_321):
         self.password, self.ms = password, ms
-        self.sock = socket.socket()
-        self.sock.bind(("127.0.0.1", 0))
-        self.sock.listen(5)
-        self.port = self.sock.getsockname()[1]
+        from testports import listening_socket  # 1.2.95: never an ephemeral port
+
+        self.sock, self.port = listening_socket(5)
         threading.Thread(target=self._serve, daemon=True).start()
 
     def _serve(self):
@@ -348,10 +346,9 @@ def test_parse_irc_and_command():
 
 
 def test_twitch_reader_against_a_fake_irc_server(monkeypatch):
-    srv = socket.socket()
-    srv.bind(("127.0.0.1", 0))
-    srv.listen(1)
-    port = srv.getsockname()[1]
+    from testports import listening_socket  # 1.2.95: never an ephemeral port
+
+    srv, port = listening_socket(1)
     got_join = threading.Event()
 
     def serve():

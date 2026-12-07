@@ -95,6 +95,8 @@ def _json(http, method: str, url: str, **kw) -> dict:
             r = http.request(method, url, timeout=30, **kw)
             if r.status_code in (404, 405):  # 405: Kick closed GET /api/v1/video (Dec 2026, #37)
                 return {}
+            if r.status_code in (401, 403) and "json" in r.headers.get("content-type", ""):
+                return r.json()  # 1.2.95: Kick says why (e.g. subscribers only); a Cloudflare page is retried
             if r.status_code in (429, 500, 502, 503, 504):
                 last = f"HTTP {r.status_code}"
                 time.sleep(1.5 * (attempt + 1))
@@ -238,6 +240,109 @@ def resolve(url: str, http=None) -> dict:
             "webpage_url": f"https://kick.com/{ch.get('slug') or link.channel}/videos/{link.id}",
             "media_url": m3u8, "is_live": bool(v.get("is_live")),
             "categories": [(v.get("category") or {}).get("name")] if v.get("category") else []}
+
+
+# ------------------------------------------------- 1.2.95: current VOD endpoints (#37)
+# Dec 2026: VOD links carry new ids (UUIDv7, "01a2...-...-7..."), the old ids answer 404 and the
+# list moved to web.kick.com/api/v1/channels/<id>/videos (length in seconds). The playback answer's
+# "vod" playlist goes through an ad-insertion proxy (MediaTailor); the VOD page carries the source
+# playlist (stream.kick.com/.../media/hls/master.m3u8, "recording_url"), which has no ads.
+
+_SOURCE_RE = (re.compile(r'recording_url\\*"\s*:\s*\\*"(https?://[^"\\]+?\.m3u8)'),
+              re.compile(r'<meta[^>]+property="og:video"[^>]+content="(https?://[^"]+?\.m3u8)"'),
+              re.compile(r'"contentUrl"\s*:\s*"(https?://[^"]+?\.m3u8)"'))
+
+
+def _videos(http, creator_id) -> list[dict]:
+    data = _json(http, "GET", f"{_web()}/api/v1/channels/{creator_id}/videos")
+    return (data.get("data") or []) if isinstance(data, dict) else []
+
+
+def _old_to_new(http, slug: str, cid, old_id: str) -> str | None:
+    """An old-style VOD id (before Dec 2026) -> today's id, matched by the stream's start time."""
+    old = _json(http, "GET", f"{_site()}/api/v2/channels/{slug}/videos")
+    entries = old if isinstance(old, list) else (old.get("data") or []) if isinstance(old, dict) else []
+    start = next((e.get("start_time") for e in entries if ((e.get("video") or {}).get("uuid") or "") == old_id), None)
+    if not start:
+        return None
+    key = start.replace(" ", "T")[:19]
+    return next((v["id"] for v in _videos(http, cid) if str(v.get("start_time") or "")[:19] == key), None)
+
+
+def vod(url: str, http=None) -> dict:
+    """A VOD's facts (yt-dlp-like keys, "_playback" = Kick's playback answer), or a clear error."""
+    link = parse(url)
+    if link is not None and link.kind == "vod" and not link.channel:
+        link = parse(canonical(url, http))
+    if link is None or link.kind != "vod":
+        raise SharkyClipsError("That isn't a Kick VOD link.", "Open the VOD on kick.com and copy its address.")
+    http = http or _http()
+    pb = _playback(http, link.id)
+    err = pb.get("data") if isinstance(pb.get("data"), dict) else {}
+    if str(err.get("type", "")).upper() in ("FORBIDDEN", "UNAUTHORIZED", "SUBSCRIBERS_ONLY"):
+        raise SharkyClipsError("This Kick VOD is for subscribers only.",
+                               "Sign in to Kick in your browser with a subscribed account and pick that browser in "
+                               "Settings (Downloads), or download the video yourself and import the file.",
+                               code="vod_subscriber_only")
+    vs = pb.get("video_session") or {}
+    slug = link.channel
+    if not vs.get("video_id"):
+        if slug:
+            new = _old_to_new(http, slug, _channel(http, slug)["id"], link.id)
+            if new and new != link.id:
+                return vod(f"https://kick.com/{slug}/videos/{new}", http)
+        raise SharkyClipsError("Kick has no video with that link (deleted, expired or an old link).",
+                               "Kick keeps VODs for a limited time. Open the VOD on kick.com again and copy its "
+                               "address.", code="vod_gone")
+    cid = vs.get("creator_id")
+    entry = next((v for v in _videos(http, cid) if str(v.get("id")) == link.id), {}) if cid else {}
+    if entry.get("status") not in (None, "public"):
+        raise SharkyClipsError("This Kick VOD is for subscribers only.",
+                               "Sign in to Kick in your browser with a subscribed account and pick that browser in "
+                               "Settings (Downloads), or download the video yourself and import the file.",
+                               code="vod_subscriber_only")
+    ch = entry.get("channel") or {}
+    slug = slug or ch.get("slug")
+    cat = (entry.get("category") or {}).get("name") or vs.get("video_content_type")
+    return {"id": link.id, "title": entry.get("title") or vs.get("video_title") or link.id,
+            "duration": float(entry.get("duration") or vs.get("video_duration") or 0) or None,
+            "uploader": ch.get("username") or vs.get("video_series") or slug, "uploader_id": slug,
+            "upload_date": _date((entry.get("start_time") or "")[:10] or None), "extractor_key": "KickVOD",
+            "webpage_url": f"https://kick.com/{slug}/videos/{link.id}" if slug else url,
+            "is_live": bool(entry.get("is_live")) or vs.get("video_stream_status") == "live",
+            "categories": [cat] if cat else [], "start_time": entry.get("start_time"),
+            "recording_url": entry.get("recording_url") or "", "_playback": pb}
+
+
+def vod_playlists(info: dict, playback: dict, http=None) -> list[tuple[str, str]]:
+    """[(name, playlist url)] best first: the source (no ads) from the list / VOD page / thumbnails
+    folder, then the playback playlist (ad proxy: its ads are removed by vodfetch)."""
+    http = http or _http()
+    out: list[tuple[str, str]] = []
+
+    def add(name: str, u: str | None) -> None:
+        if u and u not in [x[1] for x in out]:
+            out.append((name, u))
+
+    add("kick-source", info.get("recording_url"))
+    page = info.get("webpage_url") or ""
+    if is_kick(page):
+        try:
+            r = http.get(page.replace("https://kick.com", _site()), timeout=30, headers={"Accept": "text/html"})
+            text = r.text if r.status_code == 200 else ""
+        except Exception:  # noqa: BLE001
+            text = ""
+        for rx in _SOURCE_RE:
+            m = rx.search(text)
+            if m:
+                add("kick-source", m.group(1))
+                break
+    pu = playback.get("playback_url") or {}
+    thumb = str(pu.get("thumbnail") or "")
+    if "/media/thumbnails/" in thumb:
+        add("kick-source", thumb.split("/media/thumbnails/")[0] + "/media/hls/master.m3u8")
+    add("kick-playback", pu.get("vod"))
+    return out
 
 
 # --------------------------------------------------------------- chat replay

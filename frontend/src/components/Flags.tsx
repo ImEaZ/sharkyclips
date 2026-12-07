@@ -98,6 +98,13 @@ export function Flag({ code, size = 18 }: { code: string; size?: number }) {
           <rect y="13.33" width="30" height="6.67" fill="#436F4D" />
         </svg>
       );
+    case "pl":
+      return (
+        <svg {...common}>
+          <rect width="30" height="20" fill="#fff" stroke="#ddd" strokeWidth="0.6" />
+          <rect y="10" width="30" height="10" fill="#DC143C" />
+        </svg>
+      );
     default:
       return null;
   }

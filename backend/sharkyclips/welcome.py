@@ -105,11 +105,11 @@ def changelog_entry(version: str, lang: str = "en", path: Path = CHANGELOG) -> d
 # Group headings of the release notes, in every UI language (### New / ### Yeni / ...).
 GROUPS = ("new", "improved", "fixed")
 GROUP_HEADINGS = {
-    "new": ("new", "yeni", "nuevo", "novo", "новое", "neu", "nouveau", "جديد", "新功能", "新機能", "új"),
+    "new": ("new", "yeni", "nuevo", "novo", "новое", "neu", "nouveau", "جديد", "新功能", "新機能", "új", "nowości"),
     "improved": ("improved", "iyileştirmeler", "mejoras", "melhorias", "улучшения", "verbessert", "améliorations",
-                 "تحسينات", "改进", "改善", "fejlesztések"),
+                 "تحسينات", "改进", "改善", "fejlesztések", "ulepszenia"),
     "fixed": ("fixed", "düzeltmeler", "correcciones", "correções", "исправления", "behoben", "corrections",
-              "إصلاحات", "修复", "修正", "javítások"),
+              "إصلاحات", "修复", "修正", "javítások", "poprawki"),
 }
 
 

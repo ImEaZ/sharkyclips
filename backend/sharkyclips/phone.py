@@ -52,6 +52,11 @@ TEXT = {
            "uploading": "⬆ Feltöltés…", "planned": "📅 Ütemezve: {when}", "skipped": "✖ Kihagyva",
            "done": "Már elintézve.", "too_big": "A videó túl nagy a Telegramhoz: nézd meg a gépen.",
            "test": "Teszt a SharkyClipstől 🦈 Minden működik."},
+    "pl": {"upload": "⬆ Wyślij", "plan": "📅 Zaplanuj", "skip": "✖ Pomiń", "watch": "▶ Obejrzyj",
+           "viral": "Viral", "hello": "SharkyClips połączony. Tutaj pojawią się gotowe klipy.",
+           "uploading": "⬆ Wysyłanie…", "planned": "📅 Zaplanowano: {when}", "skipped": "✖ Pominięto",
+           "done": "Już załatwione.", "too_big": "Film jest za duży na Telegram: obejrzyj go na komputerze.",
+           "test": "Test od SharkyClips 🦈 Wszystko działa."},
     "ru": {"upload": "⬆ Загрузить", "plan": "📅 В план", "skip": "✖ Пропустить", "watch": "▶ Смотреть",
            "viral": "Вирусность", "hello": "SharkyClips подключён. Готовые клипы будут приходить сюда.",
            "uploading": "⬆ Загружается…", "planned": "📅 В плане: {when}", "skipped": "✖ Пропущено",
@@ -74,7 +79,7 @@ LABELS = {  # analyze.viral_label codes in the UI language
     "en": {"low": "low", "medium": "medium", "high": "high", "very_high": "very high"},
     "tr": {"low": "düşük", "medium": "orta", "high": "yüksek", "very_high": "çok yüksek"},
     "de": {"low": "niedrig", "medium": "mittel", "high": "hoch", "very_high": "sehr hoch"},
-    "hu": {"low": "alacsony", "medium": "közepes", "high": "magas", "very_high": "nagyon magas"},
+    "hu": {"low": "alacsony", "medium": "közepes", "high": "magas", "very_high": "nagyon magas"}, "pl": {"low": "niski", "medium": "średni", "high": "wysoki", "very_high": "bardzo wysoki"},
     "ru": {"low": "низкая", "medium": "средняя", "high": "высокая", "very_high": "очень высокая"},
     "ar": {"low": "منخفض", "medium": "متوسط", "high": "مرتفع", "very_high": "مرتفع جدًا"},
     "zh": {"low": "低", "medium": "中", "high": "高", "very_high": "很高"},
@@ -110,9 +115,64 @@ def _base() -> str:
 
 
 def _http():
+    """1.2.95 (#43): a session that uses the proxy from Settings > Phone (config "telegram_proxy":
+    http://host:port, socks5://host:port), else the system proxy (requests reads it on Windows too)."""
     import requests
 
-    return requests
+    s = requests.Session()
+    proxy = proxy_setting()
+    if proxy:
+        s.proxies.update({"http": proxy, "https": proxy})
+        s.trust_env = False
+    return s
+
+
+def proxy_setting() -> str:
+    return str(config.get("telegram_proxy") or "").strip()
+
+
+def system_proxy() -> str | None:
+    import urllib.request
+
+    try:
+        p = urllib.request.getproxies()
+    except Exception:  # noqa: BLE001
+        return None
+    return p.get("https") or p.get("http")
+
+
+def network_error(exc: BaseException) -> SharkyClipsError:
+    """#43: why Telegram can't be reached, with what helps (no internet / blocked here / TLS checked by
+    something on the PC / the proxy). The rest of SharkyClips keeps working either way."""
+    import requests
+
+    text = f"{type(exc).__name__}: {exc}".lower()
+    proxy = proxy_setting()
+    if isinstance(exc, requests.exceptions.ProxyError) or (proxy and "proxy" in text):
+        return SharkyClipsError("SharkyClips couldn't connect through your proxy to Telegram.",
+                                "Check the proxy address in Settings > Phone (e.g. http://127.0.0.1:8080), or clear it.",
+                                code="tg_proxy")
+    if "socks" in text and "missing dependencies" in text:
+        return SharkyClipsError("A SOCKS proxy needs one more part.",
+                                "Use an http:// proxy address, or install PySocks: python -m pip install PySocks",
+                                code="tg_proxy")
+    if isinstance(exc, requests.exceptions.SSLError) or "certificate" in text or "ssl" in text:
+        return SharkyClipsError("Something on this PC or network checks the secure connection to Telegram "
+                                "(an antivirus, a firewall or a company network).",
+                                "Allow api.telegram.org in that program, or use a proxy (Settings > Phone).",
+                                code="tg_tls")
+    if "getaddrinfo" in text or "name resolution" in text or "nameresolution" in text or "nodename" in text:
+        return SharkyClipsError("This network can't find Telegram (api.telegram.org).",
+                                "Check the internet connection. If other sites work, Telegram may be blocked on this "
+                                "network or in your country: set a proxy in Settings > Phone.", code="tg_blocked")
+    if isinstance(exc, (requests.exceptions.ConnectTimeout, requests.exceptions.ConnectionError,
+                        requests.exceptions.Timeout)):
+        return SharkyClipsError("Telegram doesn't answer from this network.",
+                                "If other sites work, Telegram is probably blocked on this network or in your country: "
+                                "set a proxy in Settings > Phone (or turn on your VPN). Everything else in "
+                                "SharkyClips keeps working.", code="tg_blocked")
+    return SharkyClipsError("Couldn't reach Telegram.", "Check the internet connection and try again.",
+                            code="tg_network")
 
 
 _lock = threading.RLock()
@@ -140,8 +200,8 @@ def call(method: str, token: str | None = None, http_timeout: float = 20, files:
             res = _http().post(f"{_base()}/bot{tok}/{method}", data=params, files=files, timeout=http_timeout)
         else:
             res = _http().post(f"{_base()}/bot{tok}/{method}", json=params, timeout=http_timeout)
-    except Exception as exc:  # noqa: BLE001 - no internet
-        raise SharkyClipsError("Couldn't reach Telegram.", "Check the internet connection and try again.") from exc
+    except Exception as exc:  # noqa: BLE001 - no internet / blocked / proxy (#43: says which)
+        raise network_error(exc) from exc
     try:
         data = res.json()
     except ValueError:
@@ -163,7 +223,8 @@ def status() -> dict:
     return {"configured": bool(d.get("token")), "paired": bool(d.get("chat_id")), "bot": d.get("bot"),
             "chat": d.get("chat_name"), "link": d.get("link") if not d.get("chat_id") else None,
             "send": config.get("phone_send") is not False, "send_top": int(config.get("phone_send_top") or 3),
-            "protection": secretstore.protection(secret_path()) if secret_path().is_file() else None}
+            "protection": secretstore.protection(secret_path()) if secret_path().is_file() else None,
+            "proxy": proxy_setting(), "system_proxy": bool(system_proxy())}
 
 
 def set_token(token: str) -> dict:

@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import socket
 
 import pytest
 
@@ -70,10 +69,10 @@ def test_cli_parser_has_launch_and_model_download():
 
 
 def test_port_helpers():
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        s.listen(1)
-        busy = s.getsockname()[1]
+    from testports import listening_socket  # 1.2.95: never an ephemeral port (full-suite flake)
+
+    s, busy = listening_socket(1)
+    with s:
         assert cli._port_free(busy) is False
         assert cli._sharkyclips_version_at(busy, timeout=0.3) is None
 

@@ -31,7 +31,7 @@ OPENERS = {
     "en": {"a", "an", "the", "my", "your", "his", "her", "our", "their", "to", "of", "in", "on", "at", "for",
            "with", "this", "that", "very", "so", "no", "not"},
     "de": {"der", "die", "das", "ein", "eine", "einen", "mein", "dein", "zu", "im", "am", "sehr", "kein"},
-    "hu": {"a", "az", "egy", "nem", "nagyon"},
+    "hu": {"a", "az", "egy", "nem", "nagyon"}, "pl": {"i", "w", "z", "na", "nie", "to", "się", "bardzo"},
     "ru": {"в", "на", "с", "к", "по", "не", "о", "у", "за", "от", "из", "до", "очень"},
 }
 _NUM = re.compile(r"^\d+([.,:]\d+)?%?$")
@@ -143,7 +143,7 @@ def split_lines(card: list[dict], lang: str | None, max_chars: int, max_lines: i
 # Speaker colours (#RRGGBB): me = the style's own colour; friends get these.
 SPEAKER_COLORS = {"f1": "#7FD6FF", "f2": "#FF9ED8", "f3": "#B8F27A", "f4": "#FFC46B"}
 DEFAULT_NAMES = {
-    "en": ("Me", "Friend"), "tr": ("Ben", "Arkadaş"), "de": ("Ich", "Freund"), "hu": ("Én", "Barát"),
+    "en": ("Me", "Friend"), "tr": ("Ben", "Arkadaş"), "de": ("Ich", "Freund"), "hu": ("Én", "Barát"), "pl": ("Ja", "Kumpel"),
     "ru": ("Я", "Друг"), "ar": ("أنا", "صديق"), "zh": ("我", "朋友"),
 }
 

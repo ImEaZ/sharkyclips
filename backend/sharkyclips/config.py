@@ -31,6 +31,8 @@ DEFAULTS: dict[str, Any] = {
     "transcribe_model": "auto",
     "download_max_height": 1080,
     # 1.2.78 YouTube links: the sign-in of your own browser for YouTube's bot check (ytdlp_tool.py)
+    "vod_cookies_browser": "auto",  # 1.2.95: Kick / Twitch sign-in: auto | none | chrome | edge | opera | operagx | brave | vivaldi | firefox
+    "telegram_proxy": "",  # 1.2.95 (#43): http://host:port or socks5://host:port, only for Telegram
     "ytdlp_cookies_browser": "",  # "" | firefox | chrome | edge | brave | opera | vivaldi | chromium
     "ytdlp_cookies_file": "",  # or a cookies.txt (Netscape format)
     # Extra highlight trigger words per language, merged with the built-in lists.

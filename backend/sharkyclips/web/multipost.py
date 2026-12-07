@@ -1564,7 +1564,7 @@ MANUAL_NOTE = {
     "en": ("Time to post on Instagram", "\"{title}\" is ready: copy the caption and post it from the Instagram app."),
     "tr": ("Instagram'da paylaşma zamanı", "\"{title}\" hazır: açıklamayı kopyala ve Instagram uygulamasından paylaş."),
     "de": ("Zeit für Instagram", "\"{title}\" ist bereit: Text kopieren und in der Instagram-App posten."),
-    "hu": ("Ideje posztolni az Instagramra", "\"{title}\" kész: másold ki a szöveget, és posztold az Instagram appból."),
+    "hu": ("Ideje posztolni az Instagramra", "\"{title}\" kész: másold ki a szöveget, és posztold az Instagram appból."), "pl": ("Czas na post na Instagramie", "\"{title}\" jest gotowy: skopiuj tekst i opublikuj go w aplikacji Instagram."),
     "ru": ("Пора публиковать в Instagram", "«{title}» готов: скопируйте подпись и опубликуйте из приложения Instagram."),
     "ar": ("حان وقت النشر على Instagram", "\"{title}\" جاهز: انسخ الوصف وانشره من تطبيق Instagram."),
     "zh": ("该发 Instagram 了", "“{title}”已准备好：复制文案，在 Instagram 应用中发布。"),

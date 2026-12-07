@@ -36,7 +36,7 @@ LABELS = {
     "en": {"formula": "FORMULA", "definition": "DEFINITION", "steps": "STEPS"},
     "tr": {"formula": "FORMÜL", "definition": "TANIM", "steps": "ADIMLAR"},
     "de": {"formula": "FORMEL", "definition": "DEFINITION", "steps": "SCHRITTE"},
-    "hu": {"formula": "KÉPLET", "definition": "DEFINÍCIÓ", "steps": "LÉPÉSEK"},
+    "hu": {"formula": "KÉPLET", "definition": "DEFINÍCIÓ", "steps": "LÉPÉSEK"}, "pl": {"formula": "WZÓR", "definition": "DEFINICJA", "steps": "KROKI"},
     "ru": {"formula": "ФОРМУЛА", "definition": "ОПРЕДЕЛЕНИЕ", "steps": "ШАГИ"},
     "ar": {"formula": "صيغة", "definition": "تعريف", "steps": "خطوات"},
     "zh": {"formula": "公式", "definition": "定义", "steps": "步骤"},

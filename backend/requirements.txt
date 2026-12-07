@@ -1,7 +1,7 @@
 # SharkyClips core dependencies (all free & open source).
 # NVIDIA GPU users: also install requirements-nvidia.txt (or just run `python cli.py doctor`).
 faster-whisper>=1.2.1
-yt-dlp[default]>=2026.11.23
+yt-dlp[default,curl-cffi]>=2026.11.23   # 1.2.95: curl-cffi = browser-like TLS, needed for Kick (Cloudflare)
 numpy>=2.5.5
 psutil>=7.2.2
 rich>=15.0.0

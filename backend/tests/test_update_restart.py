@@ -9,40 +9,18 @@ from __future__ import annotations
 
 import json
 import os
-import random
 import shutil
-import socket
 import subprocess
 import sys
-import time
 import urllib.request
 from pathlib import Path
 
 import psutil
 import pytest
+from testports import free_port, wait_until
 
 BACKEND = Path(__file__).resolve().parents[1]
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
-
-
-def _free_port() -> int:
-    """A free port OUTSIDE the OS's ephemeral range (Windows / macOS 49152+, Linux 32768+).
-
-    bind(port 0) hands out an ephemeral port: the same pool every outgoing connection takes its
-    local port from. The server needs ~10 s (more under a full parallel suite) before it binds,
-    and in that gap another test's client could take the port (or leave it in TIME_WAIT): the
-    server then quit at once with "Port ... is used by another program" and the test waited 90 s
-    for an answer that never came (the full-suite flake)."""
-    rng = random.Random()
-    for _ in range(200):
-        port = rng.randrange(20000, 30000)
-        with socket.socket() as s:
-            try:
-                s.bind(("127.0.0.1", port))
-            except OSError:
-                continue
-            return port
-    raise RuntimeError("no free port in 20000-29999")
 
 
 def _get(port: int, path: str, timeout: float = 2.0) -> dict | None:
@@ -55,16 +33,11 @@ def _get(port: int, path: str, timeout: float = 2.0) -> dict | None:
 
 def _wait(port: int, cond, limit: float = 90.0, proc: subprocess.Popen | None = None,
           log: Path | None = None) -> dict | None:
-    end = time.time() + limit
-    while time.time() < end:
+    def ready():
         st = _get(port, "/api/app")
-        if st is not None and cond(st):
-            return st
-        if proc is not None and proc.poll() is not None:  # the supervisor quit: no use waiting
-            out = log.read_text(encoding="utf-8", errors="replace")[-2000:] if log and log.exists() else ""
-            pytest.fail(f"the server exited with code {proc.returncode} on port {port}:\n{out}")
-        time.sleep(0.5)
-    return None
+        return st if st is not None and cond(st) else None
+
+    return wait_until(port, ready, limit, proc=proc, log=log, every=0.5)
 
 
 @pytest.fixture
@@ -78,7 +51,7 @@ def install(tmp_path):
     (app / "VERSION").write_text("1.2.50\n", encoding="utf-8")
     home = tmp_path / "home"
     home.mkdir()
-    port = _free_port()
+    port = free_port()  # testports.py: outside the ephemeral range
     log = tmp_path / "serve.log"
     env = {**os.environ, "SHARKYCLIPS_HOME": str(home), "SHARKYCLIPS_NO_MIGRATE": "1",
            "SHARKYCLIPS_DOWNLOADS": str(home / "dl"), "SHARKYCLIPS_QUEUE_HOME": str(home / "q"),

@@ -83,7 +83,7 @@ DISCLOSURE = {
     "pt": "A voz em português deste vídeo foi gerada por IA a partir da minha própria voz.",
     "nl": "De Nederlandse stem in deze video is met AI gemaakt op basis van mijn eigen stem.",
     "tr": "Bu videodaki Türkçe ses, kendi sesimden yapay zekâyla üretildi.",
-    "hu": "A videó magyar hangja mesterséges intelligenciával készült a saját hangomból.",
+    "hu": "A videó magyar hangja mesterséges intelligenciával készült a saját hangomból.", "pl": "Polski głos w tym filmie został stworzony przez AI na podstawie mojego własnego głosu.",
     "ru": "Русский голос в этом видео создан ИИ на основе моего собственного голоса.",
     "ar": "الصوت العربي في هذا الفيديو مولَّد بالذكاء الاصطناعي من صوتي أنا.",
     "zh": "本视频中的中文配音由 AI 根据我本人的声音生成。",

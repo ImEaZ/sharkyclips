@@ -4925,6 +4925,8 @@ body { background-image: var(--page-glow); background-repeat: no-repeat; }
 .import-fix { display: grid; gap: 8px; margin-top: 10px; justify-items: start; }
 .import-fix-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .import-fix-row .select { max-width: 260px; }
+.vod-browsers { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 13px; }
+.vod-browsers li { display: flex; align-items: center; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
 
 /* 1.2.78 "No video at hand? Try the sample" under the drop zone */
 .ez-sample { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; }
@@ -4955,3 +4957,10 @@ body { background-image: var(--page-glow); background-repeat: no-repeat; }
 .lib-switch a:hover { color: var(--strong); }
 .lib-switch a[aria-current="page"] { background: var(--select); color: var(--bg); }
 .lib-switch a:focus-visible { outline: none; box-shadow: var(--focus); }
+
+/* 1.2.95 bug report preview (components/BugReport.tsx) */
+.bugrep { display: grid; gap: 6px; min-width: 0; }
+.bugrep h3 { font-size: 13px; margin: 8px 0 0; }
+.bugrep pre { margin: 0; padding: 8px 10px; border-radius: 8px; background: var(--surface-2); font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 160px; overflow: auto; }
+.bugrep .bugrep-log { max-height: 200px; }
+.bugrep-log-toggle { justify-content: flex-start; gap: 8px; }

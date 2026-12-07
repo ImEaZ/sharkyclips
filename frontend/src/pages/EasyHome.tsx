@@ -8,6 +8,7 @@ import { ChannelSource, ConnectChannelCard } from "../components/Channels";
 import { DeleteDialog, useUndoToast } from "../components/Trash";
 import { ProgressBar } from "../components/ui";
 import { ImportFix } from "../components/ImportFix";
+import { codedError } from "../codedError";
 import { AlreadyShared, useSharedBefore } from "../components/SharedBefore";
 import type { HistorySummary } from "../share";
 import { fmtTime } from "../format";
@@ -315,8 +316,8 @@ export default function EasyHome() {
             <div className="notice notice-danger" role="alert">
               <Icon name="alert" />
               <div>
-                <div className="notice-title">{error.message}</div>
-                {error.hint && <div className="muted">{error.hint}</div>}
+                <div className="notice-title">{codedError(t, error.code, error.message).message}</div>
+                {codedError(t, error.code, error.message, error.hint).hint && <div className="muted">{codedError(t, error.code, error.message, error.hint).hint}</div>}
                 <ImportFix code={error.code} onRetry={lastLink.current ? () => void start(lastLink.current) : undefined} onPickFile={() => input.current?.click()} />
               </div>
             </div>

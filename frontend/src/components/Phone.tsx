@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useState } from "react";
 import { ApiError, phoneApi, type PhoneStatus, type PhoneView } from "../api";
+import { codedError } from "../codedError";
 import { useI18n } from "../i18n";
 import { useMeta } from "../meta";
 import { useToast } from "../toast";
@@ -9,11 +10,21 @@ import { CopyButton, Toggle } from "./ui";
 
 const BOTFATHER = "https://t.me/BotFather";
 
+/** 1.2.95 (#43): "Telegram can't be reached" says why, in the UI language. */
+function useErrText() {
+  const { t } = useI18n();
+  return (e: ApiError) => {
+    const r = codedError(t, e.code, e.message, e.hint);
+    return { text: r.message, hint: r.hint };
+  };
+}
+
 // =========================================================================== phone (Telegram)
 
 /** Guided Telegram bot setup: 1) create a bot, 2) paste its token, 3) tap Start in the bot. */
 export function PhoneConnect({ status, onStatus, compact }: { status: PhoneStatus | null; onStatus: (s: PhoneStatus) => void; compact?: boolean }) {
   const { t } = useI18n();
+  const errText = useErrText();
   const toast = useToast();
   const meta = useMeta();
   const [token, setToken] = useState("");
@@ -46,7 +57,7 @@ export function PhoneConnect({ status, onStatus, compact }: { status: PhoneStatu
       onStatus(await fn());
       if (ok) toast({ kind: "ok", text: ok });
     } catch (e) {
-      if (e instanceof ApiError) toast({ kind: "err", text: e.message, hint: e.hint });
+      if (e instanceof ApiError) toast({ kind: "err", ...errText(e) });
     } finally {
       setBusy(false);
     }
@@ -126,6 +137,9 @@ export function PhoneConnect({ status, onStatus, compact }: { status: PhoneStatu
 /** Pro settings card: Telegram + the approval page on the Wi-Fi (+ Tailscale for away from home). */
 export function PhoneCard() {
   const { t } = useI18n();
+  const errText = useErrText();
+  const proxyId = useId();
+  const [proxy, setProxy] = useState<string | null>(null);
   const meta = useMeta();
   const toast = useToast();
   const [view, setView] = useState<PhoneView | null>(null);
@@ -137,7 +151,7 @@ export function PhoneCard() {
     try {
       setView(await phoneApi.set(body));
     } catch (e) {
-      if (e instanceof ApiError) toast({ kind: "err", text: e.message, hint: e.hint });
+      if (e instanceof ApiError) toast({ kind: "err", ...errText(e) });
     }
   };
   if (!view) return null;
@@ -154,6 +168,33 @@ export function PhoneCard() {
           <span className="field-label">{t("phone.telegram")}</span>
           <PhoneConnect status={p} onStatus={onStatus} />
         </div>
+        {meta?.is_local && (
+          <div className="field">
+            <label htmlFor={proxyId} className="field-label">{t("phone.proxy")}</label>
+            <form
+              className="lan-pin-row"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void save({ proxy: (proxy ?? p.proxy ?? "").trim() }).then(() => setProxy(null));
+              }}
+            >
+              <input
+                id={proxyId}
+                className="input mono"
+                dir="ltr"
+                autoComplete="off"
+                spellCheck={false}
+                placeholder="socks5://127.0.0.1:1080"
+                value={proxy ?? p.proxy ?? ""}
+                onChange={(e) => setProxy(e.target.value)}
+              />
+              <button className="btn btn-sm" type="submit" disabled={proxy === null || proxy.trim() === (p.proxy ?? "")}>
+                {t("common.save")}
+              </button>
+            </form>
+            <span className="field-hint">{p.system_proxy ? t("phone.proxy_system") : t("phone.proxy_hint")}</span>
+          </div>
+        )}
         {p.paired && (
           <div className="toggle-line">
             <span>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { YoutubeLinksCard } from "../components/ImportFix";
+import { VodLinksCard, YoutubeLinksCard } from "../components/ImportFix";
 import { CaptionWordsCard } from "../components/CaptionWords";
 import { MyTemplateCard } from "../components/MyTemplate";
 import { useAppState } from "../appstate";
@@ -1002,6 +1002,7 @@ export default function Settings() {
             </section>
 
             <YoutubeLinksCard />
+            <VodLinksCard />
 
             <CaptionWordsCard />
 

@@ -47,7 +47,14 @@ export function scrub(text: string): string {
 
 export type FeedbackKind = "bug" | "idea";
 
-export function feedbackUrl(kind: FeedbackKind, error?: string | null): string {
+/** 1.2.95: what the server fills in by itself (GET /api/feedback/report, masked there), shown first. */
+export interface BugReport {
+  details: string;
+  log: string;
+  hardware: string;
+}
+
+export function feedbackUrl(kind: FeedbackKind, error?: string | null, report?: BugReport | null): string {
   const p = new URLSearchParams();
   if (kind === "idea") {
     p.set("template", "feature_request.yml");
@@ -61,14 +68,30 @@ export function feedbackUrl(kind: FeedbackKind, error?: string | null): string {
   p.set("os", info.system || browserSystem());
   p.set("source", "app");
   const msg = error ? scrub(error) : "";
-  if (msg) {
-    p.set("title", `Error: ${msg.slice(0, 80)}`);
-    p.set("what", `The app showed this error:\n\n> ${msg}\n\nWhat I was doing when it happened:\n\n`);
-  }
+  if (msg) p.set("title", `Error: ${msg.slice(0, 80)}`);
+  // 1.2.95: "What I was doing" used to stay empty; the last step is filled in now (it stays editable)
+  const doing = report?.details ? `What I was doing when it happened (filled in by SharkyClips):\n\n${report.details}\n\n` : "";
+  if (msg) p.set("what", `The app showed this error:\n\n> ${msg}\n\n${doing || "What I was doing when it happened:\n\n"}`);
+  else if (doing) p.set("what", doing);
+  if (report?.hardware) p.set("hardware", report.hardware.slice(0, 200));
+  if (report?.log) p.set("logs", report.log.slice(-2500));
   return `${REPO_URL}/issues/new?${p.toString()}`;
 }
 
-/** Opens the form in a new tab (must run inside the click, or the browser blocks the tab). */
+type BugHost = (error: string | null) => void;
+let bugHost: BugHost | null = null;
+
+/** 1.2.95: the BugReport dialog registers itself here (shows what is sent before the form opens). */
+export function setBugReportHost(host: BugHost | null): void {
+  bugHost = host;
+}
+
+/** Opens the form in a new tab (must run inside the click, or the browser blocks the tab). A bug report
+ * first shows what SharkyClips fills in (the dialog's own button opens the form). */
 export function openFeedback(kind: FeedbackKind, error?: string | null): void {
+  if (kind === "bug" && bugHost) {
+    bugHost(error ?? null);
+    return;
+  }
   window.open(feedbackUrl(kind, error), "_blank", "noopener,noreferrer");
 }

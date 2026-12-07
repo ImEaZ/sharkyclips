@@ -23,6 +23,9 @@ os.environ["SHARKYCLIPS_NO_MIGRATE"] = "1"  # never touch the real shortcuts / ~
 os.environ["SHARKYCLIPS_PUBLISH_LOOP"] = "0"  # tests tick the publish scheduler themselves
 os.environ["SHARKYCLIPS_LIVE_LOOP"] = "0"  # no watcher / hotkey / chat / Telegram threads in tests
 os.environ["SHARKYCLIPS_LOL_EVENTS"] = "0"  # 1.2.89: no LoL match recorder thread in tests
+os.environ["SHARKYCLIPS_VOD_COOKIES"] = "none"  # 1.2.95: never read a real browser sign-in in tests
+os.environ["SHARKYCLIPS_VOD_CAPTURE"] = "0"  # 1.2.95: no background browser for Kick / Twitch pages
+os.environ["SHARKYCLIPS_YTDLP_AUTOUPDATE"] = "0"  # 1.2.95: no yt-dlp update on server start
 os.environ["SHARKYCLIPS_LOL_DEFAULT_PORT"] = "0"  # never read a real game on 127.0.0.1:2999 from a test
 os.environ.pop("SHARKYCLIPS_TG_ENDPOINT", None)
 os.environ.pop("SHARKYCLIPS_TWITCH_IRC", None)

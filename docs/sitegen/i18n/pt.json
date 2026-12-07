@@ -122,7 +122,7 @@
       {
         "icon": "mute",
         "h": "Bipes, conferidos",
-        "p": "Palavrões são bipados em 11 idiomas, e cada clipe pronto é ouvido de novo."
+        "p": "Palavrões são bipados em 12 idiomas, e cada clipe pronto é ouvido de novo."
       },
       {
         "icon": "share",
@@ -253,14 +253,14 @@
       ],
       [
         "Bipe em palavrões",
-        "Automático em 11 idiomas, e cada clipe é verificado de novo",
+        "Automático em 12 idiomas, e cada clipe é verificado de novo",
         "Não informado",
         "A partir do plano Pro (US$ 29 por mês)",
         "Censura automática de palavras (plano não informado com clareza)"
       ],
       [
         "Idiomas",
-        "11 (app, reconhecimento de fala e legendas)",
+        "12 (app, reconhecimento de fala e legendas)",
         "Não informado para legendas; comandos de voz em inglês",
         "Mais de 25 para legendas",
         "Mais de 90 para legendas"
@@ -310,7 +310,7 @@
         "p": "Vídeo 9:16 com a sua câmera em cima e o jogo embaixo.",
         "items": [
           "Legendas palavra por palavra, também da direita para a esquerda",
-          "Palavrões bipados em 11 idiomas, e cada clipe conferido de novo",
+          "Palavrões bipados em 12 idiomas, e cada clipe conferido de novo",
           "Zoom inteligente, replay instantâneo e balões de chat",
           "Edite pelo texto: apague palavras para cortá-las"
         ],
@@ -393,10 +393,10 @@
       {
         "id": "languages",
         "eyebrow": "Idiomas",
-        "h": "11 idiomas",
+        "h": "12 idiomas",
         "p": "O app, o reconhecimento de fala, os títulos e as legendas.",
         "items": [
-          "English, Türkçe, Español, Português (Brasil), Deutsch, Français, Magyar",
+          "English, Türkçe, Español, Português (Brasil), Deutsch, Français, Magyar, Polski",
           "Русский, العربية (da direita para a esquerda), 中文, 日本語",
           "Os títulos podem estar em outro idioma além do falado",
           "Legendas traduzidas mantendo o tempo"

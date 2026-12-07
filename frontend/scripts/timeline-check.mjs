@@ -10,7 +10,7 @@
 // nogame   a project without match data: the timeline works (clips, peaks, marks), no game lane, no error
 // long     3 hours, 500 events: marks are grouped at full width, zoom / scroll stay smooth (frame times measured)
 // layout   axe (WCAG 2.1 A/AA) on the timeline in 3 presets x dark / light, 1280x800 + 1920x1080, reduced motion,
-//          11 languages: nothing cut off, no sideways scroll
+//          12 languages: nothing cut off, no sideways scroll
 // Prints TL_RESULT={...}; exit code 1 on any problem.
 import { apiHeaders } from "./api-token.mjs";
 import { mkdirSync, readFileSync } from "node:fs";
@@ -328,7 +328,7 @@ if (PARTS.includes("layout")) {
       await ctx.close();
       n++;
     }
-  for (const lang of ["en", "tr", "de", "es", "fr", "pt", "hu", "ru", "ar", "zh", "ja"])
+  for (const lang of ["en", "tr", "de", "es", "fr", "pt", "hu", "pl", "ru", "ar", "zh", "ja"])
     for (const [w, h] of [[1280, 800], [1920, 1080]]) {
       const { ctx, page, errors } = await open(pid, { w, h, lang });
       const title = await page.locator(".mtl-title").textContent();

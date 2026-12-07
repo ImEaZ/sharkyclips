@@ -129,7 +129,7 @@ class _YdlLogger:
     def warning(self, msg: str) -> None:
         from rich.markup import escape
 
-        if "impersonat" in msg:  # Kick works without curl_cffi; the note only worries people
+        if "impersonat" in msg or "Ignoring subtitle tracks" in msg:  # notes that only worry people
             return
 
         console.print(f"[dim]yt-dlp: {escape(msg)}[/]")
@@ -170,10 +170,56 @@ def _download_error(exc: Exception, url: str, used_cookies: bool = False) -> Sha
     return SharkyClipsError(f"Download failed: {text[:500]}", hint, code="download_failed")
 
 
+def _ingest_vod(url: str, vod, max_height: int) -> tuple[Project, dict]:
+    """1.2.95 (#37): a Kick / Twitch VOD through vodfetch (length checked before and after the
+    download, ads removed, other ways tried, resumable)."""
+    from . import vodfetch
+
+    info = vod.info
+    if info.get("is_live"):
+        raise SharkyClipsError("This stream is live right now.",
+                               "Wait until the stream ends and use the VOD/replay URL.", code="vod_live")
+    title = info.get("title") or info.get("id") or "video"
+    project = project_for_id(make_project_id(title, f"url:{info.get('extractor_key')}:{info.get('id')}"))
+    project.dir.mkdir(parents=True, exist_ok=True)
+    way: dict = {}
+    if project.source_path is None:
+        console.print(f"Downloading [bold]{title}[/] (up to {max_height}p, {fmt_time(vod.expected)}) ...")
+        with download_progress() as prog:
+            task = prog.add_task("Downloading", total=None)
+
+            def status(kind: str) -> None:
+                prog.update(task, description="Trying another way" if kind == "other_way" else "Downloading")
+
+            res = vodfetch.fetch(vod, project.dir, max_height, status=status,
+                                 on_progress=lambda done, total: prog.update(task, completed=done, total=total))
+        way = {"download_way": res.way, "download_attempts": res.attempts,
+               **({"ads_removed_s": round(res.ads_removed_s, 1)} if res.ads_removed_s else {})}
+    else:
+        console.print(f"Already downloaded: {project.source_path.name}")
+    return project, {
+        "type": "url", "value": url, "webpage_url": info.get("webpage_url") or url,
+        "extractor": info.get("extractor_key"), "video_id": info.get("id"),
+        "uploader": info.get("uploader"), "upload_date": info.get("upload_date"),
+        "category": next((c for c in info.get("categories") or [] if c), None),
+        "title": title, "expected_duration": vod.expected, **way,
+    }
+
+
 def _ingest_url(url: str) -> tuple[Project, dict]:
-    from . import netguard
+    from . import netguard, vodfetch
 
     netguard.check_public_url(url)  # 1.2.52: no imports from this PC / the local network (SSRF)
+    if vodfetch.handles(url):
+        with download_progress() as prog:
+            prog.add_task("Checking the video", total=None)
+            try:
+                vod = vodfetch.lookup(kick.canonical(url) if kick.is_kick(url) else url)
+            except vodfetch.PathFailed as exc:  # the site's own data didn't answer: the old way below
+                console.print(f"[dim]Couldn't read the VOD's details ({exc}); using yt-dlp.[/]")
+                vod = None
+        if vod is not None:
+            return _ingest_vod(url, vod, int(config.get("download_max_height") or 1080))
     console.print(f"Looking up [cyan]{url}[/] ...")
     lookup = kick.canonical(url) if kick.is_kick(url) else url  # channel links get a clear message
     yt_dlp = require_module("yt_dlp", "yt-dlp[default]")

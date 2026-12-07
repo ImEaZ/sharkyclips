@@ -122,7 +122,7 @@
       {
         "icon": "mute",
         "h": "Bipler, kontrollü",
-        "p": "Küfürler 11 dilde biplenir ve her biten klip yeniden dinlenir."
+        "p": "Küfürler 12 dilde biplenir ve her biten klip yeniden dinlenir."
       },
       {
         "icon": "share",
@@ -253,14 +253,14 @@
       ],
       [
         "Küfür bipleme",
-        "11 dilde otomatik, her klip yeniden kontrol edilir",
+        "12 dilde otomatik, her klip yeniden kontrol edilir",
         "Belirtilmemiş",
         "Pro planından (ayda 29 $)",
         "Otomatik kelime sansürü (plan açıkça belirtilmemiş)"
       ],
       [
         "Diller",
-        "11 (uygulama, konuşma tanıma ve altyazı)",
+        "12 (uygulama, konuşma tanıma ve altyazı)",
         "Altyazı için belirtilmemiş; sesli komutlar İngilizce",
         "Altyazı için 25'ten fazla",
         "Altyazı için 90'dan fazla"
@@ -310,7 +310,7 @@
         "p": "Üstte yüz kameran, altta oyun olan 9:16 video.",
         "items": [
           "Kelime kelime altyazı, sağdan sola diller de",
-          "Küfürler 11 dilde biplenir ve her klip yeniden kontrol edilir",
+          "Küfürler 12 dilde biplenir ve her klip yeniden kontrol edilir",
           "Akıllı yakınlaştırma, anlık tekrar ve sohbet balonları",
           "Metinden kurgu: kelimeleri silerek kes"
         ],
@@ -393,10 +393,10 @@
       {
         "id": "languages",
         "eyebrow": "Diller",
-        "h": "11 dil",
+        "h": "12 dil",
         "p": "Uygulama, konuşma tanıma, başlıklar ve altyazılar.",
         "items": [
-          "English, Türkçe, Español, Português (Brasil), Deutsch, Français, Magyar",
+          "English, Türkçe, Español, Português (Brasil), Deutsch, Français, Magyar, Polski",
           "Русский, العربية (sağdan sola), 中文, 日本語",
           "Başlıklar konuşulandan farklı bir dilde olabilir",
           "Altyazılar zamanlamaları korunarak çevrilir"

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ImportFix } from "../components/ImportFix";
+import { codedError } from "../codedError";
 import { api, type AcceptedOverview, type Job, type ProjectSummary, type QueueView } from "../api";
 import { Icon } from "../components/Icons";
 import { jobLabel, ProgressBar, Toggle, Sep } from "../components/ui";
@@ -203,8 +204,10 @@ function HistoryRow({ job, projects }: { job: Job; projects: Map<string, string>
         </div>
         {job.status === "error" && job.error && (
           <div className="q-error">
-            {job.error.message}
-            {job.error.hint && <div className="muted">{job.error.hint}</div>}
+            {codedError(t, job.error.code, job.error.message).message}
+            {codedError(t, job.error.code, job.error.message, job.error.hint).hint && (
+              <div className="muted">{codedError(t, job.error.code, job.error.message, job.error.hint).hint}</div>
+            )}
             {job.kind === "import" && <ImportFix code={job.error.code ?? null} />}
           </div>
         )}

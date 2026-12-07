@@ -182,8 +182,11 @@ def assist_available() -> bool:
     if now - float(_assist_cache["at"]) > 60:
         from . import assist
 
+        # #45: any installed browser that can fill counts (before: only the picked one, so a default
+        # Firefox hid an installed Chrome / Opera GX and the mode said "needs Chrome, Edge, ...")
         p = assist.pick()
-        _assist_cache.update(at=now, ok=bool(p) and assist.can_fill(p[0]))
+        ok = bool(p) and assist.can_fill(p[0]) or any(assist.can_fill(k) for k in assist.installed())
+        _assist_cache.update(at=now, ok=ok)
     return bool(_assist_cache["ok"])
 
 
@@ -229,7 +232,7 @@ def set_mode(name: str, value: str) -> dict:
     if name not in ("tiktok", "reels") or value not in ("semi", "api", "browser", "assist") or             (value == "browser" and name != "tiktok"):
         raise SharkyClipsError("Unknown platform or mode.")
     if value == "assist" and not assist_available():
-        raise SharkyClipsError("The assisted upload needs Google Chrome, Microsoft Edge, Opera GX or Brave.",
+        raise SharkyClipsError("The assisted upload needs Google Chrome, Microsoft Edge, Opera, Opera GX, Brave or Vivaldi.",
                                "Install one of them, or keep posting by hand.")
     if value == "browser":
         from . import tiktok_browser
@@ -550,6 +553,18 @@ _IG_TEXT = {
            "no_publish": ("Ez a token látja ezt: {account}, de nem posztolhat oda.",
                           "Hozd létre újra a tokent instagram_content_publish engedéllyel (a megtekintésekhez "
                           "instagram_manage_insights is kell).")},
+    "pl": {"bad_token": ("Meta nie przyjęła tego tokenu dostępu.",
+                         "Skopiuj go jeszcze raz w całości (zaczyna się od EAA lub IGAA) i wklej bez zmian."),
+           "no_account": ("Ten token nie ma dostępu do żadnego profesjonalnego konta Instagram.",
+                          "Ustawienia firmy → Użytkownicy systemowi → przypisz konto Instagram (pełny dostęp), "
+                          "a potem utwórz token jeszcze raz z uprawnieniami instagram_basic i "
+                          "instagram_content_publish."),
+           "wrong_account": ("Ten token należy do innego konta: nie może publikować na {account}.",
+                             "Utwórz token dla {account} albo zostaw pole konta puste, aby połączyć własne konto "
+                             "tokenu."),
+           "no_publish": ("Ten token widzi {account}, ale nie może tam publikować.",
+                          "Utwórz token jeszcze raz z uprawnieniem instagram_content_publish (do wyświetleń "
+                          "potrzebne jest też instagram_manage_insights).")},
     "ru": {"bad_token": ("Meta не приняла этот токен доступа.",
                          "Скопируйте его ещё раз целиком (он начинается с EAA или IGAA) и вставьте как есть."),
            "no_account": ("Этот токен не даёт доступа ни к одному профессиональному аккаунту Instagram.",

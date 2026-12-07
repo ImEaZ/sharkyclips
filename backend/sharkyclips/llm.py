@@ -23,6 +23,7 @@ from typing import Any, Callable, Iterator
 
 from . import config, hardware, memory
 from .errors import SharkyClipsError
+from .jsonfix import repair_json
 from .procs import no_window
 from .ui import console
 
@@ -478,14 +479,19 @@ class LLM:
             self.gen_seconds += (resp.get("eval_duration") or 0) / 1e9
             content = resp.get("message", {}).get("content", "")
             soft_errors: list[str] = []
+            cut = resp.get("done_reason") == "length"  # #44: the answer hit num_predict mid-string
             try:
                 data = json.loads(content)
+            except json.JSONDecodeError as exc:
+                data = repair_json(content)  # #44: close the cut-off string / lists / objects
+                cut = cut or data is not None or "Unterminated" in exc.msg or exc.pos >= len(content.rstrip()) - 1
+                if data is None:
+                    last_errors = [f"not valid JSON ({exc.msg})"]
+            if data is not None:
                 last_errors = validate(data, schema)
                 if not last_errors:
                     last_errors = check(data) if check else []
                     soft_errors = soft(data) if soft and not last_errors else []
-            except json.JSONDecodeError as exc:
-                data, last_errors = None, [f"not valid JSON ({exc.msg})"]
             if not last_errors and not soft_errors:
                 return data
             if not last_errors and (best_soft is None or len(soft_errors) < len(best_soft["_soft_errors"])):
@@ -494,6 +500,12 @@ class LLM:
                 return best_soft  # soft problems get one retry; the caller cleans up the rest
             last_errors = last_errors + soft_errors
             self.retries += 1
+            if cut and last_errors:  # #44: more room and a shorter answer, not the same long one again
+                num_predict = min(6000, int(num_predict * 2))
+                messages = messages[:2] + [{"role": "user", "content": (
+                    "Your last answer was too long and got cut off. Answer again with the complete JSON, "
+                    "and keep every text value short (one short sentence at most).")}]
+                continue
             messages = messages[:2] + [
                 {"role": "assistant", "content": content[:4000]},
                 {"role": "user", "content": "Your answer has problems:\n- " + "\n- ".join(last_errors[:12])

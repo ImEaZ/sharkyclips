@@ -477,7 +477,7 @@ TR_FORMAL = re.compile(r"\w+(?:mekte|makta)(?:dır|dir|dırlar|dirler)\b|\w+(?:m
 DESCRIPTION_QUESTIONS = {
     "tr": "\"Sen olsan ne yapardın?\", \"Sizce kim haklıydı?\"",
     "en": "\"What would you have done?\", \"Who was right here?\"",
-    "de": "\"Was hättest du gemacht?\"", "hu": "\"Te mit csináltál volna?\"", "ru": "\"А ты бы что сделал?\"",
+    "de": "\"Was hättest du gemacht?\"", "hu": "\"Te mit csináltál volna?\"", "pl": "\"A ty co byś zrobił?\"", "ru": "\"А ты бы что сделал?\"",
     "ar": "\"ماذا كنت ستفعل؟\"", "zh": "\"换你会怎么做？\"",
     "es": "\"¿Tú qué habrías hecho?\"", "pt": "\"E você, o que teria feito?\"",
     "fr": "\"Et toi, t'aurais fait quoi ?\"", "ja": "\"あなたならどうした？\"",
@@ -805,11 +805,18 @@ def analyze_project(project: Project, out_lang: str | None = None, force: bool =
                     if j is None:
                         raise SharkyClipsError("No earlier AI judgement for this clip.")
                 else:
-                    j = model.json(SYSTEM, _prompt(meta, mode, w, transcript, out_lang, game, facts),
-                                   _schema(lang_name(out_lang)), check=_hard_checker(out_lang),
-                                   soft=_checker(out_lang))
-                    j = _repair(j)
-                    write_json_atomic(cache_file, j)
+                    try:
+                        j = model.json(SYSTEM, _prompt(meta, mode, w, transcript, out_lang, game, facts),
+                                       _schema(lang_name(out_lang)), check=_hard_checker(out_lang),
+                                       soft=_checker(out_lang))
+                        j = _repair(j)
+                        write_json_atomic(cache_file, j)  # a fallback (below) is never cached: tried again later
+                    except SharkyClipsError as exc:
+                        if "invalid answers" not in exc.message:
+                            raise
+                        console.print(f"[yellow]#{c['rank']}: the AI gave no usable answer; safe titles "
+                                      f"instead ({exc.message[:120]})[/]")
+                        j = _neutral_judgement(w, game, mode)  # #44: the clip keeps going
                     cached = False
                 j = dict(j)
                 if mode == "gaming":  # the project's game, never the model's per-clip guess
@@ -825,9 +832,9 @@ def analyze_project(project: Project, out_lang: str | None = None, force: bool =
                 if tfile.is_file() and not force:
                     tw = read_json(tfile)
                 else:
-                    tw = _write_titles(model, meta, mode, w, transcript, out_lang, j, gl, used_titles, fast=fast,
-                                       game=game, facts=facts, bank=bank, mine=mine, strong=strong,
-                                       used_first=first_titles)
+                    tw = _safe_write_titles(model, meta, mode, w, transcript, out_lang, j, gl, used_titles, fast=fast,
+                                            game=game, facts=facts, bank=bank, mine=mine, strong=strong,
+                                            used_first=first_titles)
                     write_json_atomic(tfile, tw)
                     cached = False
                 if not cached:
@@ -1006,6 +1013,38 @@ def _repair(j: dict) -> dict:
     if has_profanity(j["cover_text"]):
         j["cover_text"] = ""
     return j
+
+
+def _neutral_judgement(c: dict, game: dict | None, mode: str) -> dict:
+    """#44: the AI couldn't give a valid answer for this clip (cut-off JSON every time): neutral scores
+    and the clip's own words, so it keeps safe titles instead of being skipped (never cached)."""
+    words = " ".join(str(c.get("text") or "").split()[:14])
+    return {"game_or_topic": (game or {}).get("name") or ("Gaming" if mode == "gaming" else "Video"),
+            "what_happens": words if len(words) >= 10 else "A moment from the video.",
+            "self_contained": True, "moment_type": "other", "funny": 5, "exciting": 5, "useful": 5,
+            "hook_score": 50, "retention_score": 50, "trend_fit_score": 50, "start_shift_s": 0.0,
+            "end_shift_s": 0.0, "hashtags": [], "hook_text": "", "cover_scene": "", "cover_text": "",
+            "fallback": True}
+
+
+def _safe_write_titles(model, meta: dict, mode: str, c: dict, transcript: dict, out_lang: str, j: dict, gl,
+                       used_titles: list[str], **kw) -> dict:
+    """_write_titles, or (#44: the AI kept giving cut-off answers) the safe event / moment titles."""
+    try:
+        return _write_titles(model, meta, mode, c, transcript, out_lang, j, gl, used_titles, **kw)
+    except SharkyClipsError as exc:
+        if "invalid answers" not in exc.message:
+            raise
+        from .titles import quality
+
+        game = kw.get("game") or {}
+        gid = game.get("id") if mode == "gaming" else None
+        console.print(f"[yellow]#{c['rank']}: safe titles (the AI's titles were unusable)[/]")
+        return {"cover_text": "", "hook_text": "", "options": [],
+                **_gate_titles({"titles": [], "checks": {"fallback": True}}, transcript, c, out_lang, gid, gl,
+                               kw.get("facts"), j.get("moment_type"), model=None, what=j.get("what_happens") or "",
+                               champion=quality.champion_in(meta.get("title") or "", gid),
+                               used=kw.get("used_first") or used_titles)}
 
 
 def _clip_lines(transcript: dict, c: dict) -> str:

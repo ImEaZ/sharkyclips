@@ -71,14 +71,14 @@ MONTAGE_ARGS = {
 }
 
 LABELS = {  # fallbacks when there is no LLM
-    "intro": {"tr": "Giriş", "en": "Intro", "de": "Intro", "ru": "Вступление", "hu": "Bevezető",
+    "intro": {"tr": "Giriş", "en": "Intro", "de": "Intro", "ru": "Вступление", "hu": "Bevezető", "pl": "Intro",
               "ar": "مقدمة", "zh": "开场"},
     "outro": {"tr": "İzlediğin için teşekkürler", "en": "Thanks for watching", "de": "Danke fürs Zuschauen",
-              "ru": "Спасибо за просмотр", "hu": "Köszönöm, hogy megnézted", "ar": "شكرًا على المشاهدة",
+              "ru": "Спасибо за просмотр", "hu": "Köszönöm, hogy megnézted", "pl": "Dzięki za oglądanie", "ar": "شكرًا على المشاهدة",
               "zh": "感谢观看"},
     "best_of": {"tr": "En iyi anlar", "en": "Best moments", "de": "Beste Momente", "ru": "Лучшие моменты",
-                "hu": "Legjobb pillanatok", "ar": "أفضل اللحظات", "zh": "精彩时刻"},
-    "clip": {"tr": "Klip", "en": "Clip", "de": "Clip", "ru": "Клип", "hu": "Klip", "ar": "مقطع", "zh": "片段"},
+                "hu": "Legjobb pillanatok", "pl": "Najlepsze momenty", "ar": "أفضل اللحظات", "zh": "精彩时刻"},
+    "clip": {"tr": "Klip", "en": "Clip", "de": "Clip", "ru": "Клип", "hu": "Klip", "pl": "Klip", "ar": "مقطع", "zh": "片段"},
 }
 
 

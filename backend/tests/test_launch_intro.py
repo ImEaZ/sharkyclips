@@ -85,7 +85,7 @@ def test_every_ui_language_has_its_slogan_on_the_splash_and_the_boot_frame():
     splash = SPLASH.read_text(encoding="utf-8")
     index = INDEX.read_text(encoding="utf-8")
     ui = sorted(p.stem for p in LOCALES.glob("*.ts"))
-    assert len(ui) == 11 and set(ui) <= set(languages.codes())
+    assert len(ui) == 12 and set(ui) <= set(languages.codes())
     table = splash[splash.index("var T = {"):splash.index("};", splash.index("var T = {"))]
     boot = index[index.index("var S = {"):index.index("};", index.index("var S = {"))]
     for lang in ui:

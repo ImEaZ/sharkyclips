@@ -122,7 +122,7 @@
       {
         "icon": "mute",
         "h": "Bleeps, checked",
-        "p": "Swear words are bleeped in 11 languages, and every finished clip is listened to again."
+        "p": "Swear words are bleeped in 12 languages, and every finished clip is listened to again."
       },
       {
         "icon": "share",
@@ -253,14 +253,14 @@
       ],
       [
         "Swear-word bleeping",
-        "Automatic in 11 languages, and every clip is checked again",
+        "Automatic in 12 languages, and every clip is checked again",
         "Not stated",
         "From the Pro plan ($29 a month)",
         "Automatic word censoring (plan not clearly stated)"
       ],
       [
         "Languages",
-        "11 (app, speech recognition and subtitles)",
+        "12 (app, speech recognition and subtitles)",
         "Not stated for captions; voice commands in English",
         "More than 25 for captions",
         "More than 90 for captions"
@@ -310,7 +310,7 @@
         "p": "9:16 video with your facecam on top and the game below.",
         "items": [
           "Word-by-word subtitles, also right-to-left",
-          "Swear words bleeped in 11 languages, and every clip checked again",
+          "Swear words bleeped in 12 languages, and every clip checked again",
           "Smart zoom, instant replay and chat bubbles",
           "Edit by text: delete words to cut them"
         ],
@@ -393,10 +393,10 @@
       {
         "id": "languages",
         "eyebrow": "Languages",
-        "h": "11 languages",
+        "h": "12 languages",
         "p": "The app, speech recognition, titles and subtitles.",
         "items": [
-          "English, Türkçe, Español, Português (Brasil), Deutsch, Français, Magyar",
+          "English, Türkçe, Español, Português (Brasil), Deutsch, Français, Magyar, Polski",
           "Русский, العربية (right-to-left), 中文, 日本語",
           "Titles can be in another language than the one spoken",
           "Subtitles translated with their timing kept"

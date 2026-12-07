@@ -38,13 +38,14 @@ _ALL = [
     Language("zh", "中文", "Chinese", False, "zh", "zh-Hans", "CN", "🇨🇳"),
     Language("ja", "日本語", "Japanese", False, "ja", "ja", "JP", "🇯🇵"),
     Language("hu", "Magyar", "Hungarian", False, "hu", "hu", "HU", "🇭🇺"),
+    Language("pl", "Polski", "Polish", False, "pl", "pl", "PL", "🇵🇱"),  # 1.2.95 (#42)
 ]
 
 LANGUAGES: dict[str, Language] = {lang.code: lang for lang in _ALL}
 
 # Codes people / old configs / browsers send that mean one of ours.
 ALIASES = {"pt-br": "pt", "pt_br": "pt", "es-es": "es", "es-419": "es", "es-mx": "es", "es_419": "es",
-           "zh-cn": "zh", "zh-hans": "zh", "zh_cn": "zh", "en-us": "en", "en-gb": "en", "ja-jp": "ja"}
+           "zh-cn": "zh", "zh-hans": "zh", "zh_cn": "zh", "en-us": "en", "en-gb": "en", "ja-jp": "ja", "pl-pl": "pl"}
 
 # Spanish has two variants for titles / hashtags / YouTube locale (config "spanish_variant").
 SPANISH_VARIANTS = {"es-419": ("es-419", "MX"), "es-ES": ("es", "ES")}

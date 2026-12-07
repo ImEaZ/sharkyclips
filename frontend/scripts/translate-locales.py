@@ -27,7 +27,7 @@ NAMES = {
     "pt": "Brazilian Portuguese (use 'você')",
     "fr": "French (use 'tu' like gaming apps do)",
     "ja": "Japanese (polite but short, like a modern app)",
-    "tr": "Turkish", "ru": "Russian", "de": "German (use 'du')", "hu": "Hungarian (use tegező form)",
+    "tr": "Turkish", "ru": "Russian", "de": "German (use 'du')", "hu": "Hungarian (use tegező form)", "pl": "Polish (use 'ty')",
     "ar": "Modern Standard Arabic", "zh": "Simplified Chinese",
 }
 KEEP = ["SharkyClips", "YouTube", "TikTok", "Instagram", "Reels", "Shorts", "Kick", "Twitch", "OBS", "Whisper",

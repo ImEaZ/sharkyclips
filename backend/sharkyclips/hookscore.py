@@ -22,7 +22,7 @@ from .procs import no_window
 STYLES = ("flash", "question", "statement")
 FIRST = 3.0  # seconds of the opening that the hook model looks at
 QUESTION_FALLBACK = {"en": "What happens next?", "tr": "Sonra ne oluyor?", "de": "Was passiert als Nächstes?",
-                     "hu": "Mi történik ezután?", "ru": "Что будет дальше?", "ar": "ماذا سيحدث بعد ذلك؟",
+                     "hu": "Mi történik ezután?", "pl": "Co będzie dalej?", "ru": "Что будет дальше?", "ar": "ماذا سيحدث بعد ذلك؟",
                      "zh": "接下来会发生什么？"}
 
 

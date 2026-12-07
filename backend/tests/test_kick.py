@@ -65,8 +65,8 @@ class FakeKick:
             return _Resp(200, {"id": 77, "slug": "demo", "chatroom": {"id": 5077}, "user": {"username": "Demo"}})
         if url.endswith(f"/api/v1/stream/{VOD}/playback"):
             if self.subscriber_only:
-                return _Resp(200, {"video_session": {"creator_id": "77"}, "playback_url": {"vod": ""}})
-            return _Resp(200, {"video_session": {"creator_id": "77"},
+                return _Resp(200, {"video_session": {"creator_id": "77", "video_id": VOD, "video_duration": 3600}, "playback_url": {"vod": ""}})
+            return _Resp(200, {"video_session": {"creator_id": "77", "video_id": VOD, "video_duration": 3600},
                                "playback_url": {"vod": "https://cdn.example/vod.m3u8"}})
         if url.endswith("/api/v1/channels/77/videos"):
             return _Resp(200, {"data": [{"id": VOD, "title": "Ranked grind", "duration": 3600,
@@ -178,14 +178,26 @@ class _FakeYDL:
 
 
 def test_ingest_falls_back_to_kick_endpoints(fake, monkeypatch):
-    import types
+    """1.2.95 (#37): a Kick VOD is looked up through Kick's own endpoints and downloaded by vodfetch
+    (length checked, ads left out); the project keeps the facts and the way that worked."""
+    from sharkyclips import vodfetch
 
-    monkeypatch.setattr(ingest, "require_module", lambda *a: types.SimpleNamespace(YoutubeDL=_FakeYDL))
-    monkeypatch.setattr(ingest, "require_tool", lambda name: "/usr/bin/ffmpeg")
+    fake.get = lambda url, **k: _Resp(404, {})  # no VOD page: the API facts are enough
+    monkeypatch.setattr(vodfetch, "_http", lambda: fake)
+    seen = {}
+
+    def fetch(vod, project_dir, max_height=1080, **kw):
+        seen["expected"] = vod.expected
+        out = project_dir / "source.mp4"
+        out.write_bytes(b"x" * 10)
+        return vodfetch.Result(out, "kick-source", [{"way": "kick-source", "ok": True}])
+
+    monkeypatch.setattr(vodfetch, "fetch", fetch)
     project, info = ingest._ingest_url(f"https://kick.com/video/{VOD}")
-    assert _FakeYDL.downloaded[-1] == "https://cdn.example/vod.m3u8"
+    assert seen["expected"] == 3600
     assert info["extractor"] == "KickVOD" and info["category"] == "Valorant" and info["uploader"] == "Demo"
     assert info["webpage_url"] == f"https://kick.com/demo/videos/{VOD}"
+    assert info["download_way"] == "kick-source"
     assert project.source_path is not None and project.source_path.name == "source.mp4"
 
 
@@ -254,6 +266,9 @@ def test_project_stuck_on_a_fragment_recovers(fake, monkeypatch, tmp_path):
     monkeypatch.setattr(ingest, "require_module", lambda *a: types.SimpleNamespace(YoutubeDL=_YDL))
     # the 6 s test file stands for a long VOD with some parts missing, not for a wrong video (#37)
     monkeypatch.setattr(ingest, "wrong_video", lambda got, expected: False)
+    from sharkyclips import vodfetch  # 1.2.95: the old yt-dlp way (what runs when Kick's own data doesn't answer)
+
+    monkeypatch.setattr(vodfetch, "handles", lambda url: False)
     got = ingest.ingest(f"https://kick.com/video/{VOD}")
     assert got.id == p.id and _FakeYDL.downloaded == ["https://cdn.example/vod.m3u8"]
     meta = read_json(p.meta_path)

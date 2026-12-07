@@ -122,7 +122,7 @@
       {
         "icon": "mute",
         "h": "Ausgepiept, geprüft",
-        "p": "Schimpfwörter werden in 11 Sprachen ausgepiept, und jeder fertige Clip wird noch einmal angehört."
+        "p": "Schimpfwörter werden in 12 Sprachen ausgepiept, und jeder fertige Clip wird noch einmal angehört."
       },
       {
         "icon": "share",
@@ -253,14 +253,14 @@
       ],
       [
         "Schimpfwörter überpiepen",
-        "Automatisch in 11 Sprachen, jeder Clip wird noch einmal geprüft",
+        "Automatisch in 12 Sprachen, jeder Clip wird noch einmal geprüft",
         "Nicht angegeben",
         "Ab dem Pro-Plan (29 $ im Monat)",
         "Automatische Wortzensur (Plan nicht klar angegeben)"
       ],
       [
         "Sprachen",
-        "11 (App, Spracherkennung und Untertitel)",
+        "12 (App, Spracherkennung und Untertitel)",
         "Für Untertitel nicht angegeben; Sprachbefehle auf Englisch",
         "Mehr als 25 für Untertitel",
         "Mehr als 90 für Untertitel"
@@ -310,7 +310,7 @@
         "p": "9:16-Video mit deiner Facecam oben und dem Spiel unten.",
         "items": [
           "Untertitel Wort für Wort, auch von rechts nach links",
-          "Schimpfwörter in 11 Sprachen ausgepiept, und jeder Clip noch einmal geprüft",
+          "Schimpfwörter in 12 Sprachen ausgepiept, und jeder Clip noch einmal geprüft",
           "Smarter Zoom, Sofort-Wiederholung und Chat-Blasen",
           "Schnitt per Text: Wörter löschen, um sie zu schneiden"
         ],
@@ -393,10 +393,10 @@
       {
         "id": "languages",
         "eyebrow": "Sprachen",
-        "h": "11 Sprachen",
+        "h": "12 Sprachen",
         "p": "Die App, die Spracherkennung, Titel und Untertitel.",
         "items": [
-          "English, Türkçe, Español, Português (Brasil), Deutsch, Français, Magyar",
+          "English, Türkçe, Español, Português (Brasil), Deutsch, Français, Magyar, Polski",
           "Русский, العربية (von rechts nach links), 中文, 日本語",
           "Titel können in einer anderen Sprache sein als der gesprochenen",
           "Untertitel übersetzt, mit beibehaltenem Timing"

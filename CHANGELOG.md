@@ -9,6 +9,312 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## [1.2.95] - 2026-12-07
+Kick and Twitch links download reliably again, without ads and without cut-off videos. Polish is now the 12th language, and bug reports fill in the details for you.
+
+### New
+- **Polish:** the app, the website, titles, captions and swear bleeps are now also in Polish.
+- **Bug reports fill themselves in:** when you report a bug, SharkyClips adds the error, what happened last and your computer. Passwords, names, folders and links are hidden, and you see everything before the form opens.
+- **Kick and Twitch card in Settings:** choose which browser's sign-in is used for subscriber-only videos, and see which browsers can be read.
+- **Proxy for Telegram:** if Telegram is blocked on your network, you can set a proxy for it in Settings (Phone). The rest of the app is not affected.
+
+### Improved
+- Kick and Twitch downloads check the video's real length first, leave out ads and try other ways by themselves. A long stream that stops halfway goes on where it stopped.
+- The download tool now updates itself once a day, so site changes break fewer links.
+- When a video can't be downloaded (deleted, still live, for subscribers only or not in your country), you see the reason and what to do.
+- If Google says "Access blocked" when you connect YouTube, the window now explains why and shows the few steps that fix it.
+- More browsers are found for filling in TikTok and Instagram uploads, also Vivaldi and browsers installed in unusual folders.
+
+### Fixed
+- Kick videos with the new kind of link could not be downloaded, or came out with ads or much shorter than the stream.
+- When your default browser can't fill in uploads (for example Firefox without the Helper), SharkyClips now uses another installed browser that can, instead of going straight to posting by hand.
+- Titles and descriptions sometimes failed when the local AI's answer was cut off. Now it asks again, and safe titles are used if it still fails.
+- Telegram network problems now show a clear message instead of a general error.
+
+<!-- lang:tr -->
+**Türkçe**
+
+Kick ve Twitch linkleri yeniden güvenilir şekilde iniyor: reklamsız ve videonun yarısı kesilmeden. Lehçe 12. dil oldu, hata bildirimleri de ayrıntıları senin yerine dolduruyor.
+
+### Yeni
+- **Lehçe:** uygulama, web sitesi, başlıklar, altyazılar ve küfür bip'leri artık Lehçe de var.
+- **Hata bildirimi kendini dolduruyor:** bir hata bildirdiğinde SharkyClips hatayı, en son ne olduğunu ve bilgisayarını ekliyor. Şifreler, isimler, klasörler ve linkler gizleniyor; form açılmadan önce her şeyi görüyorsun.
+- **Ayarlar'da Kick ve Twitch kartı:** yalnızca abonelere açık videolar için hangi tarayıcının oturumunun kullanılacağını seç, hangi tarayıcıların okunabildiğini gör.
+- **Telegram için proxy:** Telegram ağında engelliyse Ayarlar'dan (Telefon) ona özel bir proxy girebilirsin. Uygulamanın geri kalanı etkilenmiyor.
+
+### İyileştirmeler
+- Kick ve Twitch indirmeleri önce videonun gerçek süresini kontrol ediyor, reklamları dışarıda bırakıyor ve gerekirse başka yolları kendisi deniyor. Yarıda kalan uzun bir yayın kaldığı yerden devam ediyor.
+- İndirme aracı artık günde bir kez kendini güncelliyor, böylece site değişiklikleri daha az linki bozuyor.
+- Bir video indirilemediğinde (silinmiş, hâlâ canlı, yalnızca abonelere açık ya da ülkende yok) nedenini ve ne yapacağını görüyorsun.
+- YouTube'u bağlarken Google "Erişim engellendi" derse pencere artık nedenini açıklıyor ve sorunu çözen birkaç adımı gösteriyor.
+- TikTok ve Instagram yüklemelerini doldurmak için daha fazla tarayıcı bulunuyor: Vivaldi ve alışılmadık klasörlere kurulmuş tarayıcılar da.
+
+### Düzeltmeler
+- Yeni tür linke sahip Kick videoları indirilemiyordu ya da reklamlı veya yayından çok daha kısa iniyordu.
+- Varsayılan tarayıcın yüklemeleri dolduramıyorsa (örneğin Helper'sız Firefox) SharkyClips artık doğrudan elle paylaşıma geçmek yerine bunu yapabilen başka bir kurulu tarayıcıyı kullanıyor.
+- Yerel yapay zekânın cevabı yarıda kesildiğinde başlık ve açıklamalar bazen başarısız oluyordu. Artık yeniden soruyor, yine olmazsa güvenli başlıklar kullanılıyor.
+- Telegram ağ sorunları artık genel bir hata yerine anlaşılır bir mesaj gösteriyor.
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+Los enlaces de Kick y Twitch vuelven a descargarse bien, sin anuncios y sin vídeos cortados. El polaco es ahora el 12.º idioma, y los informes de errores rellenan los detalles por ti.
+
+### Nuevo
+- **Polaco:** la app, la web, los títulos, los subtítulos y los pitidos de palabrotas ahora también están en polaco.
+- **Los informes de errores se rellenan solos:** cuando informas de un error, SharkyClips añade el error, lo último que pasó y tu ordenador. Las contraseñas, nombres, carpetas y enlaces se ocultan, y lo ves todo antes de que se abra el formulario.
+- **Tarjeta de Kick y Twitch en Ajustes:** elige qué sesión de navegador se usa para los vídeos solo para suscriptores y mira qué navegadores se pueden leer.
+- **Proxy para Telegram:** si Telegram está bloqueado en tu red, puedes poner un proxy para él en Ajustes (Teléfono). El resto de la app no cambia.
+
+### Mejoras
+- Las descargas de Kick y Twitch comprueban primero la duración real del vídeo, dejan fuera los anuncios y prueban otras formas por sí solas. Un directo largo que se corta a la mitad sigue donde se quedó.
+- La herramienta de descarga ahora se actualiza sola una vez al día, así los cambios de las webs rompen menos enlaces.
+- Cuando un vídeo no se puede descargar (borrado, aún en directo, solo para suscriptores o no disponible en tu país), ves el motivo y qué hacer.
+- Si Google dice "Acceso bloqueado" al conectar YouTube, la ventana ahora explica por qué y muestra los pocos pasos que lo arreglan.
+- Se encuentran más navegadores para rellenar las subidas a TikTok e Instagram, también Vivaldi y navegadores instalados en carpetas poco habituales.
+
+### Correcciones
+- Los vídeos de Kick con el nuevo tipo de enlace no se podían descargar, o salían con anuncios o mucho más cortos que el directo.
+- Cuando tu navegador predeterminado no puede rellenar las subidas (por ejemplo Firefox sin el Helper), SharkyClips ahora usa otro navegador instalado que sí puede, en vez de pasar directamente a publicar a mano.
+- Los títulos y descripciones a veces fallaban cuando la respuesta de la IA local se cortaba. Ahora vuelve a preguntar y, si sigue fallando, usa títulos seguros.
+- Los problemas de red de Telegram ahora muestran un mensaje claro en lugar de un error general.
+
+</details>
+
+<details><summary>Português</summary>
+
+<!-- lang:pt -->
+Os links da Kick e da Twitch voltam a baixar direito, sem anúncios e sem vídeos cortados. O polonês agora é o 12º idioma, e os relatórios de erro preenchem os detalhes para você.
+
+### Novo
+- **Polonês:** o app, o site, os títulos, as legendas e os bipes de palavrões agora também estão em polonês.
+- **Relatórios de erro se preenchem sozinhos:** quando você relata um erro, o SharkyClips adiciona o erro, o que aconteceu por último e o seu computador. Senhas, nomes, pastas e links ficam ocultos, e você vê tudo antes de o formulário abrir.
+- **Cartão da Kick e da Twitch nas Configurações:** escolha qual login de navegador é usado para vídeos só para inscritos e veja quais navegadores podem ser lidos.
+- **Proxy para o Telegram:** se o Telegram estiver bloqueado na sua rede, você pode definir um proxy para ele nas Configurações (Celular). O resto do app não muda.
+
+### Melhorias
+- Os downloads da Kick e da Twitch primeiro conferem a duração real do vídeo, deixam os anúncios de fora e tentam outros caminhos sozinhos. Uma live longa que para no meio continua de onde parou.
+- A ferramenta de download agora se atualiza sozinha uma vez por dia, então mudanças nos sites quebram menos links.
+- Quando um vídeo não pode ser baixado (apagado, ainda ao vivo, só para inscritos ou indisponível no seu país), você vê o motivo e o que fazer.
+- Se o Google disser "Acesso bloqueado" ao conectar o YouTube, a janela agora explica o porquê e mostra os poucos passos que resolvem.
+- Mais navegadores são encontrados para preencher os envios ao TikTok e ao Instagram, inclusive o Vivaldi e navegadores instalados em pastas incomuns.
+
+### Correções
+- Vídeos da Kick com o novo tipo de link não podiam ser baixados, ou saíam com anúncios ou bem mais curtos que a live.
+- Quando o seu navegador padrão não consegue preencher os envios (por exemplo, o Firefox sem o Helper), o SharkyClips agora usa outro navegador instalado que consegue, em vez de ir direto para a publicação manual.
+- Títulos e descrições às vezes falhavam quando a resposta da IA local vinha cortada. Agora ele pergunta de novo e, se ainda falhar, usa títulos seguros.
+- Problemas de rede do Telegram agora mostram uma mensagem clara em vez de um erro genérico.
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+Kick- und Twitch-Links laden wieder zuverlässig herunter, ohne Werbung und ohne abgeschnittene Videos. Polnisch ist jetzt die 12. Sprache, und Fehlerberichte füllen die Details für dich aus.
+
+### Neu
+- **Polnisch:** Die App, die Website, Titel, Untertitel und Piep-Töne für Schimpfwörter gibt es jetzt auch auf Polnisch.
+- **Fehlerberichte füllen sich selbst aus:** Wenn du einen Fehler meldest, fügt SharkyClips den Fehler, das zuletzt Passierte und deinen Computer hinzu. Passwörter, Namen, Ordner und Links werden ausgeblendet, und du siehst alles, bevor sich das Formular öffnet.
+- **Kick- und Twitch-Karte in den Einstellungen:** Wähle, welche Browser-Anmeldung für Videos nur für Abonnenten genutzt wird, und sieh, welche Browser gelesen werden können.
+- **Proxy für Telegram:** Wenn Telegram in deinem Netz gesperrt ist, kannst du in den Einstellungen (Handy) einen Proxy dafür eintragen. Der Rest der App bleibt gleich.
+
+### Verbessert
+- Downloads von Kick und Twitch prüfen zuerst die echte Länge des Videos, lassen Werbung weg und probieren selbst andere Wege. Ein langer Stream, der mittendrin abbricht, macht dort weiter, wo er aufgehört hat.
+- Das Download-Werkzeug aktualisiert sich jetzt einmal am Tag selbst, sodass Änderungen der Seiten weniger Links kaputt machen.
+- Wenn ein Video nicht geladen werden kann (gelöscht, noch live, nur für Abonnenten oder nicht in deinem Land), siehst du den Grund und was du tun kannst.
+- Wenn Google beim Verbinden mit YouTube „Zugriff blockiert“ meldet, erklärt das Fenster jetzt warum und zeigt die wenigen Schritte, die es beheben.
+- Es werden mehr Browser zum Ausfüllen von TikTok- und Instagram-Uploads gefunden, auch Vivaldi und Browser in ungewöhnlichen Ordnern.
+
+### Behoben
+- Kick-Videos mit der neuen Art von Link ließen sich nicht laden oder kamen mit Werbung oder viel kürzer als der Stream heraus.
+- Wenn dein Standardbrowser Uploads nicht ausfüllen kann (zum Beispiel Firefox ohne den Helper), nutzt SharkyClips jetzt einen anderen installierten Browser, der es kann, statt direkt zum Posten von Hand zu wechseln.
+- Titel und Beschreibungen scheiterten manchmal, wenn die Antwort der lokalen KI abgeschnitten war. Jetzt fragt es noch einmal, und wenn es weiter scheitert, werden sichere Titel genutzt.
+- Netzwerkprobleme mit Telegram zeigen jetzt eine klare Meldung statt eines allgemeinen Fehlers.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+Les liens Kick et Twitch se téléchargent de nouveau correctement, sans pubs et sans vidéos coupées. Le polonais devient la 12e langue, et les rapports de bug remplissent les détails pour toi.
+
+### Nouveau
+- **Polonais :** l'appli, le site, les titres, les sous-titres et les bips des gros mots existent maintenant aussi en polonais.
+- **Les rapports de bug se remplissent tout seuls :** quand tu signales un bug, SharkyClips ajoute l'erreur, ce qui s'est passé en dernier et ton ordinateur. Les mots de passe, noms, dossiers et liens sont masqués, et tu vois tout avant que le formulaire s'ouvre.
+- **Carte Kick et Twitch dans les Réglages :** choisis quelle connexion de navigateur sert pour les vidéos réservées aux abonnés, et vois quels navigateurs peuvent être lus.
+- **Proxy pour Telegram :** si Telegram est bloqué sur ton réseau, tu peux lui mettre un proxy dans les Réglages (Téléphone). Le reste de l'appli ne change pas.
+
+### Améliorations
+- Les téléchargements Kick et Twitch vérifient d'abord la vraie durée de la vidéo, laissent les pubs de côté et essaient d'autres moyens tout seuls. Un long live qui s'arrête au milieu reprend là où il s'était arrêté.
+- L'outil de téléchargement se met maintenant à jour tout seul une fois par jour, donc les changements des sites cassent moins de liens.
+- Quand une vidéo ne peut pas être téléchargée (supprimée, encore en direct, réservée aux abonnés ou indisponible dans ton pays), tu vois la raison et quoi faire.
+- Si Google affiche « Accès bloqué » quand tu connectes YouTube, la fenêtre explique maintenant pourquoi et montre les quelques étapes qui règlent le problème.
+- Plus de navigateurs sont trouvés pour remplir les envois TikTok et Instagram, y compris Vivaldi et les navigateurs installés dans des dossiers inhabituels.
+
+### Corrections
+- Les vidéos Kick avec le nouveau type de lien ne pouvaient pas être téléchargées, ou sortaient avec des pubs ou bien plus courtes que le live.
+- Quand ton navigateur par défaut ne peut pas remplir les envois (par exemple Firefox sans le Helper), SharkyClips utilise maintenant un autre navigateur installé qui le peut, au lieu de passer directement à la publication à la main.
+- Les titres et descriptions échouaient parfois quand la réponse de l'IA locale était coupée. Maintenant il redemande, et des titres sûrs sont utilisés si ça échoue encore.
+- Les problèmes réseau avec Telegram affichent maintenant un message clair au lieu d'une erreur générale.
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+A Kick és Twitch linkek újra megbízhatóan letöltődnek, reklámok és levágott videók nélkül. A lengyel lett a 12. nyelv, a hibajelentések pedig kitöltik helyetted a részleteket.
+
+### Új
+- **Lengyel:** az app, a weboldal, a címek, a feliratok és a káromkodások sípolása mostantól lengyelül is elérhető.
+- **A hibajelentések kitöltik magukat:** ha hibát jelentesz, a SharkyClips hozzáadja a hibát, az utoljára történteket és a számítógéped adatait. A jelszavak, nevek, mappák és linkek rejtve maradnak, és mindent látsz, mielőtt az űrlap megnyílik.
+- **Kick és Twitch kártya a Beállításokban:** válaszd ki, melyik böngésző bejelentkezése legyen használva a csak feliratkozóknak szóló videókhoz, és nézd meg, mely böngészők olvashatók.
+- **Proxy a Telegramhoz:** ha a Telegram le van tiltva a hálózatodon, a Beállításokban (Telefon) megadhatsz hozzá egy proxyt. Az app többi része nem változik.
+
+### Fejlesztések
+- A Kick és Twitch letöltések előbb ellenőrzik a videó valódi hosszát, kihagyják a reklámokat, és maguktól más utakat is kipróbálnak. A félbeszakadt hosszú stream ott folytatódik, ahol abbamaradt.
+- A letöltőeszköz mostantól naponta egyszer frissíti magát, így az oldalak változásai kevesebb linket rontanak el.
+- Ha egy videó nem tölthető le (törölték, még élő, csak feliratkozóknak szól vagy nem elérhető az országodban), látod az okát és a teendőt.
+- Ha a Google a YouTube csatlakoztatásakor azt írja, hogy „Hozzáférés letiltva”, az ablak most elmagyarázza, miért, és megmutatja a javításhoz szükséges néhány lépést.
+- Több böngészőt talál a TikTok és Instagram feltöltések kitöltéséhez, a Vivaldit és a szokatlan mappákba telepített böngészőket is.
+
+### Javítások
+- Az új típusú linkkel rendelkező Kick videókat nem lehetett letölteni, vagy reklámmal, illetve a streamnél jóval rövidebben jöttek le.
+- Ha az alapértelmezett böngésződ nem tudja kitölteni a feltöltéseket (például Firefox a Helper nélkül), a SharkyClips most egy másik telepített, erre képes böngészőt használ, ahelyett hogy rögtön a kézi közzétételre váltana.
+- A címek és leírások néha nem készültek el, ha a helyi MI válasza félbeszakadt. Most újra kérdez, és ha még mindig nem sikerül, biztonságos címeket használ.
+- A Telegram hálózati hibái most általános hiba helyett érthető üzenetet mutatnak.
+
+</details>
+
+<details><summary>Polski</summary>
+
+<!-- lang:pl -->
+Linki z Kicka i Twitcha znów pobierają się niezawodnie, bez reklam i bez uciętych filmów. Polski jest teraz 12. językiem, a zgłoszenia błędów same uzupełniają szczegóły.
+
+### Nowości
+- **Polski:** aplikacja, strona internetowa, tytuły, napisy i wypikiwanie przekleństw są teraz także po polsku.
+- **Zgłoszenia błędów wypełniają się same:** gdy zgłaszasz błąd, SharkyClips dodaje błąd, to, co stało się ostatnio, i dane twojego komputera. Hasła, nazwy, foldery i linki są ukryte, a wszystko widzisz przed otwarciem formularza.
+- **Karta Kick i Twitch w Ustawieniach:** wybierz, logowanie z której przeglądarki ma być używane dla filmów tylko dla subskrybentów, i zobacz, które przeglądarki da się odczytać.
+- **Proxy dla Telegrama:** jeśli Telegram jest zablokowany w twojej sieci, możesz ustawić dla niego proxy w Ustawieniach (Telefon). Reszta aplikacji się nie zmienia.
+
+### Ulepszenia
+- Pobieranie z Kicka i Twitcha najpierw sprawdza prawdziwą długość filmu, pomija reklamy i samo próbuje innych sposobów. Długa transmisja, która zatrzyma się w połowie, kontynuuje od miejsca przerwania.
+- Narzędzie do pobierania aktualizuje się teraz samo raz dziennie, więc zmiany na stronach psują mniej linków.
+- Gdy filmu nie da się pobrać (usunięty, wciąż na żywo, tylko dla subskrybentów lub niedostępny w twoim kraju), widzisz powód i co zrobić.
+- Jeśli przy łączeniu YouTube Google pokaże „Dostęp zablokowany”, okno wyjaśnia teraz dlaczego i pokazuje kilka kroków, które to naprawiają.
+- Znajdowanych jest więcej przeglądarek do wypełniania wrzuceń na TikToka i Instagram, także Vivaldi i przeglądarki zainstalowane w nietypowych folderach.
+
+### Poprawki
+- Filmów z Kicka z nowym rodzajem linku nie dało się pobrać albo pobierały się z reklamami lub dużo krótsze niż transmisja.
+- Gdy twoja domyślna przeglądarka nie potrafi wypełniać wrzuceń (na przykład Firefox bez Helpera), SharkyClips używa teraz innej zainstalowanej przeglądarki, która to potrafi, zamiast od razu przechodzić do ręcznej publikacji.
+- Tytuły i opisy czasem się nie udawały, gdy odpowiedź lokalnego AI była ucięta. Teraz pyta ponownie, a jeśli dalej się nie uda, używa bezpiecznych tytułów.
+- Problemy z siecią w Telegramie pokazują teraz jasny komunikat zamiast ogólnego błędu.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+Ссылки на Kick и Twitch снова надёжно скачиваются, без рекламы и без обрезанных видео. Польский стал 12-м языком, а отчёты об ошибках сами заполняют подробности.
+
+### Новое
+- **Польский:** приложение, сайт, заголовки, субтитры и запикивание мата теперь есть и на польском.
+- **Отчёты об ошибках заполняются сами:** когда ты сообщаешь об ошибке, SharkyClips добавляет саму ошибку, что происходило последним, и данные компьютера. Пароли, имена, папки и ссылки скрыты, и ты видишь всё до открытия формы.
+- **Карточка Kick и Twitch в настройках:** выбери, вход из какого браузера использовать для видео только для подписчиков, и посмотри, какие браузеры можно прочитать.
+- **Прокси для Telegram:** если Telegram заблокирован в твоей сети, в настройках (Телефон) можно указать для него прокси. Остальное приложение не меняется.
+
+### Улучшения
+- Загрузки с Kick и Twitch сначала проверяют настоящую длину видео, пропускают рекламу и сами пробуют другие способы. Длинный стрим, оборвавшийся на середине, продолжается с места остановки.
+- Инструмент загрузки теперь обновляется сам раз в день, поэтому изменения на сайтах ломают меньше ссылок.
+- Если видео нельзя скачать (удалено, ещё идёт в эфире, только для подписчиков или недоступно в твоей стране), ты видишь причину и что делать.
+- Если при подключении YouTube Google пишет «Доступ заблокирован», окно теперь объясняет почему и показывает несколько шагов, которые это исправляют.
+- Находится больше браузеров для заполнения загрузок в TikTok и Instagram, в том числе Vivaldi и браузеры в необычных папках.
+
+### Исправления
+- Видео с Kick с новым видом ссылки не скачивались или скачивались с рекламой либо намного короче стрима.
+- Если браузер по умолчанию не умеет заполнять загрузки (например, Firefox без Helper), SharkyClips теперь использует другой установленный браузер, который умеет, вместо того чтобы сразу переходить к публикации вручную.
+- Заголовки и описания иногда не получались, когда ответ локального ИИ обрывался. Теперь он спрашивает ещё раз, а если снова не выходит, используются безопасные заголовки.
+- Сетевые проблемы с Telegram теперь показывают понятное сообщение вместо общей ошибки.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+عادت روابط Kick وTwitch تُنزَّل بشكل موثوق، بلا إعلانات وبلا فيديوهات مقطوعة. أصبحت البولندية اللغة الثانية عشرة، وتملأ تقارير الأخطاء التفاصيل نيابةً عنك.
+
+### جديد
+- **البولندية:** التطبيق والموقع والعناوين والترجمات وصافرات الشتائم متوفرة الآن بالبولندية أيضًا.
+- **تقارير الأخطاء تملأ نفسها:** عندما تبلّغ عن خطأ، يضيف SharkyClips الخطأ وآخر ما حدث ومعلومات حاسوبك. تُخفى كلمات المرور والأسماء والمجلدات والروابط، وترى كل شيء قبل أن يُفتح النموذج.
+- **بطاقة Kick وTwitch في الإعدادات:** اختر تسجيل الدخول من أي متصفح يُستخدم لمقاطع المشتركين فقط، وانظر أي المتصفحات يمكن قراءتها.
+- **وكيل (Proxy) لـ Telegram:** إذا كان Telegram محجوبًا في شبكتك، يمكنك ضبط وكيل له في الإعدادات (الهاتف). باقي التطبيق لا يتأثر.
+
+### تحسينات
+- تتحقق تنزيلات Kick وTwitch أولًا من الطول الحقيقي للفيديو، وتترك الإعلانات خارجًا، وتجرّب طرقًا أخرى من تلقاء نفسها. البث الطويل الذي يتوقف في المنتصف يكمل من حيث توقف.
+- أداة التنزيل تحدّث نفسها الآن مرة في اليوم، فتُفسد تغييرات المواقع روابط أقل.
+- عندما يتعذر تنزيل فيديو (محذوف، أو ما زال مباشرًا، أو للمشتركين فقط، أو غير متاح في بلدك)، ترى السبب وما الذي تفعله.
+- إذا قال Google "تم حظر الوصول" عند ربط YouTube، تشرح النافذة الآن السبب وتعرض الخطوات القليلة التي تحل المشكلة.
+- يُعثر على متصفحات أكثر لملء رفع المقاطع إلى TikTok وInstagram، ومنها Vivaldi والمتصفحات المثبتة في مجلدات غير معتادة.
+
+### إصلاحات
+- لم يكن بالإمكان تنزيل مقاطع Kick ذات النوع الجديد من الروابط، أو كانت تُنزَّل مع إعلانات أو أقصر بكثير من البث.
+- عندما لا يستطيع متصفحك الافتراضي ملء الرفع (مثل Firefox بدون Helper)، يستخدم SharkyClips الآن متصفحًا مثبتًا آخر يستطيع ذلك، بدل الانتقال مباشرة إلى النشر اليدوي.
+- كانت العناوين والأوصاف تفشل أحيانًا عندما ينقطع رد الذكاء الاصطناعي المحلي. الآن يسأل مرة أخرى، وإذا فشل مجددًا تُستخدم عناوين آمنة.
+- مشاكل شبكة Telegram تعرض الآن رسالة واضحة بدل خطأ عام.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+Kick 和 Twitch 链接又能稳定下载了，没有广告，视频也不会被截断。波兰语成为第 12 种语言，错误报告也会自动帮你填写详细信息。
+
+### 新功能
+- **波兰语：**应用、网站、标题、字幕和脏话消音现在也支持波兰语。
+- **错误报告自动填写：**你报告错误时，SharkyClips 会附上错误内容、最后发生的事情和你的电脑信息。密码、名字、文件夹和链接都会被隐藏，表单打开前你能看到全部内容。
+- **设置中的 Kick 和 Twitch 卡片：**选择用哪个浏览器的登录来下载仅限订阅者的视频，并查看哪些浏览器可以读取。
+- **Telegram 代理：**如果你的网络屏蔽了 Telegram，可以在设置（手机）中为它设置代理。应用的其他部分不受影响。
+
+### 改进
+- Kick 和 Twitch 下载会先检查视频的真实长度，跳过广告，并自动尝试其他方式。中途断开的长直播会从中断处继续。
+- 下载工具现在每天自动更新一次，网站改版时坏掉的链接更少了。
+- 视频无法下载时（已删除、仍在直播、仅限订阅者或在你的国家不可用），你会看到原因和解决办法。
+- 连接 YouTube 时如果 Google 显示"访问被阻止"，窗口现在会解释原因，并给出几步解决方法。
+- 能找到更多用来填写 TikTok 和 Instagram 上传的浏览器，包括 Vivaldi 和安装在不常见文件夹中的浏览器。
+
+### 修复
+- 使用新型链接的 Kick 视频无法下载，或下载后带有广告、比直播短很多。
+- 当默认浏览器无法填写上传内容时（例如没有 Helper 的 Firefox），SharkyClips 现在会改用另一个能填写的已安装浏览器，而不是直接转为手动发布。
+- 本地 AI 的回答被截断时，标题和描述有时会生成失败。现在会再问一次，仍然失败时使用安全的标题。
+- Telegram 网络问题现在会显示清楚的提示，而不是笼统的错误。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+Kick と Twitch のリンクが再び安定してダウンロードできるようになりました。広告も入らず、動画が途中で切れることもありません。ポーランド語が 12 番目の言語になり、バグ報告は詳細を自動で入力します。
+
+### 新機能
+- **ポーランド語：**アプリ、ウェブサイト、タイトル、字幕、不適切な言葉のピー音がポーランド語にも対応しました。
+- **バグ報告の自動入力：**バグを報告すると、SharkyClips がエラー内容、直前に起きたこと、パソコンの情報を追加します。パスワード、名前、フォルダー、リンクは隠され、フォームを開く前にすべて確認できます。
+- **設定の Kick と Twitch カード：**サブスク限定の動画にどのブラウザーのログインを使うかを選び、どのブラウザーが読み取れるかを確認できます。
+- **Telegram 用プロキシ：**ネットワークで Telegram がブロックされている場合、設定（スマホ）で Telegram 専用のプロキシを設定できます。アプリの他の部分には影響しません。
+
+### 改善
+- Kick と Twitch のダウンロードは、まず動画の実際の長さを確認し、広告を除き、必要なら自動で別の方法を試します。途中で止まった長い配信は、止まったところから再開します。
+- ダウンロードツールが 1 日 1 回自動で更新されるようになり、サイトの変更でリンクが使えなくなることが減りました。
+- 動画をダウンロードできないとき（削除済み、配信中、サブスク限定、お住まいの国で視聴不可）は、理由と対処法が表示されます。
+- YouTube の接続時に Google が「アクセスをブロック」と表示した場合、ウィンドウが理由を説明し、解決するための数ステップを表示します。
+- TikTok と Instagram のアップロード入力に使えるブラウザーが増えました。Vivaldi や、珍しいフォルダーにインストールされたブラウザーも見つかります。
+
+### 修正
+- 新しい形式のリンクの Kick 動画がダウンロードできない、または広告入りや配信よりずっと短い状態でダウンロードされていました。
+- 既定のブラウザーがアップロードを入力できない場合（Helper なしの Firefox など）、すぐ手動投稿に切り替えるのではなく、入力できる別のインストール済みブラウザーを使うようになりました。
+- ローカル AI の回答が途中で切れると、タイトルや説明文の作成に失敗することがありました。今は聞き直し、それでも失敗した場合は安全なタイトルを使います。
+- Telegram のネットワークの問題で、一般的なエラーではなく分かりやすいメッセージが表示されるようになりました。
+
+</details>
+
 ## [1.2.94] - 2026-12-07
 Tap a clip's score to see why it got that number. A small panel shows what the score is made of, says in one line what is strong and what is weak, and sometimes offers one tap that really raises the score.
 

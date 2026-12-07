@@ -66,8 +66,8 @@ def tr_key(t: str, dotless: bool = True) -> str:
 
 
 def latin_key(t: str) -> str:
-    """Accents off (á -> a, ß -> ss), for de / hu / en."""
-    t = t.replace("ß", "ss")
+    """Accents off (á -> a, ß -> ss, ł -> l), for de / hu / en / pl."""
+    t = t.replace("ß", "ss").replace("ł", "l").replace("Ł", "L")  # 1.2.95: Polish ł has no accent to drop
     return "".join(ch for ch in unicodedata.normalize("NFKD", t) if not unicodedata.combining(ch))
 
 
@@ -136,6 +136,11 @@ HU_PATTERNS = [
     _p(r"^fasz[a-z]*$|^pics[a-z]*$|^buzi[a-z]*$|^kocsog[a-z]*$|^ribanc[a-z]*$|^anyad(at|ba)?$"),
     _p(r"^fuck[a-z]*$"),
 ]
+PL_PATTERNS = [  # 1.2.95 (#42), on latin_key: "pierdolę" -> "pierdole", "jebać" -> "jebac"
+    _p(r"^s?kurw[a-z]*$|^(s|wy|za|od|roz|prze|po|na|u|w)?pierd[oa]l[a-z]*$"),
+    _p(r"^(za|wy|od|po|prze|u|z|roz|w|na|do)?jeb[a-z]*$|^(ch|h)uj[a-z]*$|^pizd[a-z]*$|^kutas[a-z]*$|^dziwk[a-z]*$"),
+    _p(r"^fuck[a-z]*$"),
+]
 RU_PATTERNS = [
     _p(r"^(бля|бляд|блят|блеат|мля)[а-я]*$"),
     _p(r"^(на|по|о|от|за|до|ни)?ху[йеяиюё][а-я]*$"),
@@ -154,7 +159,7 @@ ZH_SUBSTR = ["我操", "卧槽", "我草", "操你", "草你", "肏", "他妈的
              "操蛋", "草泥马", "去你的"]
 ZH_LATIN = re.compile(r"^(sb|cnm|nmsl|tmd|wcnm|nmb|mlgb|wtf)$")
 
-PATTERNS = {"tr": TR_PATTERNS, "en": EN_PATTERNS, "de": DE_PATTERNS, "hu": HU_PATTERNS,
+PATTERNS = {"tr": TR_PATTERNS, "en": EN_PATTERNS, "de": DE_PATTERNS, "hu": HU_PATTERNS, "pl": PL_PATTERNS,
             "ru": RU_PATTERNS, "ar": AR_PATTERNS}
 
 # The stems for the phonetic near-miss (phonetic keys, see phon()).
@@ -163,7 +168,7 @@ PHON_STEMS: dict[str, list[str]] = {
            "sikik", "orospu", "yarak", "yaram", "piclik", "pezevenk", "kahpe", "kaltak", "serefsiz", "yavsak"],
     "en": ["fuck", "fucking", "motherfucker", "shit", "bullshit", "bitch", "asshole", "dickhead", "bastard"],
     "de": ["scheisse", "ficken", "arschloch", "hurensohn", "wichser"],
-    "hu": ["kurva", "bazdmeg", "baszd", "geci", "faszom", "picsaba", "kibaszott"],
+    "hu": ["kurva", "bazdmeg", "baszd", "geci", "faszom", "picsaba", "kibaszott"], "pl": ["kurwa", "pierdole", "spierdalaj", "jebac", "chuj", "pizda", "skurwysyn"],
     "ru": ["блять", "блядь", "сука", "нахуй", "пиздец", "ебать", "хуйня", "мудак"],
     "es": ["puta", "mierda", "joder", "cabron", "pendejo", "chingada", "verga", "gilipollas", "hijueputa"],
     "pt": ["porra", "caralho", "merda", "foda", "buceta", "cacete", "arrombado", "desgraca"],
@@ -263,11 +268,11 @@ def variants(word: str, lang: str | None) -> list[str]:
     out = [k]
     if lang == "tr":
         out += [tr_key(k), tr_key(k, dotless=False)]
-    elif lang in ("en", "de", "hu"):
+    elif lang in ("en", "de", "hu", "pl"):
         out.append(latin_key(k))
     sq = _RUN2.sub(r"\1", k)
     if sq != k and lang not in ("tr",):  # "fuuck" -> "fuck"; Turkish keeps "yarrak"/"yarak" apart
-        out.append(latin_key(sq) if lang in ("en", "de", "hu") else sq)
+        out.append(latin_key(sq) if lang in ("en", "de", "hu", "pl") else sq)
     seen: list[str] = []
     for v in out:
         if v and v not in seen:

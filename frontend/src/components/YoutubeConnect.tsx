@@ -275,7 +275,35 @@ function Waiting({
           {!own && <li>{t("ytc.cap_help")}</li>}
         </ul>
       </details>
+      <GoogleBlockedHelp own={own} />
     </div>
+  );
+}
+
+/** Issue #41: Google's own page says "Access blocked: ... has not completed the Google verification process".
+ * Google never sends that answer back to the app, so the help is always one click away while connecting. */
+export function GoogleBlockedHelp({ own }: { own: boolean }) {
+  const { t } = useI18n();
+  return (
+    <details className="ytc-stuck ytc-vblock" data-testid="google-blocked-help">
+      <summary>{t("ytc.vblock_title")}</summary>
+      <p>{t("ytc.vblock_why")}</p>
+      {own ? (
+        <ol className="ytc-cap-steps">
+          <li>
+            {t("ytc.vblock_own_s1")}{" "}
+            <a href={`${CONSOLE}/auth/audience`} target="_blank" rel="noreferrer">
+              {t("ytc.vblock_open")}
+            </a>
+          </li>
+          <li>{t("ytc.vblock_own_s2")}</li>
+          <li>{t("ytc.vblock_own_s3")}</li>
+        </ol>
+      ) : (
+        <p>{t("ytc.vblock_shared")}</p>
+      )}
+      <p className="muted">{t("ytc.vblock_manual")}</p>
+    </details>
   );
 }
 

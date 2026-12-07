@@ -1445,7 +1445,7 @@ NOTE = {
     "en": ("TikTok post stopped", "{why} \"{title}\" is ready for you to post by hand."),
     "tr": ("TikTok paylaşımı durdu", "{why} \"{title}\" elle paylaşmanız için hazır."),
     "de": ("TikTok-Post angehalten", "{why} \"{title}\" liegt bereit zum Posten von Hand."),
-    "hu": ("A TikTok-posztolás leállt", "{why} A(z) „{title}” kézi posztolásra kész."),
+    "hu": ("A TikTok-posztolás leállt", "{why} A(z) „{title}” kézi posztolásra kész."), "pl": ("Publikowanie na TikToku zatrzymane", "{why} „{title}” jest gotowy do publikacji ręcznej."),
     "ru": ("Публикация в TikTok остановлена", "{why} «{title}» готово к ручной публикации."),
     "ar": ("توقف النشر على TikTok", "{why} “{title}” جاهز لتنشره بنفسك."),
     "zh": ("TikTok 发布已停止", "{why}“{title}”已准备好，请手动发布。"),

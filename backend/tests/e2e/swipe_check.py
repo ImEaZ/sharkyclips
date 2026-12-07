@@ -7,7 +7,7 @@ already shared / planned) in a throwaway folder, gives every clip 3 title option
 on a fake YouTube server (the real OAuth code), starts the real server (cli.py serve) and runs
 frontend/scripts/swipe-check.mjs (drag, touch, keys, buttons, title options, undo in many steps,
 leave + reload + resume, no render while swiping, the summary, Share through the normal share sheet,
-then the layouts: themes, sizes, reduced motion, 11 languages).
+then the layouts: themes, sizes, reduced motion, 12 languages).
 
 Then, from here: every picked clip reached the fake YouTube exactly once (Upload history agrees), no
 skipped clip was uploaded and none of their files was touched, the shared clips left the deck and the

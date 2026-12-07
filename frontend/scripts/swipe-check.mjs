@@ -13,7 +13,7 @@
 //   sends them. Prints SWIPE_RESULT={...} (picked / skipped ids) for the caller (e2e/swipe_check.py),
 //   which checks the fake YouTube got each picked clip exactly once and nothing skipped.
 // layout: light / dark x Classic / Ocean / High contrast at 1280x800 and 1920x1080, a phone width, reduced
-//   motion (a swipe fades, no flight) and all 11 languages: nothing cut off, nothing outside the screen, the
+//   motion (a swipe fades, no flight) and all 12 languages: nothing cut off, nothing outside the screen, the
 //   card never under the buttons, no sideways scroll; the deck, the title options and the summary.
 // Fails on any page error.
 import { createRequire } from "node:module";
@@ -404,7 +404,7 @@ if (PARTS.includes("layout")) {
     for (const theme of ["light", "dark"]) views.push({ preset, theme, lang: "tr", w: 1280, h: 800 });
   views.push({ preset: "classic", theme: "dark", lang: "en", w: 1920, h: 1080 }, { preset: "sign", theme: "light", lang: "de", w: 1920, h: 1080 });
   views.push({ preset: "classic", theme: "dark", lang: "tr", w: 390, h: 844 }, { preset: "classic", theme: "light", lang: "en", w: 1024, h: 700 });
-  for (const lang of ["en", "tr", "es", "pt", "de", "fr", "hu", "ru", "ar", "zh", "ja"]) views.push({ preset: "classic", theme: "light", lang, w: 1280, h: 800, langPass: true });
+  for (const lang of ["en", "tr", "es", "pt", "de", "fr", "hu", "pl", "ru", "ar", "zh", "ja"]) views.push({ preset: "classic", theme: "light", lang, w: 1280, h: 800, langPass: true });
   let n = 0;
   for (const v of views) {
     const ctx = await browser.newContext({ viewport: { width: v.w, height: v.h } });

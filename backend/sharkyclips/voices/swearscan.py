@@ -61,7 +61,7 @@ PROMPTS = {
     "tr": "Lan amına koyayım, siktir git! Orospu çocuğu, sikeyim, piç, yarrak, göt, amk, aq, amcık, kahpe.",
     "en": "Fuck, fucking shit, motherfucker, bitch, asshole, dick, bullshit, damn.",
     "de": "Scheiße, verdammt, fick dich, Arschloch, Hurensohn, Wichser, Fotze.",
-    "hu": "Kurva anyád, bazdmeg, baszd meg, geci, fasz, picsába, kibaszott.",
+    "hu": "Kurva anyád, bazdmeg, baszd meg, geci, fasz, picsába, kibaszott.", "pl": "Kurwa, ja pierdolę, chuj, spierdalaj, jebać, pizda, skurwysyn, zajebiste.",
     "ru": "Блять, сука, нахуй, пиздец, ебать, хуй, мудак, пидор.",
     "ar": "كس امك، شرموطة، منيوك، يلعن، ابن الكلب، زب، طيز.",
     "zh": "我操，卧槽，他妈的，傻逼，操你妈，妈的，鸡巴。",

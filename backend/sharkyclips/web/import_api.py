@@ -68,3 +68,26 @@ def api_update_tool() -> dict:
         raise SharkyClipsError("A video is downloading right now.", "Update the download tool after it finishes.")
     res = ytdlp_tool.update()
     return {**_view(), **res}
+
+
+# ------------------------------------------------- 1.2.95 (#37): Kick / Twitch browser sign-in
+
+
+@router.get("/api/import/vod")
+def api_vod_get(check: bool = False) -> dict:
+    """The supported browsers found on this PC, the default one, the choice ("auto" / "none" / a browser)
+    and (check=true) whether each one's sign-in can be read right now."""
+    from .. import browsers
+
+    return browsers.view(check=check)
+
+
+@router.put("/api/import/vod")
+def api_vod_put(body: dict) -> dict:
+    from .. import assist, browsers
+
+    b = str((body or {}).get("browser") or "auto").strip().lower()
+    if b not in ("auto", "none") and b not in assist.BROWSERS:
+        raise SharkyClipsError(f"Unknown browser '{b}'.", "Use auto, none or one of the browsers found on this PC.")
+    config.update(vod_cookies_browser=b)
+    return browsers.view()

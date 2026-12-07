@@ -98,6 +98,12 @@ def test_ingest_passes_cookies_and_raises_the_coded_error(monkeypatch):
     assert ei.value.code == "yt_bot_check" and "even with your browser" in ei.value.message
     assert seen[0]["cookiesfrombrowser"] == ("firefox",)
     seen.clear()
+    from sharkyclips import vodfetch  # 1.2.95: Twitch's own data not answering -> the yt-dlp way, still no YouTube sign-in
+
+    def no_answer(url, http=None):
+        raise vodfetch.PathFailed("offline test")
+
+    monkeypatch.setattr(vodfetch, "lookup", no_answer)
     with pytest.raises(SharkyClipsError):
         ingest._ingest_url("https://www.twitch.tv/videos/123")
     assert "cookiesfrombrowser" not in seen[0]
@@ -149,7 +155,7 @@ def test_settings_api_and_tool_update(monkeypatch, tmp_path):
     monkeypatch.setattr(ytdlp_tool.subprocess, "run", fake_run)
     r = c.post("/api/import/youtube/update-tool")
     assert r.status_code == 200 and calls and calls[0][1:5] == ["-m", "pip", "install", "--upgrade"]
-    assert "yt-dlp[default]" in calls[0]
+    assert "yt-dlp[default,curl-cffi]" in calls[0]  # 1.2.95: curl_cffi lets yt-dlp look like a browser (Kick)
     monkeypatch.setattr(ytdlp_tool.subprocess, "run",
                         lambda cmd, **kw: subprocess.CompletedProcess(cmd, 1, "", "ERROR: no network"))
     r = c.post("/api/import/youtube/update-tool")

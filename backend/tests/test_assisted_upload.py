@@ -12,7 +12,6 @@ import json
 import os
 import re
 import shutil
-import socket
 import sys
 import threading
 import time
@@ -139,10 +138,11 @@ def test_the_users_default_browser_is_used_unless_another_is_picked(monkeypatch,
     assert assist.pick() == ("edge", "e.exe")
     monkeypatch.setattr(assist, "default_browser", lambda: "firefox")
     config.update(assist_browser="auto")
-    assert assist.pick() == ("firefox", "f.exe") and not assist.can_fill("firefox")
+    # 1.2.95 (#45): a default browser that can't fill in (Firefox) no longer hides the installed ones that can
+    assert not assist.can_fill("firefox") and assist.pick() == ("chrome", "c.exe")
     v = assist.browsers_view()
     assert [b["key"] for b in v["installed"]] == ["chrome", "edge", "operagx", "firefox"]
-    assert v["using"] == "firefox" and v["fills"] is False
+    assert v["using"] == "chrome" and v["fills"] is True
     config.update(assist_browser=None)
 
 
@@ -424,16 +424,14 @@ def live():
     from sharkyclips.web.app import app
 
     studio, ig = FakeStudio().start(), FakeInstagram().start()
-    sock = socket.socket()
-    sock.bind(("127.0.0.1", 0))
-    port = sock.getsockname()[1]
-    sock.close()
+    from testports import free_port, wait_until  # 1.2.95: outside the ephemeral range, fail fast
+
+    port = free_port()
     server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, lifespan="off", log_level="warning"))
     th = threading.Thread(target=server.run, daemon=True)
     th.start()
-    end = time.time() + 15
-    while not server.started and time.time() < end:
-        time.sleep(0.05)
+    if not wait_until(port, lambda: server.started, 15, thread=th):
+        pytest.fail(f"the test server didn't start on port {port} in 15 s")
     env = {"SHARKYCLIPS_TT_STUDIO": studio.url, "SHARKYCLIPS_IG_WEB": ig.url,
            "SHARKYCLIPS_ASSIST_TEST_MATCHES": studio.url, "SHARKYCLIPS_ASSIST_BROWSER": f"edge={edge}",
            "SHARKYCLIPS_ASSIST_CMD": json.dumps([edge, "--headless=new", "--user-data-dir={profile}",

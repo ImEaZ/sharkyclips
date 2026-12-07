@@ -205,7 +205,7 @@ SOCIAL_HEADINGS = {
     "tr": "🎮 Canlı Yayınlar & Sosyal Medya:",
     "en": "🎮 Live Streams & Social Media:",
     "de": "🎮 Livestreams & Social Media:",
-    "hu": "🎮 Élő adások és közösségi média:",
+    "hu": "🎮 Élő adások és közösségi média:", "pl": "🎮 Transmisje na żywo i social media:",
     "ru": "🎮 Стримы и соцсети:",
     "ar": "🎮 البث المباشر ووسائل التواصل:",
     "zh": "🎮 直播与社交媒体：",

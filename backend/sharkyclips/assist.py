@@ -81,12 +81,16 @@ BROWSERS: dict[str, dict] = {
               "win": (("PROGRAMFILES", "BraveSoftware/Brave-Browser/Application"),
                       ("LOCALAPPDATA", "BraveSoftware/Brave-Browser/Application")),
               "mac": "Brave Browser", "linux": ("brave-browser", "brave")},
+    "vivaldi": {"name": "Vivaldi", "kind": "chromium", "autoload": True, "progids": ("VivaldiHTM",),
+                "exe": "vivaldi.exe", "ext_page": "vivaldi://extensions",
+                "win": (("LOCALAPPDATA", "Vivaldi/Application"), ("PROGRAMFILES", "Vivaldi/Application")),
+                "mac": "Vivaldi", "linux": ("vivaldi-stable", "vivaldi")},
     "firefox": {"name": "Firefox", "kind": "firefox", "autoload": False, "progids": ("FirefoxURL", "FirefoxHTML"),
                 "exe": "firefox.exe", "ext_page": None,
                 "win": (("PROGRAMFILES", "Mozilla Firefox"), ("PROGRAMFILES(X86)", "Mozilla Firefox")),
                 "mac": "Firefox", "linux": ("firefox",)},
 }
-ORDER = ("chrome", "edge", "operagx", "opera", "brave", "firefox")
+ORDER = ("chrome", "edge", "operagx", "opera", "brave", "vivaldi", "firefox")
 
 _lock = threading.RLock()
 
@@ -181,6 +185,7 @@ def _exe_candidates(key: str) -> list[str]:
                             out.append(val)
                 except OSError:
                     pass
+            out.extend(_start_menu_internet(key))
         except ImportError:
             pass
         for env, sub in b["win"]:
@@ -195,6 +200,41 @@ def _exe_candidates(key: str) -> list[str]:
             w = shutil.which(name)
             if w:
                 out.append(w)
+    return out
+
+
+def _start_menu_internet(key: str) -> list[str]:
+    """1.2.95 (#45): browsers registered for "Default apps" (HKCU / HKLM Clients, StartMenuInternet),
+    which also finds installs outside the usual folders."""
+    import winreg
+
+    b = BROWSERS[key]
+    out: list[str] = []
+    for hive in (winreg.HKEY_CURRENT_USER, winreg.HKEY_LOCAL_MACHINE):
+        try:
+            root = winreg.OpenKey(hive, r"SOFTWARE\Clients\StartMenuInternet")
+        except OSError:
+            continue
+        with root:
+            i = 0
+            while True:
+                try:
+                    name = winreg.EnumKey(root, i)
+                except OSError:
+                    break
+                i += 1
+                try:
+                    with winreg.OpenKey(root, rf"{name}\shell\open\command") as k:
+                        cmd = str(winreg.QueryValue(k, None))
+                except OSError:
+                    continue
+                exe = cmd.split('"')[1] if cmd.startswith('"') else cmd.split(" ")[0]
+                low = (name + exe).lower()
+                if Path(exe).name.lower() != b["exe"]:
+                    continue
+                if key in ("opera", "operagx") and ("gx" in low) != (key == "operagx"):
+                    continue
+                out.append(exe)
     return out
 
 
@@ -258,7 +298,7 @@ def pick() -> tuple[str, str] | None:
     if want != "auto" and want in inst:
         return want, inst[want]
     d = default_browser()
-    if d in inst:
+    if d in inst and can_fill(d):  # #45: a default Firefox without the Helper can't fill: use another one
         return d, inst[d]
     for key in ORDER:
         if key in inst and BROWSERS[key]["kind"] == "chromium":
@@ -464,7 +504,7 @@ def open_url(url: str, key: str | None = None) -> dict:
     p = pick() if key is None else (key, installed().get(key))
     if not p or not p[1]:
         raise SharkyClipsError("No supported browser was found.",
-                               "Install Google Chrome, Microsoft Edge, Opera GX or Brave, then try again.")
+                               "Install Google Chrome, Microsoft Edge, Opera, Opera GX, Brave or Vivaldi, then try again.")
     key, exe = p
     prof = profile_dir(key)
     prof.mkdir(parents=True, exist_ok=True)

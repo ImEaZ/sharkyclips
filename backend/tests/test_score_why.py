@@ -8,7 +8,7 @@
 * The suggestion is the card's own trim / extend button, tried without saving: shown only when it raises the
   score; tapping it (the nudge endpoint) changes the range and the score goes up to what it said.
 * The cards carry only the number (no parts, no extra work while the panel is closed).
-The browser part (panel open / close, frame times, axe, themes, 11 languages) is
+The browser part (panel open / close, frame times, axe, themes, 12 languages) is
 frontend/scripts/score-check.mjs, run by backend/tests/e2e/score_check.py.
 """
 

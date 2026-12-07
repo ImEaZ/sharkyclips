@@ -11,7 +11,7 @@
 //   * Esc / a click outside close the panel only (focus back on the badge; the Quick pick deck stays open)
 //   * no long frames while the panel opens and closes; the Quick pick frame time is the same before and
 //     after (the panel adds nothing while it is closed)
-//   * axe clean with the panel open, 3 themes x light / dark, 11 languages, phone width: inside the window,
+//   * axe clean with the panel open, 3 themes x light / dark, 12 languages, phone width: inside the window,
 //     nothing cut off
 // SCW_GIF=<dir>: only the frames of the docs GIF (docs/score-panel.gif).
 import { createRequire } from "node:module";
@@ -48,7 +48,7 @@ const api = async (path, method = "GET", body) => {
 const EN = Object.fromEntries(
   [...readFileSync(join(process.cwd(), "src/i18n/locales/en.ts"), "utf8").matchAll(/^\s*"([^"]+)":\s*"((?:[^"\\]|\\.)*)"/gm)].map((m) => [m[1], m[2]]),
 );
-const LANGS = ["en", "tr", "es", "pt", "de", "fr", "hu", "ru", "ar", "zh", "ja"];
+const LANGS = ["en", "tr", "es", "pt", "de", "fr", "hu", "pl", "ru", "ar", "zh", "ja"];
 
 const channel = process.env.LAYOUT_CHANNEL || (process.platform === "win32" ? "msedge" : undefined);
 const browser = await chromium.launch({ ...(channel ? { channel } : {}), headless: true });

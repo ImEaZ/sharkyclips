@@ -9,7 +9,7 @@ peaks, live markers, 18 clips) in a throwaway folder plus two projects of its ow
 starts the real server (cli.py serve) and runs
     frontend/scripts/live-preview-check.mjs   live preview frames vs the render, the live bleep, no render while playing
     frontend/scripts/timeline-check.mjs       marks ±1 s, click, "Clip from here" -> manual clip, keys, filters,
-                                              no-game project, 3 h / 500 events, axe, themes, sizes, 11 languages
+                                              no-game project, 3 h / 500 events, axe, themes, sizes, 12 languages
 Then, from here: the manual clip made from the timeline is rendered (its video exists, its range is the one
 filled in) and the rendered clip's sound has the bleep tone exactly where the live preview bleeped.
 CI: the golden-path action runs it after swipe_check (Windows, Microsoft Edge plays the H.264 renders).

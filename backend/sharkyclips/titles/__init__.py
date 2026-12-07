@@ -46,7 +46,7 @@ GRAMMAR_HINTS = {
           "apostrophe (\"Darius'a\"); normal sentence case, not Title Case.",
     "en": "English: sentence case (only the first word and names capitalized), natural spoken English.",
     "de": "German: nouns are capitalized, use ä ö ü ß correctly, natural spoken German.",
-    "hu": "Hungarian: use á é í ó ö ő ú ü ű correctly, natural spoken Hungarian, sentence case.",
+    "hu": "Hungarian: use á é í ó ö ő ú ü ű correctly, natural spoken Hungarian, sentence case.", "pl": "Polish: use ą ć ę ł ń ó ś ź ż correctly, natural spoken Polish, sentence case, correct noun cases.",
     "ru": "Russian: correct cases and agreement, natural spoken Russian, sentence case.",
     "ar": "Arabic: correct spelling, light colloquial tone is fine, no diacritics (tashkeel).",
     "zh": "Chinese: Simplified Chinese, full-width punctuation (，？！), natural short-video wording.",
@@ -144,7 +144,7 @@ RUDE = {
     "en": re.compile(r"(?<!\w)(?:damn|wtf|stupid|idiot|retard\w*|hell no)(?!\w)", re.I),
     "de": re.compile(r"(?<!\w)(?:verdammt|scheiß\w*|idiot\w*|digga)(?!\w)", re.I),
     "ru": re.compile(r"(?<!\w)(?:блин|чёрт|черт|идиот\w*|дурак\w*)(?!\w)", re.I),
-    "hu": re.compile(r"(?<!\w)(?:a francba|hülye\w*|idióta\w*)(?!\w)", re.I),
+    "hu": re.compile(r"(?<!\w)(?:a francba|hülye\w*|idióta\w*)(?!\w)", re.I), "pl": re.compile(r"(?<!\w)(?:cholera\w*|głup\w*|idiot\w*|debil\w*)(?!\w)", re.I),
 }
 
 

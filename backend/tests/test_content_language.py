@@ -23,7 +23,7 @@ def _restore_config():
 
 
 def test_tier1_languages():
-    assert languages.codes() == ["en", "tr", "es", "pt", "ru", "de", "fr", "ar", "zh", "ja", "hu"]
+    assert languages.codes() == ["en", "tr", "es", "pt", "ru", "de", "fr", "ar", "zh", "ja", "hu", "pl"]
     assert languages.get("pt-BR").code == "pt" and languages.get("es-419").code == "es"
     assert languages.is_rtl("ar") and not languages.is_rtl("ja")
 

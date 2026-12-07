@@ -46,6 +46,7 @@ const SlideshowEditor = lazy(() => import("./pages/Slideshow").then((m) => ({ de
 import { MoreMenu } from "./components/MoreMenu";
 import { ShareNotices } from "./components/ShareNotices";
 import { AssistBar } from "./components/AssistBar";
+import { BugReportHost } from "./components/BugReport";
 import { href, useRoute } from "./router";
 import { useTheme } from "./theme";
 
@@ -301,6 +302,7 @@ export default function App() {
       <IgManualBar />
       <AssistBar />
       <ShutdownBanner />
+      <BugReportHost />
       <div
         className="page-fx"
         key={mode + route.name + ("id" in route ? `:${route.id}` : "")}

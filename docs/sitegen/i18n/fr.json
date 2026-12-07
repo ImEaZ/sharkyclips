@@ -122,7 +122,7 @@
       {
         "icon": "mute",
         "h": "Bips, vérifiés",
-        "p": "Les gros mots sont bipés en 11 langues, et chaque clip fini est réécouté."
+        "p": "Les gros mots sont bipés en 12 langues, et chaque clip fini est réécouté."
       },
       {
         "icon": "share",
@@ -253,14 +253,14 @@
       ],
       [
         "Bip sur les jurons",
-        "Automatique en 11 langues, et chaque clip est revérifié",
+        "Automatique en 12 langues, et chaque clip est revérifié",
         "Non précisé",
         "À partir de l'offre Pro (29 $ par mois)",
         "Censure automatique de mots (offre pas clairement précisée)"
       ],
       [
         "Langues",
-        "11 (app, reconnaissance vocale et sous-titres)",
+        "12 (app, reconnaissance vocale et sous-titres)",
         "Non précisé pour les sous-titres ; commandes vocales en anglais",
         "Plus de 25 pour les sous-titres",
         "Plus de 90 pour les sous-titres"
@@ -310,7 +310,7 @@
         "p": "Vidéo 9:16 avec votre facecam en haut et le jeu en bas.",
         "items": [
           "Sous-titres mot à mot, aussi de droite à gauche",
-          "Gros mots bipés en 11 langues, et chaque clip revérifié",
+          "Gros mots bipés en 12 langues, et chaque clip revérifié",
           "Zoom intelligent, replay instantané et bulles de chat",
           "Montage par le texte : supprimez des mots pour les couper"
         ],
@@ -393,10 +393,10 @@
       {
         "id": "languages",
         "eyebrow": "Langues",
-        "h": "11 langues",
+        "h": "12 langues",
         "p": "L'app, la reconnaissance vocale, les titres et les sous-titres.",
         "items": [
-          "English, Türkçe, Español, Português (Brasil), Deutsch, Français, Magyar",
+          "English, Türkçe, Español, Português (Brasil), Deutsch, Français, Magyar, Polski",
           "Русский, العربية (de droite à gauche), 中文, 日本語",
           "Les titres peuvent être dans une autre langue que celle parlée",
           "Sous-titres traduits en gardant leur timing"

@@ -122,7 +122,7 @@
       {
         "icon": "mute",
         "h": "Pitidos, comprobados",
-        "p": "Las palabrotas se pitan en 11 idiomas, y cada clip terminado se vuelve a escuchar."
+        "p": "Las palabrotas se pitan en 12 idiomas, y cada clip terminado se vuelve a escuchar."
       },
       {
         "icon": "share",
@@ -253,14 +253,14 @@
       ],
       [
         "Pitido de palabrotas",
-        "Automático en 11 idiomas, y cada clip se vuelve a comprobar",
+        "Automático en 12 idiomas, y cada clip se vuelve a comprobar",
         "No indicado",
         "Desde el plan Pro (29 $ al mes)",
         "Censura automática de palabras (plan no indicado con claridad)"
       ],
       [
         "Idiomas",
-        "11 (app, reconocimiento de voz y subtítulos)",
+        "12 (app, reconocimiento de voz y subtítulos)",
         "No indicado para subtítulos; comandos de voz en inglés",
         "Más de 25 para subtítulos",
         "Más de 90 para subtítulos"
@@ -310,7 +310,7 @@
         "p": "Vídeo 9:16 con tu cámara arriba y el juego abajo.",
         "items": [
           "Subtítulos palabra a palabra, también de derecha a izquierda",
-          "Palabrotas pitadas en 11 idiomas, y cada clip revisado otra vez",
+          "Palabrotas pitadas en 12 idiomas, y cada clip revisado otra vez",
           "Zoom inteligente, repetición instantánea y burbujas de chat",
           "Edita por texto: borra palabras para cortarlas"
         ],
@@ -393,10 +393,10 @@
       {
         "id": "languages",
         "eyebrow": "Idiomas",
-        "h": "11 idiomas",
+        "h": "12 idiomas",
         "p": "La app, el reconocimiento de voz, los títulos y los subtítulos.",
         "items": [
-          "English, Türkçe, Español, Português (Brasil), Deutsch, Français, Magyar",
+          "English, Türkçe, Español, Português (Brasil), Deutsch, Français, Magyar, Polski",
           "Русский, العربية (de derecha a izquierda), 中文, 日本語",
           "Los títulos pueden ir en otro idioma que el hablado",
           "Subtítulos traducidos manteniendo su tiempo"

@@ -2946,6 +2946,13 @@ def _restore_queue() -> None:
         g.on_change.append(_jobs_follow)
     n = jobs.restore(rebuild_job)
     _start_publishing()
+    import threading
+
+    from .. import ytdlp_tool  # 1.2.95 (#37): the newest download tool, quietly, once a day
+
+    threading.Thread(target=ytdlp_tool.auto_update, kwargs={"busy": lambda: any(
+        j.get("kind") == "import" and j.get("status") in ("queued", "running") for j in jobs.list())},
+        name="sharkyclips-ytdlp-update", daemon=True).start()
     from .history_api import startup as _history_startup
 
     _history_startup()  # 1.2.68: upload history of older projects, TikTok by hand by default

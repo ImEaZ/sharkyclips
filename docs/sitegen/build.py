@@ -1,4 +1,4 @@
-"""Build the SharkyClips website (docs/site) in 11 languages from one set of templates.
+"""Build the SharkyClips website (docs/site) in 12 languages from one set of templates.
 
     python docs/sitegen/build.py                 build every page (fails on a missing translation)
     python docs/sitegen/build.py --shots <dir>   also convert fresh app screenshots (PNG) to WebP
@@ -146,7 +146,7 @@ def compact_number(n: int, code: str) -> str:
     if n < 1000:
         return str(n)
     s = f"{n / 1000:.1f}".rstrip("0").rstrip(".")
-    return (s.replace(".", ",") if code in ("tr", "es", "pt", "de", "fr", "hu", "ru") else s) + "k"
+    return (s.replace(".", ",") if code in ("tr", "es", "pt", "de", "fr", "hu", "pl", "ru") else s) + "k"
 
 # code, name in its own language, html lang / hreflang, Open Graph locale, text direction
 LANGS = [
@@ -157,6 +157,7 @@ LANGS = [
     ("de", "Deutsch", "de", "de_DE", "ltr"),
     ("fr", "Français", "fr", "fr_FR", "ltr"),
     ("hu", "Magyar", "hu", "hu_HU", "ltr"),
+    ("pl", "Polski", "pl", "pl_PL", "ltr"),
     ("ru", "Русский", "ru", "ru_RU", "ltr"),
     ("ar", "العربية", "ar", "ar_AR", "rtl"),
     ("zh", "中文", "zh-Hans", "zh_CN", "ltr"),

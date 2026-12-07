@@ -3,6 +3,7 @@
   GET  /api/setup              the plan: what this PC needs, sizes, what is already there
   POST /api/setup/download     {"ids": [...]}: one "setup" job (net lane, own slot) with progress
                                in job.detail (bytes, speed, time left, per-item status)
+  GET  /api/feedback/report    the bug report's details (masked; shown before the GitHub form opens)
   GET  /api/diag               the diagnostic report (redacted; the error screen and Settings copy it)
 """
 
@@ -66,3 +67,15 @@ def api_diag(request: Request) -> dict:
     if not A._is_local(request):
         raise SharkyClipsError("The diagnostic report is only shown on the computer running SharkyClips.")
     return {"text": diag.report_text()}
+
+
+@router.get("/api/feedback/report")
+def api_feedback_report(request: Request) -> dict:
+    """1.2.95: what "Report a bug" fills in by itself (last step, masked log tail, version, system,
+    CPU / GPU, video source, download ways tried). The UI shows it before opening the GitHub form."""
+    from .. import feedback
+
+    A = _app()
+    if not A._is_local(request):
+        raise SharkyClipsError("The bug report details are only shown on the computer running SharkyClips.")
+    return feedback.bug_report(A.jobs.list())

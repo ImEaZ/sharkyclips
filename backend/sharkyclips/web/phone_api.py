@@ -56,6 +56,9 @@ RESULT = {
     "hu": {"uploading": "Feltöltés most", "scheduled": "Ütemezve: {when}", "skipped": "Kihagyva",
            "not_connected": "Előbb csatlakoztasd a YouTube-ot a SharkyClipsben (Beállítások).",
            "gone": "Ez a klip már nincs meg."},
+    "pl": {"uploading": "Wysyłanie teraz", "scheduled": "Zaplanowano: {when}", "skipped": "Pominięto",
+           "not_connected": "Najpierw połącz YouTube w SharkyClips (Ustawienia).",
+           "gone": "Tego klipu już nie ma."},
     "ru": {"uploading": "Загружается", "scheduled": "Запланировано на {when}", "skipped": "Пропущено",
            "not_connected": "Сначала подключите YouTube в SharkyClips (Настройки).", "gone": "Этого клипа больше нет."},
     "ar": {"uploading": "يتم الرفع الآن", "scheduled": "مجدول في {when}", "skipped": "تم التخطي",
@@ -289,6 +292,15 @@ def api_phone_put(body: dict, request: Request) -> dict:
         changes["phone_send"] = bool(body["send"])
     if "send_top" in body:
         changes["phone_send_top"] = max(1, min(10, int(body["send_top"])))
+    if "proxy" in body:  # 1.2.95 (#43): only for Telegram; "" = the system proxy / none
+        from urllib.parse import urlparse
+
+        px = str(body.get("proxy") or "").strip()
+        u = urlparse(px)
+        if px and (u.scheme not in ("http", "https", "socks5", "socks5h") or not u.hostname or not u.port):
+            raise SharkyClipsError("That proxy address doesn't look right.",
+                                   "Use the form http://host:port or socks5://host:port.")
+        changes["telegram_proxy"] = px
     if "lan" in body:
         from .. import lanauth
 

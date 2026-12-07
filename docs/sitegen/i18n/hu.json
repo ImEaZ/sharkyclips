@@ -122,7 +122,7 @@
       {
         "icon": "mute",
         "h": "Sípolás, ellenőrizve",
-        "p": "A káromkodást 11 nyelven kisípolja, és minden kész klipet újra meghallgat."
+        "p": "A káromkodást 12 nyelven kisípolja, és minden kész klipet újra meghallgat."
       },
       {
         "icon": "share",
@@ -253,14 +253,14 @@
       ],
       [
         "Káromkodások kisípolása",
-        "Automatikus 11 nyelven, és minden klipet újra ellenőriz",
+        "Automatikus 12 nyelven, és minden klipet újra ellenőriz",
         "Nincs feltüntetve",
         "A Pro csomagtól (havi 29 $)",
         "Automatikus szócenzúra (a csomag nincs egyértelműen feltüntetve)"
       ],
       [
         "Nyelvek",
-        "11 (app, beszédfelismerés és felirat)",
+        "12 (app, beszédfelismerés és felirat)",
         "Feliratokhoz nincs feltüntetve; hangutasítások angolul",
         "Több mint 25 a feliratokhoz",
         "Több mint 90 a feliratokhoz"
@@ -310,7 +310,7 @@
         "p": "9:16-os videó, fent a kamerád, lent a játék.",
         "items": [
           "Szóról szóra felirat, jobbról balra író nyelveken is",
-          "Káromkodás kisípolva 11 nyelven, és minden klip újraellenőrizve",
+          "Káromkodás kisípolva 12 nyelven, és minden klip újraellenőrizve",
           "Okos zoom, azonnali visszajátszás és chatbuborékok",
           "Vágás szövegből: törölj szavakat, hogy kivágd őket"
         ],
@@ -393,10 +393,10 @@
       {
         "id": "languages",
         "eyebrow": "Nyelvek",
-        "h": "11 nyelv",
+        "h": "12 nyelv",
         "p": "Az app, a beszédfelismerés, a címek és a feliratok.",
         "items": [
-          "English, Türkçe, Español, Português (Brasil), Deutsch, Français, Magyar",
+          "English, Türkçe, Español, Português (Brasil), Deutsch, Français, Magyar, Polski",
           "Русский, العربية (jobbról balra), 中文, 日本語",
           "A címek a beszélttől eltérő nyelven is lehetnek",
           "Feliratok fordítva, az időzítés megtartásával"

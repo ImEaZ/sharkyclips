@@ -406,7 +406,7 @@ NOTICE_TEXT = {
     "en": ("Your clips are ready", "{n} clips from “{title}” are ready to post."),
     "tr": ("Kliplerin hazır", "“{title}” videosundan {n} klip paylaşıma hazır."),
     "de": ("Deine Clips sind fertig", "{n} Clips aus „{title}“ sind bereit zum Posten."),
-    "hu": ("Elkészültek a klipjeid", "{n} klip készült a(z) „{title}” videóból."),
+    "hu": ("Elkészültek a klipjeid", "{n} klip készült a(z) „{title}” videóból."), "pl": ("Twoje klipy są gotowe", "Klipy z „{title}”: {n}."),
     "ru": ("Клипы готовы", "{n} клипов из «{title}» готовы к публикации."),
     "ar": ("مقاطعك جاهزة", "{n} مقاطع من “{title}” جاهزة للنشر."),
     "zh": ("剪辑已就绪", "“{title}” 的 {n} 个剪辑可以发布了。"),

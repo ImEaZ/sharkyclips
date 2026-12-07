@@ -44,6 +44,8 @@ _SAVE_LOCK = threading.Lock()
 # Progress bar descriptions in the pipeline -> stable stage keys the UI translates.
 STAGES = {
     "Downloading": "downloading",
+    "Checking the video": "download_checking",  # 1.2.95 (#37): the VOD's length before the download
+    "Trying another way": "download_other_way",  # 1.2.95: the site sent an ad / a short copy
     "Merging": "merging",
     "Copying video": "copying",
     "Extracting audio": "extracting_audio",
