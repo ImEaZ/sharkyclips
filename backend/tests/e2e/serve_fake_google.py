@@ -42,7 +42,8 @@ def main() -> None:
     google = fake.start()
     env = {**os.environ, "SHARKYCLIPS_HOME": str(home), "SHARKYCLIPS_NO_MIGRATE": "1",
            "SHARKYCLIPS_YT_ENDPOINT": google, "SHARKYCLIPS_SHARED_CLIENT": str(shared),
-           "SHARKYCLIPS_NO_BROWSER": "1", "SHARKYCLIPS_PUBLISH_LOOP": "0", "SHARKYCLIPS_NO_KEYCHAIN": "1"}
+           "SHARKYCLIPS_NO_BROWSER": "1", "SHARKYCLIPS_PUBLISH_LOOP": "0", "SHARKYCLIPS_NO_KEYCHAIN": "1",
+           "SHARKYCLIPS_YTDLP_AUTOUPDATE": "0"}
     flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
     proc = subprocess.Popen([sys.executable, str(BACKEND / "cli.py"), "serve", "--no-browser", "--port", str(port)],
                             env=env, cwd=str(BACKEND), creationflags=flags,

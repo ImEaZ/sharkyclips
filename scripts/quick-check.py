@@ -105,7 +105,7 @@ def layout_smoke(screens: str | None) -> int:
     pid = subprocess.run([PY, "frontend/scripts/layout-fixture.py", str(home)], cwd=ROOT, capture_output=True,
                          text=True, creationflags=NO_WINDOW).stdout.strip().splitlines()[-1]
     env = {**os.environ, "SHARKYCLIPS_HOME": str(home / "home"), "SHARKYCLIPS_NO_MIGRATE": "1",
-           "SHARKYCLIPS_NO_BROWSER": "1", "SHARKYCLIPS_PUBLISH_LOOP": "0", "SHARKYCLIPS_LIVE_LOOP": "0",
+           "SHARKYCLIPS_NO_BROWSER": "1", "SHARKYCLIPS_PUBLISH_LOOP": "0", "SHARKYCLIPS_LIVE_LOOP": "0", "SHARKYCLIPS_YTDLP_AUTOUPDATE": "0",
            "SHARKYCLIPS_SHARED_CLIENT": str(home / "none.json"),
            "SHARKYCLIPS_DOWNLOADS": str(home / "downloads" / "SharkyClips"),  # never the real Downloads
            "SHARKYCLIPS_QUEUE_HOME": str(home / "queue-home")}
