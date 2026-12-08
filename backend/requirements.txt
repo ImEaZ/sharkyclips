@@ -38,6 +38,7 @@ pycryptodomex>=3.24.2       # via yt-dlp[default]
 curl-cffi>=0.15.0           # via yt-dlp[curl-cffi] (PYSEC-2026-2431)
 httpx2>=2.17.0              # via huggingface_hub (faster-whisper)
 httpcore2>=2.17.0           # via httpx2
+bottle>=0.13.5              # via pywebview (PYSEC-2022-227, PYSEC-2021-129)
 anyio>=4.16.0               # via fastapi / starlette
 certifi>=2026.11.20         # via requests
 idna>=3.20                  # via requests, anyio

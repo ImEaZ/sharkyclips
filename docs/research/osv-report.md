@@ -32,6 +32,7 @@ kept. That gap is now closed.
 | anyio | fastapi/starlette, httpx | 4.9.0 | 4 (PYSEC-2026-4024, -4025) | 4.14.2 | floor `>=4.14.2` |
 | certifi | requests, httpx | 2026.7.22 | 2 (PYSEC-2026-4320) | 2026.10.18 | floor `>=2026.10.18` |
 | idna | requests, anyio | 3.9.0 | 2 (PYSEC-2026-215) | 3.15 | floor `>=3.15` |
+| bottle (1.2.97) | pywebview | 0.9.8 | 3 (PYSEC-2022-227 CVSS 9.8, PYSEC-2021-129, PYSEC-2014-77) | 0.12.20 | floor `>=0.13.5` |
 
 Floors were added at the end of `backend/requirements.txt` (runtime) and, for anyio / certifi /
 idna, also `backend/requirements-dev.txt` (the dev file is resolved on its own through httpx).
