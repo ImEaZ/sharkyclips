@@ -28,7 +28,16 @@ runs:
         cache-dependency-path: frontend/package-lock.json
     - name: Install ffmpeg (the fixture's playable test video for the preview check)
       shell: bash
-      run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+      # 1.2.97: the runners' EC2 Ubuntu mirror crawled (one package per 20 s) and timed out 5 jobs twice:
+      # fewer packages, a time limit, then the main Ubuntu archive as a second try
+      run: |
+        get() { sudo apt-get update -q && timeout 6m sudo apt-get install -y -q --no-install-recommends ffmpeg; }
+        get || {
+          echo "::warning::ffmpeg install slow or failed, retrying from archive.ubuntu.com"
+          sudo sed -i -E 's#https?://[a-z0-9.-]*ec2\.archive\.ubuntu\.com/ubuntu/?#http://archive.ubuntu.com/ubuntu/#g' /etc/apt/sources.list.d/*.sources /etc/apt/sources.list 2>/dev/null || true
+          get
+        }
+        ffmpeg -hide_banner -version | head -1
     - name: npm ci
       shell: bash
       working-directory: frontend
