@@ -3828,6 +3828,32 @@ const tr: Record<string, string> = {
   "dk.done_freed": "{size} kalıcı olarak silindi.",
   "dk.empty_next": "Yer, çöp kutusu boşaltılınca açılır.",
   "about.group.voiceclip": "“Klip al” de (konuşma parçaları, sözler)",
+
+  // 1.2.97 app window + in-app updates
+  "upd.bar_ready": "Yeni sürüm hazır ({v})",
+  "upd.bar_update": "Güncelle",
+  "upd.bar_later": "Sonra",
+  "upd.bar_whats_new": "Neler yeni?",
+  "upd.downloading": "Güncelleme indiriliyor… %{p}",
+  "upd.verifying": "İndirilen dosya kontrol ediliyor…",
+  "upd.installing": "Güncelleme hazır. Çalışan iş kalmayınca kurulur, sonra SharkyClips kendiliğinden yeniden açılır.",
+  "upd.busy_title": "Hâlâ çalışan işler var.",
+  "upd.busy_body": "Çalışan iş: {n}. SharkyClips güncellemeyi şimdi indirip işler bitince kurabilir. Hiçbir iş yarıda kesilmez.",
+  "upd.busy_ok": "İşler bitince güncelle",
+  "upd.error": "Güncelleme olmadı: {msg} Hâlâ {v} sürümündesiniz ve hiçbir şey değişmedi.",
+  "upd.failed_install": "{to} sürümüne güncelleme tamamlanmadı. Hâlâ {v} sürümündesiniz ve hiçbir şey kaybolmadı.",
+  "upd.retry": "Tekrar dene",
+  "upd.dismiss": "Kapat",
+  "upd.notes_title": "{v} sürümünde neler yeni",
+  "upd.notes_none": "Bu sürümün notları GitHub'da.",
+  "upd.open_github": "GitHub'da aç",
+  "update.auto": "Güncellemeleri otomatik kontrol et",
+  "update.auto_hint": "Açılışta ve günde bir kez. Güncelle'ye basmadan hiçbir şey indirilmez.",
+  "win.browser_note": "SharkyClips tarayıcınızda açıldı, çünkü kendi penceresi bu bilgisayarda çalışamıyor.",
+  "win.why_no_webview2": "Microsoft Edge WebView2 eksik. Kurup SharkyClips'i yeniden açın.",
+  "win.why_no_gui": "Pencere kütüphaneleri (WebKitGTK veya Qt) kurulu değil.",
+  "win.why_failed": "Pencere başlamadı.",
+  "win.get_webview2": "WebView2'yi indir",
 };
 
 export default tr;

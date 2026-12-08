@@ -9,6 +9,276 @@ New / Improved / Fixed. Turkish follows, then the other UI languages in `<!-- la
 (translated from the English). The app's "What's new" window and Updates page show the block of
 the UI language, English where a translation is missing.
 
+## [1.2.97] - 2026-12-08
+SharkyClips now opens in its own app window instead of your browser. New versions can be installed from inside the app with one click, and your work is never cut short.
+
+### New
+- **Its own window:** SharkyClips opens in its own window, with its icon in the taskbar and in Alt+Tab. It remembers its size and place, and opening it again brings the open window to the front.
+- **Update from the app:** when a new version is ready, a calm bar says so: Update, Later or What's new. Later means not again today. Update downloads the new version, checks it, closes the app, installs it and opens it again.
+- **Safe updates:** an update never stops a clip, upload or download that is running: it waits until they are finished. If anything goes wrong, the old version keeps working and the app tells you.
+- **Update settings:** in Settings you can turn off the daily check, or check for a new version yourself.
+
+### Improved
+- Closing the window while clips are being made asks first: keep them running in the background, or close.
+- Sign-ins (Google, YouTube) and links to other sites open in your normal browser, and you come back to the app window after signing in.
+- Videos you drop into the window are used right where they are, with no extra copy.
+- If the window can't open on your PC, SharkyClips opens in the browser as before and tells you why.
+- During an update, the old version is kept until the new one is fully in place.
+
+### Fixed
+- On Turkish keyboards, the I key now sets the start of a clip in the clip editor (it typed "ı" and did nothing).
+
+<!-- lang:tr -->
+**Türkçe**
+
+SharkyClips artık tarayıcı yerine kendi uygulama penceresinde açılıyor. Yeni sürümler tek tıkla uygulamanın içinden kurulabiliyor ve işin asla yarıda kalmıyor.
+
+### Yeni
+- **Kendi penceresi:** SharkyClips kendi penceresinde açılıyor; görev çubuğunda ve Alt+Tab'da kendi simgesiyle. Boyutunu ve yerini hatırlıyor; yeniden açınca açık olan pencere öne geliyor.
+- **Uygulamadan güncelle:** yeni sürüm hazır olunca sakin bir çubuk bunu söylüyor: Güncelle, Sonra ya da Neler yeni? "Sonra" o gün bir daha sormamak demek. "Güncelle" yeni sürümü indiriyor, kontrol ediyor, uygulamayı kapatıyor, kuruyor ve yeniden açıyor.
+- **Güvenli güncelleme:** güncelleme çalışan bir klibi, yüklemeyi ya da indirmeyi asla durdurmuyor: bitmelerini bekliyor. Bir şey ters giderse eski sürüm çalışmaya devam ediyor ve uygulama sana söylüyor.
+- **Güncelleme ayarları:** Ayarlar'dan günlük kontrolü kapatabilir ya da yeni sürümü kendin kontrol edebilirsin.
+
+### İyileştirmeler
+- Klipler hazırlanırken pencereyi kapatınca önce soruyor: arka planda çalışmaya devam etsinler mi, yoksa kapatılsın mı?
+- Oturum açmalar (Google, YouTube) ve başka sitelere giden bağlantılar normal tarayıcında açılıyor; oturum açtıktan sonra uygulama penceresine geri dönüyorsun.
+- Pencereye bıraktığın videolar olduğu yerden kullanılıyor, fazladan kopya yapılmıyor.
+- Pencere bilgisayarında açılamazsa SharkyClips eskisi gibi tarayıcıda açılıyor ve nedenini söylüyor.
+- Güncelleme sırasında eski sürüm, yenisi tamamen yerine oturana kadar saklanıyor.
+
+### Düzeltmeler
+- Türkçe klavyede I tuşu artık klip düzenleyicide klibin başlangıcını koyuyor ("ı" yazıyordu ve hiçbir şey olmuyordu).
+
+<details><summary>Español</summary>
+
+<!-- lang:es -->
+SharkyClips ahora se abre en su propia ventana en lugar de tu navegador. Las nuevas versiones se instalan desde la app con un clic, y tu trabajo nunca se corta.
+
+### Nuevo
+- **Su propia ventana:** SharkyClips se abre en su propia ventana, con su icono en la barra de tareas y en Alt+Tab. Recuerda su tamaño y posición, y al abrirla otra vez trae al frente la ventana abierta.
+- **Actualiza desde la app:** cuando hay una nueva versión, una barra tranquila te avisa: Actualizar, Más tarde o Novedades. Más tarde significa no volver a preguntar hoy. Actualizar descarga la nueva versión, la comprueba, cierra la app, la instala y la vuelve a abrir.
+- **Actualizaciones seguras:** una actualización nunca detiene un clip, una subida o una descarga en curso: espera a que terminen. Si algo sale mal, la versión anterior sigue funcionando y la app te lo dice.
+- **Ajustes de actualización:** en Ajustes puedes apagar la comprobación diaria o buscar una nueva versión tú mismo.
+
+### Mejoras
+- Al cerrar la ventana mientras se hacen clips, primero pregunta: seguir en segundo plano o cerrar.
+- Los inicios de sesión (Google, YouTube) y los enlaces a otros sitios se abren en tu navegador normal, y vuelves a la ventana de la app después de iniciar sesión.
+- Los vídeos que sueltas en la ventana se usan donde están, sin copia extra.
+- Si la ventana no puede abrirse en tu PC, SharkyClips se abre en el navegador como antes y te dice por qué.
+- Durante una actualización, la versión anterior se guarda hasta que la nueva está completamente instalada.
+
+### Correcciones
+- En teclados turcos, la tecla I ahora marca el inicio del clip en el editor de clips.
+
+</details>
+
+<details><summary>Português</summary>
+
+<!-- lang:pt -->
+O SharkyClips agora abre na sua própria janela em vez do navegador. Novas versões podem ser instaladas de dentro do app com um clique, e seu trabalho nunca é interrompido.
+
+### Novo
+- **Janela própria:** o SharkyClips abre na sua própria janela, com o ícone na barra de tarefas e no Alt+Tab. Ele lembra o tamanho e a posição, e abrir de novo traz a janela aberta para a frente.
+- **Atualize pelo app:** quando há uma nova versão, uma barra tranquila avisa: Atualizar, Depois ou Novidades. Depois quer dizer não perguntar de novo hoje. Atualizar baixa a nova versão, verifica, fecha o app, instala e abre de novo.
+- **Atualizações seguras:** uma atualização nunca para um clipe, envio ou download em andamento: ela espera terminarem. Se algo der errado, a versão antiga continua funcionando e o app avisa você.
+- **Configurações de atualização:** em Configurações você pode desligar a verificação diária ou procurar uma nova versão você mesmo.
+
+### Melhorias
+- Fechar a janela enquanto clipes são feitos pergunta antes: continuar em segundo plano ou fechar.
+- Logins (Google, YouTube) e links para outros sites abrem no seu navegador normal, e você volta para a janela do app depois de entrar.
+- Vídeos que você solta na janela são usados onde estão, sem cópia extra.
+- Se a janela não puder abrir no seu PC, o SharkyClips abre no navegador como antes e diz por quê.
+- Durante uma atualização, a versão antiga fica guardada até a nova estar totalmente instalada.
+
+### Correções
+- Em teclados turcos, a tecla I agora marca o início do clipe no editor de clipes.
+
+</details>
+
+<details><summary>Deutsch</summary>
+
+<!-- lang:de -->
+SharkyClips öffnet sich jetzt in einem eigenen App-Fenster statt im Browser. Neue Versionen lassen sich mit einem Klick in der App installieren, und deine Arbeit wird nie abgebrochen.
+
+### Neu
+- **Eigenes Fenster:** SharkyClips öffnet sich in einem eigenen Fenster, mit seinem Symbol in der Taskleiste und bei Alt+Tab. Es merkt sich Größe und Position, und erneutes Öffnen holt das offene Fenster nach vorn.
+- **Update aus der App:** wenn eine neue Version bereit ist, sagt es eine ruhige Leiste: Aktualisieren, Später oder Was ist neu. Später heißt: heute nicht mehr fragen. Aktualisieren lädt die neue Version, prüft sie, schließt die App, installiert sie und öffnet sie wieder.
+- **Sichere Updates:** ein Update stoppt nie einen laufenden Clip, Upload oder Download: es wartet, bis sie fertig sind. Geht etwas schief, läuft die alte Version weiter und die App sagt es dir.
+- **Update-Einstellungen:** in den Einstellungen kannst du die tägliche Prüfung ausschalten oder selbst nach einer neuen Version suchen.
+
+### Verbessert
+- Wenn du das Fenster schließt, während Clips entstehen, fragt es zuerst: im Hintergrund weiterlaufen lassen oder schließen.
+- Anmeldungen (Google, YouTube) und Links zu anderen Seiten öffnen sich in deinem normalen Browser, und nach der Anmeldung kommst du zum App-Fenster zurück.
+- Videos, die du ins Fenster ziehst, werden direkt dort genutzt, wo sie liegen, ohne extra Kopie.
+- Wenn sich das Fenster auf deinem PC nicht öffnen lässt, öffnet sich SharkyClips wie früher im Browser und sagt dir, warum.
+- Während eines Updates bleibt die alte Version erhalten, bis die neue ganz installiert ist.
+
+### Behoben
+- Auf türkischen Tastaturen setzt die Taste I im Clip-Editor jetzt den Anfang des Clips.
+
+</details>
+
+<details><summary>Français</summary>
+
+<!-- lang:fr -->
+SharkyClips s'ouvre maintenant dans sa propre fenêtre au lieu de ton navigateur. Les nouvelles versions s'installent depuis l'app en un clic, et ton travail n'est jamais coupé.
+
+### Nouveau
+- **Sa propre fenêtre :** SharkyClips s'ouvre dans sa propre fenêtre, avec son icône dans la barre des tâches et dans Alt+Tab. Il retient sa taille et sa place, et le rouvrir ramène la fenêtre ouverte au premier plan.
+- **Mise à jour depuis l'app :** quand une nouvelle version est prête, une barre calme le dit : Mettre à jour, Plus tard ou Nouveautés. Plus tard veut dire ne plus demander aujourd'hui. Mettre à jour télécharge la nouvelle version, la vérifie, ferme l'app, l'installe et la rouvre.
+- **Mises à jour sûres :** une mise à jour n'arrête jamais un clip, un envoi ou un téléchargement en cours : elle attend qu'ils soient finis. Si quelque chose se passe mal, l'ancienne version continue de marcher et l'app te le dit.
+- **Réglages de mise à jour :** dans les Réglages, tu peux couper la vérification quotidienne ou chercher toi-même une nouvelle version.
+
+### Améliorations
+- Fermer la fenêtre pendant que des clips se font demande d'abord : continuer en arrière-plan ou fermer.
+- Les connexions (Google, YouTube) et les liens vers d'autres sites s'ouvrent dans ton navigateur habituel, et tu reviens à la fenêtre de l'app après la connexion.
+- Les vidéos que tu déposes dans la fenêtre sont utilisées là où elles sont, sans copie en plus.
+- Si la fenêtre ne peut pas s'ouvrir sur ton PC, SharkyClips s'ouvre dans le navigateur comme avant et te dit pourquoi.
+- Pendant une mise à jour, l'ancienne version est gardée jusqu'à ce que la nouvelle soit entièrement en place.
+
+### Corrections
+- Sur les claviers turcs, la touche I place maintenant le début du clip dans l'éditeur de clips.
+
+</details>
+
+<details><summary>Magyar</summary>
+
+<!-- lang:hu -->
+A SharkyClips mostantól a saját alkalmazásablakában nyílik meg a böngésző helyett. Az új verziók egy kattintással telepíthetők az alkalmazásból, és a munkád soha nem szakad félbe.
+
+### Új
+- **Saját ablak:** a SharkyClips a saját ablakában nyílik meg, saját ikonnal a tálcán és az Alt+Tab listában. Megjegyzi a méretét és a helyét, és újbóli megnyitáskor a nyitott ablak kerül előre.
+- **Frissítés az alkalmazásból:** ha kész egy új verzió, egy nyugodt sáv szól: Frissítés, Később vagy Újdonságok. A Később azt jelenti, hogy ma már nem kérdez újra. A Frissítés letölti az új verziót, ellenőrzi, bezárja az alkalmazást, telepíti és újra megnyitja.
+- **Biztonságos frissítés:** a frissítés soha nem állít le futó klipet, feltöltést vagy letöltést: megvárja, amíg befejeződnek. Ha valami rosszul sül el, a régi verzió tovább működik, és az alkalmazás szól.
+- **Frissítési beállítások:** a Beállításokban kikapcsolhatod a napi ellenőrzést, vagy magad kereshetsz új verziót.
+
+### Fejlesztések
+- Ha klipkészítés közben zárod be az ablakot, előbb rákérdez: fussanak tovább a háttérben, vagy bezárja.
+- A bejelentkezések (Google, YouTube) és a más oldalakra mutató linkek a szokásos böngésződben nyílnak meg, és bejelentkezés után visszakerülsz az alkalmazás ablakába.
+- Az ablakba húzott videókat ott használja, ahol vannak, külön másolat nélkül.
+- Ha az ablak nem tud megnyílni a gépeden, a SharkyClips a régi módon a böngészőben nyílik meg, és megmondja, miért.
+- Frissítés közben a régi verzió megmarad, amíg az új teljesen a helyére nem kerül.
+
+### Javítások
+- Török billentyűzeten az I billentyű most már beállítja a klip elejét a klipszerkesztőben.
+
+</details>
+
+<details><summary>Polski</summary>
+
+<!-- lang:pl -->
+SharkyClips otwiera się teraz we własnym oknie aplikacji zamiast w przeglądarce. Nowe wersje zainstalujesz z aplikacji jednym kliknięciem, a twoja praca nigdy nie zostanie przerwana.
+
+### Nowości
+- **Własne okno:** SharkyClips otwiera się we własnym oknie, ze swoją ikoną na pasku zadań i w Alt+Tab. Pamięta rozmiar i miejsce, a ponowne otwarcie przenosi otwarte okno na wierzch.
+- **Aktualizacja z aplikacji:** gdy nowa wersja jest gotowa, spokojny pasek o tym mówi: Aktualizuj, Później albo Co nowego. Później znaczy: dziś już nie pytaj. Aktualizuj pobiera nową wersję, sprawdza ją, zamyka aplikację, instaluje ją i otwiera ponownie.
+- **Bezpieczne aktualizacje:** aktualizacja nigdy nie przerywa trwającego klipu, wysyłania ani pobierania: czeka, aż się skończą. Jeśli coś pójdzie nie tak, stara wersja dalej działa, a aplikacja ci o tym mówi.
+- **Ustawienia aktualizacji:** w Ustawieniach możesz wyłączyć codzienne sprawdzanie albo samemu poszukać nowej wersji.
+
+### Ulepszenia
+- Zamknięcie okna w trakcie robienia klipów najpierw pyta: działać dalej w tle czy zamknąć.
+- Logowanie (Google, YouTube) i linki do innych stron otwierają się w twojej zwykłej przeglądarce, a po zalogowaniu wracasz do okna aplikacji.
+- Filmy upuszczone w oknie są używane tam, gdzie leżą, bez dodatkowej kopii.
+- Jeśli okno nie może się otworzyć na twoim komputerze, SharkyClips otwiera się w przeglądarce jak wcześniej i mówi dlaczego.
+- Podczas aktualizacji stara wersja jest zachowana, aż nowa zostanie w pełni zainstalowana.
+
+### Poprawki
+- Na tureckich klawiaturach klawisz I ustawia teraz początek klipu w edytorze klipów.
+
+</details>
+
+<details><summary>Русский</summary>
+
+<!-- lang:ru -->
+Теперь SharkyClips открывается в своём окне приложения, а не в браузере. Новые версии ставятся прямо из приложения одним щелчком, и твоя работа никогда не прерывается.
+
+### Новое
+- **Своё окно:** SharkyClips открывается в своём окне, со своим значком на панели задач и в Alt+Tab. Оно запоминает размер и положение, а повторный запуск выводит открытое окно на передний план.
+- **Обновление из приложения:** когда готова новая версия, спокойная полоса сообщает об этом: Обновить, Позже или Что нового. «Позже» значит больше не спрашивать сегодня. «Обновить» скачивает новую версию, проверяет её, закрывает приложение, устанавливает и снова открывает.
+- **Безопасные обновления:** обновление никогда не останавливает идущий клип, загрузку или скачивание: оно ждёт, пока они закончатся. Если что-то пойдёт не так, старая версия продолжает работать, и приложение скажет об этом.
+- **Настройки обновлений:** в Настройках можно выключить ежедневную проверку или проверить новую версию самому.
+
+### Улучшения
+- Если закрыть окно, пока делаются клипы, оно сначала спросит: продолжить в фоне или закрыть.
+- Вход в аккаунты (Google, YouTube) и ссылки на другие сайты открываются в твоём обычном браузере, а после входа ты возвращаешься в окно приложения.
+- Видео, перетащенные в окно, используются там, где лежат, без лишней копии.
+- Если окно не может открыться на твоём ПК, SharkyClips открывается в браузере, как раньше, и объясняет почему.
+- Во время обновления старая версия сохраняется, пока новая полностью не встанет на место.
+
+### Исправления
+- На турецкой клавиатуре клавиша I теперь задаёт начало клипа в редакторе клипов.
+
+</details>
+
+<details><summary>العربية</summary>
+
+<!-- lang:ar -->
+يفتح SharkyClips الآن في نافذة التطبيق الخاصة به بدلًا من المتصفح. يمكن تثبيت الإصدارات الجديدة من داخل التطبيق بنقرة واحدة، ولا يتوقف عملك أبدًا في المنتصف.
+
+### جديد
+- **نافذة خاصة به:** يفتح SharkyClips في نافذته الخاصة، مع أيقونته في شريط المهام وفي Alt+Tab. يتذكر حجمه ومكانه، وفتحه مرة أخرى يُظهر النافذة المفتوحة في المقدمة.
+- **التحديث من التطبيق:** عندما يكون إصدار جديد جاهزًا، يخبرك شريط هادئ بذلك: تحديث أو لاحقًا أو ما الجديد. «لاحقًا» تعني عدم السؤال مرة أخرى اليوم. «تحديث» ينزّل الإصدار الجديد ويتحقق منه ويغلق التطبيق ويثبّته ثم يفتحه من جديد.
+- **تحديثات آمنة:** التحديث لا يوقف أبدًا مقطعًا أو رفعًا أو تنزيلًا قيد التشغيل: بل ينتظر حتى تنتهي. إذا حدث خطأ، يستمر الإصدار القديم في العمل ويخبرك التطبيق.
+- **إعدادات التحديث:** في الإعدادات يمكنك إيقاف الفحص اليومي أو البحث عن إصدار جديد بنفسك.
+
+### تحسينات
+- إغلاق النافذة أثناء صنع المقاطع يسألك أولًا: الاستمرار في الخلفية أو الإغلاق.
+- عمليات تسجيل الدخول (Google وYouTube) والروابط إلى المواقع الأخرى تفتح في متصفحك المعتاد، وتعود إلى نافذة التطبيق بعد تسجيل الدخول.
+- الفيديوهات التي تسحبها إلى النافذة تُستخدم من مكانها، من دون نسخة إضافية.
+- إذا تعذّر فتح النافذة على جهازك، يفتح SharkyClips في المتصفح كما كان ويخبرك بالسبب.
+- أثناء التحديث يبقى الإصدار القديم محفوظًا حتى يكتمل تثبيت الجديد.
+
+### إصلاحات
+- في لوحات المفاتيح التركية، أصبح مفتاح I يحدد بداية المقطع في محرر المقاطع.
+
+</details>
+
+<details><summary>中文</summary>
+
+<!-- lang:zh -->
+SharkyClips 现在在自己的应用窗口中打开，不再使用浏览器。新版本可以在应用内一键安装，你的工作也绝不会被中断。
+
+### 新功能
+- **独立窗口：** SharkyClips 在自己的窗口中打开，任务栏和 Alt+Tab 中显示它自己的图标。它会记住窗口大小和位置，再次打开时会把已打开的窗口带到最前面。
+- **在应用内更新：** 有新版本时，一条安静的提示栏会告诉你：更新、稍后或新内容。“稍后”表示今天不再询问。“更新”会下载新版本、检查它、关闭应用、安装并重新打开。
+- **安全更新：** 更新绝不会打断正在进行的剪辑、上传或下载：它会等它们完成。如果出了问题，旧版本会继续运行，应用也会告诉你。
+- **更新设置：** 在设置中可以关闭每日检查，或自己检查新版本。
+
+### 改进
+- 正在制作剪辑时关闭窗口，会先询问：在后台继续运行，还是关闭。
+- 登录（Google、YouTube）和指向其他网站的链接会在你常用的浏览器中打开，登录后会回到应用窗口。
+- 拖进窗口的视频直接在原位置使用，不会额外复制。
+- 如果你的电脑上无法打开窗口，SharkyClips 会像以前一样在浏览器中打开，并告诉你原因。
+- 更新期间会保留旧版本，直到新版本完全安装好。
+
+### 修复
+- 在土耳其语键盘上，按 I 键现在可以在剪辑编辑器中设置剪辑的开头。
+
+</details>
+
+<details><summary>日本語</summary>
+
+<!-- lang:ja -->
+SharkyClips がブラウザではなく専用のアプリウィンドウで開くようになりました。新しいバージョンはアプリの中からワンクリックでインストールでき、作業が途中で止まることはありません。
+
+### 新機能
+- **専用ウィンドウ：** SharkyClips は専用のウィンドウで開き、タスクバーと Alt+Tab に自分のアイコンが出ます。サイズと位置を覚えていて、もう一度開くと開いているウィンドウが前面に来ます。
+- **アプリから更新：** 新しいバージョンの準備ができると、控えめなバーが知らせます：更新、あとで、新機能。「あとで」はその日はもう聞かないという意味です。「更新」は新しいバージョンをダウンロードして確認し、アプリを閉じてインストールし、もう一度開きます。
+- **安全な更新：** 更新は実行中のクリップ作成、アップロード、ダウンロードを止めません。終わるまで待ちます。何か問題が起きても、古いバージョンがそのまま動き、アプリが知らせます。
+- **更新の設定：** 設定で毎日のチェックをオフにしたり、自分で新しいバージョンを確認したりできます。
+
+### 改善
+- クリップ作成中にウィンドウを閉じると、まず確認します：バックグラウンドで続けるか、閉じるか。
+- ログイン（Google、YouTube）や他のサイトへのリンクはいつものブラウザで開き、ログイン後はアプリのウィンドウに戻ります。
+- ウィンドウにドロップした動画は、その場所のまま使われ、余分なコピーは作られません。
+- PC でウィンドウを開けない場合、SharkyClips はこれまでどおりブラウザで開き、その理由を伝えます。
+- 更新中は、新しいバージョンが完全に入るまで古いバージョンを残しておきます。
+
+### 修正
+- トルコ語キーボードで、I キーでクリップ編集画面のクリップの開始位置を設定できるようになりました。
+
+</details>
+
 ## [1.2.96] - 2026-12-07
 Say "clip it" while you play and SharkyClips marks the moment, no key press needed. A new Disk space card shows what takes up room and helps you free it, always only with your OK.
 

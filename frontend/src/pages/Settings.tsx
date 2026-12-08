@@ -38,6 +38,7 @@ import { AccountsSection } from "../components/Accounts";
 import { AboutCard } from "../components/Licenses";
 import { DeviceSettings } from "../components/SpeedSettings";
 import { TrashCard } from "../components/Trash";
+import { requestUpdate } from "../components/UpdateBar";
 import { StorageCard } from "../components/Storage";
 import { DiskCard } from "../components/DiskSpace";
 import { VoiceClipCard } from "../components/VoiceClip";
@@ -177,20 +178,29 @@ function UpdatesCard() {
     (j) => j.kind === "update" && (j.id === jobId || isActive(j)),
   );
 
+  const [autoCheck, setAutoCheck] = useState<boolean | null>(null);
+  const { refresh: refreshApp } = useAppState();
+  useEffect(() => {
+    api.updateNotice().then((r) => setAutoCheck(r.auto_check)).catch(() => undefined);
+  }, []);
+  const toggleAuto = (on: boolean) => {
+    setAutoCheck(on);
+    api.updateAuto(on).then(refreshApp).catch(() => setAutoCheck(!on));
+  };
   const check = () => {
     setChecking(true);
     api
-      .updateStatus()
-      .then(setStatus)
+      .updateCheck()
+      .then((s) => {
+        setStatus(s);
+        void refreshApp(); // the bar on top follows the fresh answer
+      })
       .catch((e) => toast({ kind: "err", text: e.message, hint: e.hint }))
       .finally(() => setChecking(false));
   };
 
-  const install = () =>
-    api
-      .updateApply()
-      .then((j) => setJobId(j.id))
-      .catch((e) => toast({ kind: "err", text: e.message, hint: e.hint }));
+  // 1.2.97: the same flow as the update bar on top (asks when jobs run, progress, never cuts a job)
+  const install = () => requestUpdate();
 
   useEffect(() => {
     if (!job || job.id !== jobId || phase !== "idle") return;
@@ -293,6 +303,17 @@ function UpdatesCard() {
       </div>
       <div style={{ display: "grid", gap: 12, alignContent: "start" }}>
         <StaleDevNote />
+        {autoCheck != null && (
+          <div>
+            <div className="toggle-line">
+              <Toggle checked={autoCheck} onChange={toggleAuto} label={t("update.auto")} />
+              <span>{t("update.auto")}</span>
+            </div>
+            <div className="field-hint" style={{ marginTop: 4 }}>
+              {t("update.auto_hint")}
+            </div>
+          </div>
+        )}
         {body}
         {phase === "idle" && !(job && isActive(job)) && (
           <div>

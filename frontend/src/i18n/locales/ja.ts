@@ -4037,6 +4037,32 @@ const ja: Record<string, string> = {
   "dk.done_freed": "{size} を完全に削除しました。",
   "dk.empty_next": "ゴミ箱を空にすると容量が空きます。",
   "about.group.voiceclip": "「clip it」と言う（音声の区間、言葉）",
+
+  // 1.2.97 app window + in-app updates
+  "upd.bar_ready": "新しいバージョンの準備ができました（{v}）",
+  "upd.bar_update": "更新",
+  "upd.bar_later": "あとで",
+  "upd.bar_whats_new": "新機能は？",
+  "upd.downloading": "更新をダウンロード中… {p}%",
+  "upd.verifying": "ダウンロードを確認中…",
+  "upd.installing": "更新の準備ができました。実行中の作業がなくなるとインストールされ、SharkyClips が自動で再び開きます。",
+  "upd.busy_title": "まだ実行中の作業があります。",
+  "upd.busy_body": "実行中の作業：{n}。SharkyClips は今すぐ更新をダウンロードし、終わってからインストールできます。途中で止まるものはありません。",
+  "upd.busy_ok": "終わったら更新",
+  "upd.error": "更新できませんでした：{msg} バージョン {v} のままで、何も変わっていません。",
+  "upd.failed_install": "{to} への更新が完了しませんでした。バージョン {v} のままで、何も失われていません。",
+  "upd.retry": "再試行",
+  "upd.dismiss": "閉じる",
+  "upd.notes_title": "{v} の新機能",
+  "upd.notes_none": "このバージョンの説明は GitHub にあります。",
+  "upd.open_github": "GitHub で開く",
+  "update.auto": "更新を自動で確認する",
+  "update.auto_hint": "起動時と1日1回。「更新」を押すまで何もダウンロードしません。",
+  "win.browser_note": "SharkyClips はブラウザーで開きました。専用ウィンドウがこのコンピューターで動かないためです。",
+  "win.why_no_webview2": "Microsoft Edge WebView2 がありません。インストールしてから SharkyClips を開き直してください。",
+  "win.why_no_gui": "ウィンドウ用ライブラリ（WebKitGTK または Qt）がインストールされていません。",
+  "win.why_failed": "ウィンドウが起動しませんでした。",
+  "win.get_webview2": "WebView2 を入手",
 };
 
 export default ja;

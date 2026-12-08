@@ -3930,6 +3930,32 @@ const ru: Record<string, string> = {
   "dk.done_freed": "{size} удалено навсегда.",
   "dk.empty_next": "Место освободится, когда корзина будет очищена.",
   "about.group.voiceclip": "Скажи «clip it» (фрагменты речи, слова)",
+
+  // 1.2.97 app window + in-app updates
+  "upd.bar_ready": "Готова новая версия ({v})",
+  "upd.bar_update": "Обновить",
+  "upd.bar_later": "Позже",
+  "upd.bar_whats_new": "Что нового?",
+  "upd.downloading": "Загрузка обновления… {p}%",
+  "upd.verifying": "Проверка загрузки…",
+  "upd.installing": "Обновление готово. Оно установится, когда не будет запущенных задач, затем SharkyClips откроется сам.",
+  "upd.busy_title": "Ещё выполняются задачи.",
+  "upd.busy_body": "Выполняется задач: {n}. SharkyClips может скачать обновление сейчас и установить его, когда они закончатся. Ничего не прервётся.",
+  "upd.busy_ok": "Обновить после задач",
+  "upd.error": "Обновление не удалось: {msg} У вас по-прежнему версия {v}, ничего не изменилось.",
+  "upd.failed_install": "Обновление до {to} не завершилось. У вас по-прежнему версия {v}, ничего не потеряно.",
+  "upd.retry": "Повторить",
+  "upd.dismiss": "Закрыть",
+  "upd.notes_title": "Что нового в {v}",
+  "upd.notes_none": "Описание этой версии есть на GitHub.",
+  "upd.open_github": "Открыть на GitHub",
+  "update.auto": "Проверять обновления автоматически",
+  "update.auto_hint": "При запуске и раз в день. Ничего не скачивается, пока вы не нажмёте «Обновить».",
+  "win.browser_note": "SharkyClips открылся в браузере, потому что его собственное окно здесь не работает.",
+  "win.why_no_webview2": "Нет Microsoft Edge WebView2. Установите его и снова откройте SharkyClips.",
+  "win.why_no_gui": "Не установлены библиотеки окна (WebKitGTK или Qt).",
+  "win.why_failed": "Окно не запустилось.",
+  "win.get_webview2": "Скачать WebView2",
 };
 
 export default ru;

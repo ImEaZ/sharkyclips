@@ -13,7 +13,7 @@
     python cli.py languages
     python cli.py serve [--lan] [--port 8000]
     python cli.py lan-pin [--clear]      (access PIN / password other devices need in --lan mode)
-    python cli.py launch [--tray]        (desktop shortcut: reuse a running server or start one)
+    python cli.py launch [--tray]        (desktop shortcut: the app window; reuses a running SharkyClips)
 
 Started with pythonw.exe (the Windows shortcut), there is no console: output goes to
 ~/.sharkyclips/logs/sharkyclips.log and a tray icon opens or quits SharkyClips.
@@ -481,6 +481,18 @@ def _port_free(port: int) -> bool:
             return False
 
 
+def _show_running(url: str) -> None:
+    """A SharkyClips already runs: bring its app window to the front (1.2.97), or open its page
+    in the browser when it runs without a window."""
+    from sharkyclips import desktop
+
+    if desktop.request_show():
+        return
+    import webbrowser
+
+    webbrowser.open(url)
+
+
 def _open_browser_when_ready(url: str, port: int, timeout: float = 90) -> None:
     import threading
     import webbrowser
@@ -591,9 +603,7 @@ def cmd_serve(args) -> int:
             console.print(f"SharkyClips {version} is already running: [cyan]{url}[/]")
             _restart_if_outdated(port, version)
             if not args.no_browser:
-                import webbrowser
-
-                webbrowser.open(url)
+                _show_running(url)
             return 0
         # Locked, but nothing answers: the holder died a moment ago (the OS drops its lock
         # shortly after) or hangs. Take over once the lock is free instead of doing nothing.
@@ -630,9 +640,7 @@ def _serve_locked(args, RESTART_CODE: int) -> int:  # noqa: N803 - the updater's
             running = __version__
         console.print(f"SharkyClips {running} is already running: [cyan]{local_url}[/]")
         if not args.no_browser:
-            import webbrowser
-
-            webbrowser.open(local_url)
+            _show_running(local_url)
         return 0
     if not _port_free(args.port):
         raise SharkyClipsError(f"Port {args.port} is used by another program.",
@@ -664,9 +672,13 @@ def _serve_locked(args, RESTART_CODE: int) -> int:  # noqa: N803 - the updater's
         from sharkyclips import tray
 
         use_tray = tray.available()
-    if not use_tray:
+    # 1.2.97: the app window (WebView2 / WKWebView / WebKitGTK); the browser when it can't run
+    window = _window_plan(args)
+    if window["ok"] and os.name != "nt":
+        use_tray = False  # pystray wants the main thread there, and the window needs it
+    if not use_tray and not window["ok"]:
         console.print(f"[dim]{_launch_text('stop')}[/]")
-    if not args.no_browser:
+    if not args.no_browser and not window["ok"]:
         _open_splash_or_wait(local_url, args.port)
 
     # The server runs in a child process so an update can restart it (exit code RESTART_CODE).
@@ -730,12 +742,10 @@ def _serve_locked(args, RESTART_CODE: int) -> int:  # noqa: N803 - the updater's
 
                 instance.clean_orphans()
 
-    if not use_tray:
+    if not use_tray and not window["ok"]:
         return supervise()
 
     import threading
-
-    from sharkyclips import tray
 
     stopped = threading.Event()
     result = {"rc": 0}
@@ -751,7 +761,51 @@ def _serve_locked(args, RESTART_CODE: int) -> int:  # noqa: N803 - the updater's
         _quit_server(args.port, state["proc"])
 
     threading.Thread(target=run_supervisor, name="sharkyclips-supervisor", daemon=True).start()
+    if window["ok"]:
+        return _run_window(local_url, args, quit_all, stopped, result, use_tray, window)
+    from sharkyclips import tray
+
     tray.run(local_url, quit_all, stopped)  # blocks until Quit (or the server is gone)
+    stopped.wait(15)
+    return result["rc"]
+
+
+def _window_plan(args) -> dict:
+    """Open the app window? {"ok", "engine", "reason"}; records why not (the UI says it)."""
+    from sharkyclips import desktop
+
+    if args.no_browser or not getattr(args, "window", False):
+        return {"ok": False, "engine": None, "reason": None}
+    plan = desktop.check()
+    if not plan["ok"]:
+        desktop.write_state(mode="browser", reason=plan["reason"], engine=None)
+        console.print(f"[yellow]No app window ({plan['reason']}): opening SharkyClips in your browser.[/]")
+    return plan
+
+
+def _run_window(local_url: str, args, quit_all, stopped, result: dict, use_tray: bool, plan: dict) -> int:
+    """The app window on the main thread, the tray icon (Windows) in a thread next to it."""
+    import threading
+
+    from sharkyclips import desktop, welcome
+
+    def quit_from_tray() -> None:
+        quit_all()
+        desktop.quit_running()
+
+    if use_tray:
+        from sharkyclips import tray
+
+        threading.Thread(target=tray.run, args=(local_url, quit_from_tray, stopped, desktop.show_running),
+                         name="sharkyclips-tray", daemon=True).start()
+    splash = welcome.write_splash(local_url)
+    opened = desktop.run(local_url, args.port, quit_all, stopped, splash=splash, tray_ok=use_tray,
+                         engine=plan.get("engine"))
+    if not opened:  # WebView2 / GTK failed after all: the browser, as before
+        console.print("[yellow]The app window couldn't open: using your browser.[/]")
+        _open_splash_or_wait(local_url, args.port)
+        stopped.wait()
+        return result["rc"]
     stopped.wait(15)
     return result["rc"]
 
@@ -810,11 +864,11 @@ def _quit_server(port: int, proc) -> None:
 
 _LAUNCH_TEXT = {
     "tr": {"running": "SharkyClips çalışıyor: {url}",
-           "already": "SharkyClips zaten açık, tarayıcıda açılıyor: {url}",
+           "already": "SharkyClips zaten açık: {url}",
            "stop": "Bu pencere açık kaldığı sürece SharkyClips çalışır. Kapatmak için pencereyi kapatın "
                    "(veya Ctrl+C)."},
     "en": {"running": "SharkyClips is running: {url}",
-           "already": "SharkyClips is already running, opening it in your browser: {url}",
+           "already": "SharkyClips is already running: {url}",
            "stop": "SharkyClips runs while this window is open. Close the window (or press Ctrl+C) to stop it."},
 }
 
@@ -826,8 +880,17 @@ def _launch_text(key: str, **kw) -> str:
 
 def _migrate_windows_shortcuts() -> None:
     """Old installs: the SharkyClips shortcuts ran SharkyClips.bat (a console window that had to
-    stay open). Point them at pythonw (no window, tray icon) - once."""
-    if os.name != "nt" or config.get("launcher_version") == 2:
+    stay open). Point them at pythonw (no window, tray icon) - once. 1.2.97 (version 3): they also
+    get the app window's AppUserModelID (the taskbar says SharkyClips, not Python)."""
+    if os.name != "nt" or os.environ.get("SHARKYCLIPS_NO_MIGRATE") == "1":
+        return
+    if config.get("launcher_version") == 2:
+        from sharkyclips import desktop
+
+        desktop.stamp_shortcuts()
+        config.update(launcher_version=3)
+        return
+    if config.get("launcher_version") == 3:
         return
     import subprocess
 
@@ -851,15 +914,17 @@ def _migrate_windows_shortcuts() -> None:
     try:
         subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script],
                        capture_output=True, timeout=30, env=env, **procs.no_window())
-        config.update(launcher_version=2)
+        from sharkyclips import desktop
+
+        desktop.stamp_shortcuts()
+        config.update(launcher_version=3)
     except (OSError, subprocess.SubprocessError):
         pass
 
 
 def cmd_launch(args) -> int:
-    """What the desktop shortcut runs: reuse a running SharkyClips, else start one on a free port."""
-    import webbrowser
-
+    """What the desktop shortcut runs: reuse a running SharkyClips (its window comes to the front),
+    else start one on a free port in the app window (1.2.97; --browser: the browser as before)."""
     _migrate_windows_shortcuts()
 
     from sharkyclips import instance
@@ -871,7 +936,7 @@ def cmd_launch(args) -> int:
             _restart_if_outdated(port, version)
             url = f"http://localhost:{port}"
             console.print(_launch_text("already", url=url))
-            webbrowser.open(url)
+            _show_running(url)
             return 0
         # nothing answers: start normally below (serve takes over the lock once it's free)
     for port in range(8000, 8011):  # a running SharkyClips older than 1.2.11 holds no lock
@@ -880,7 +945,7 @@ def cmd_launch(args) -> int:
             _restart_if_outdated(port, running)  # an update happened while it ran
             url = f"http://localhost:{port}"
             console.print(_launch_text("already", url=url))
-            webbrowser.open(url)
+            _show_running(url)
             return 0
     port = next((p for p in range(8000, 8100) if _port_free(p)), None)
     if port is None:
@@ -888,6 +953,7 @@ def cmd_launch(args) -> int:
     console.print(f"[bold]{_launch_text('running', url=f'http://localhost:{port}')}[/]")
     args.port, args.lan, args.no_browser = port, False, False
     args.tray = getattr(args, "tray", False) or sys.stdin is None or not sys.stdout.isatty()
+    args.window = not getattr(args, "browser", False)
     return cmd_serve(args)
 
 
@@ -1033,6 +1099,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--port", type=int, default=8000)
     s.add_argument("--no-browser", action="store_true", help="don't open the browser")
     s.add_argument("--tray", action="store_true", help="show a tray icon (Open / mode / Quit)")
+    s.add_argument("--window", action="store_true", help="open SharkyClips in its own app window")
     s.set_defaults(func=cmd_serve)
 
     lp = sub.add_parser("lan-pin", help="set the access PIN other devices need in --lan mode")
@@ -1042,6 +1109,7 @@ def build_parser() -> argparse.ArgumentParser:
     la = sub.add_parser("launch", help="open SharkyClips (what the desktop shortcut runs): reuses a running "
                                        "server or starts one on a free port")
     la.add_argument("--tray", action="store_true", help="show a tray icon (automatic without a console)")
+    la.add_argument("--browser", action="store_true", help="open the browser instead of the app window")
     la.set_defaults(func=cmd_launch)
 
     dg = sub.add_parser("diag", help="print the diagnostic report (no secrets) to paste into a bug report")

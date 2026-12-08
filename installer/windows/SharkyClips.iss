@@ -45,7 +45,11 @@ OutputBaseFilename={#AppName}-Setup-{#AppVersion}
 SetupIconFile={#StageDir}\assets\icon\sharkyclips.ico
 UninstallDisplayIcon={app}\{#AppExe}
 UninstallDisplayName={#AppName}
+#ifdef TestBuild
+Compression=lzma2/fast
+#else
 Compression=lzma2/ultra64
+#endif
 SolidCompression=yes
 LZMAUseSeparateProcess=yes
 LZMANumBlockThreads=4
@@ -101,21 +105,21 @@ ru.AskModels=Удалить загруженные модели ИИ и инст
 [Tasks]
 Name: "desktopicon"; Description: "{cm:DesktopIcon}"; Flags: unchecked
 
-[InstallDelete]
-; A clean runtime on every update (stale packages / old files never linger). User data is never
-; in {app}: settings in %USERPROFILE%\.sharkyclips, projects in Videos\SharkyClips, models in their
-; caches, GPU libraries in %LOCALAPPDATA%\SharkyClips\runtime.
-Type: filesandordirs; Name: "{app}\python"
-Type: filesandordirs; Name: "{app}\backend"
-Type: filesandordirs; Name: "{app}\frontend"
-Type: filesandordirs; Name: "{app}\ffmpeg"
+; A clean runtime on every update (stale packages / old files never linger): 1.2.97 moves the old
+; files into {app}\_previous first (BackupPrevious) instead of deleting them, and puts them back when
+; the install fails (DeinitializeSetup), so a failed update leaves the old version working. User data
+; is never in {app}: settings in %USERPROFILE%\.sharkyclips, projects in Videos\SharkyClips, models in
+; their caches, GPU libraries in %LOCALAPPDATA%\SharkyClips\runtime.
 
 [Files]
 Source: "{#StageDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+; copied again last: the hook lets the update test make an install fail after the files are in
+Source: "{#StageDir}\VERSION"; DestDir: "{app}"; Flags: ignoreversion; BeforeInstall: TestFailHook
 
 [Icons]
-Name: "{userprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"; WorkingDir: "{app}"; IconFilename: "{app}\{#AppExe}"
-Name: "{userdesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; WorkingDir: "{app}"; IconFilename: "{app}\{#AppExe}"; Tasks: desktopicon
+; 1.2.97: the same AppUserModelID as the app window (desktop.APP_ID): the taskbar shows SharkyClips
+Name: "{userprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"; WorkingDir: "{app}"; IconFilename: "{app}\{#AppExe}"; AppUserModelID: "SharkyClips.App"; Check: WantIcons
+Name: "{userdesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; WorkingDir: "{app}"; IconFilename: "{app}\{#AppExe}"; AppUserModelID: "SharkyClips.App"; Tasks: desktopicon; Check: WantIcons
 
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchNow}"; Flags: nowait postinstall skipifsilent
@@ -127,12 +131,26 @@ Type: filesandordirs; Name: "{app}\backend"
 Type: filesandordirs; Name: "{app}\frontend"
 Type: filesandordirs; Name: "{app}\ffmpeg"
 Type: files; Name: "{app}\updating.flag"
+Type: filesandordirs; Name: "{app}\_previous"
 Type: dirifempty; Name: "{app}"
 
 [Code]
+const
+  BackupName = '_previous';
+  WebView2Key = '{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}';
+  WebView2Url = 'https://go.microsoft.com/fwlink/p/?LinkId=2124703';
+
 var
   PathsLoaded: Boolean;
   PathWorkspace, PathSettings, PathRuntime, PathHf: String;
+  BackedUp, InstallDone: Boolean;
+  TestLock: TFileStream;
+
+// Update test only (/SCTESTNOICONS=1): no shortcuts, so a test install never touches the real ones.
+function WantIcons(): Boolean;
+begin
+  Result := ExpandConstant('{param:SCTESTNOICONS|0}') <> '1';
+end;
 
 function RelaunchAfterSilent(): Boolean;
 begin
@@ -221,17 +239,200 @@ begin
   Sleep(800);
 end;
 
+// ------------------------------------------------------------------ 1.2.97 safe updates
+
+function BackupDir(): String;
+begin
+  Result := ExpandConstant('{app}\') + BackupName;
+end;
+
+// Not part of the version: the backup itself, the update marker, the uninstaller (unins000.*).
+function KeepInPlace(Name: String): Boolean;
+begin
+  Result := (Name = '.') or (Name = '..') or (CompareText(Name, BackupName) = 0) or
+            (CompareText(Name, 'updating.flag') = 0) or (Pos('unins', Lowercase(Name)) = 1);
+end;
+
+function ListEntries(Dir: String): TArrayOfString;
+var
+  F: TFindRec;
+  N: Integer;
+begin
+  N := 0;
+  SetArrayLength(Result, 0);
+  if FindFirst(Dir + '\*', F) then begin
+    try
+      repeat
+        if not KeepInPlace(F.Name) then begin
+          SetArrayLength(Result, N + 1);
+          Result[N] := F.Name;
+          N := N + 1;
+        end;
+      until not FindNext(F);
+    finally
+      FindClose(F);
+    end;
+  end;
+end;
+
+procedure RemoveEntry(Path: String);
+begin
+  if DirExists(Path) then DelTree(Path, True, True, True) else DeleteFile(Path);
+end;
+
+// Put the old version back: drop what the failed install left, move _previous\* home again.
+procedure RestorePrevious();
+var
+  App: String;
+  Names: TArrayOfString;
+  I: Integer;
+begin
+  App := ExpandConstant('{app}');
+  if not DirExists(BackupDir()) then exit;
+  Log('Update failed: restoring the previous version from ' + BackupDir());
+  Names := ListEntries(BackupDir());
+  for I := 0 to GetArrayLength(Names) - 1 do begin
+    if FileExists(App + '\' + Names[I]) or DirExists(App + '\' + Names[I]) then
+      RemoveEntry(App + '\' + Names[I]);
+    if not RenameFile(BackupDir() + '\' + Names[I], App + '\' + Names[I]) then
+      Log('Could not restore ' + Names[I]);
+  end;
+  RemoveDir(BackupDir());
+end;
+
+// Move the installed version aside (it was deleted before 1.2.97). A move that fails puts the
+// moved part back, and the update then overwrites in place as before.
+procedure BackupPrevious();
+var
+  App: String;
+  Names: TArrayOfString;
+  I, J: Integer;
+begin
+  App := ExpandConstant('{app}');
+  if not FileExists(App + '\{#AppExe}') then exit;  // a first install: nothing to keep
+  if DirExists(BackupDir()) then DelTree(BackupDir(), True, True, True);
+  if not CreateDir(BackupDir()) then exit;
+  Names := ListEntries(App);
+  for I := 0 to GetArrayLength(Names) - 1 do begin
+    if not RenameFile(App + '\' + Names[I], BackupDir() + '\' + Names[I]) then begin
+      Log('Could not move ' + Names[I] + ' aside: updating in place');
+      for J := 0 to I - 1 do
+        RenameFile(BackupDir() + '\' + Names[J], App + '\' + Names[J]);
+      RemoveDir(BackupDir());
+      exit;
+    end;
+  end;
+  BackedUp := True;
+  Log('Previous version moved to ' + BackupDir());
+end;
+
+// A crash / power cut in the middle of an earlier update left _previous behind.
+procedure RecoverInterruptedUpdate();
+begin
+  if not DirExists(BackupDir()) then exit;
+  if not FileExists(ExpandConstant('{app}\python\pythonw.exe')) and FileExists(BackupDir() + '\python\pythonw.exe') then
+    RestorePrevious()
+  else
+    DelTree(BackupDir(), True, True, True);
+end;
+
+// Update test only (/SCTESTFAIL=1): an install that fails after the files were copied, like a
+// file in use: VERSION is held open, its copy fails, a silent setup answers Abort and rolls back.
+// (An exception here only shows an error box that a silent setup answers OK, and goes on.)
+procedure TestFailHook();
+begin
+  if ExpandConstant('{param:SCTESTFAIL|0}') = '1' then
+    TestLock := TFileStream.Create(ExpandConstant('{app}\VERSION'), fmOpenReadWrite or fmShareExclusive);
+end;
+
+function WebView2Installed(): Boolean;
+var
+  V: String;
+begin
+  Result := False;
+  if RegQueryStringValue(HKLM, 'SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\' + WebView2Key, 'pv', V) and (V <> '') and (V <> '0.0.0.0') then Result := True
+  else if RegQueryStringValue(HKLM, 'SOFTWARE\Microsoft\EdgeUpdate\Clients\' + WebView2Key, 'pv', V) and (V <> '') and (V <> '0.0.0.0') then Result := True
+  else if RegQueryStringValue(HKCU, 'Software\Microsoft\EdgeUpdate\Clients\' + WebView2Key, 'pv', V) and (V <> '') and (V <> '0.0.0.0') then Result := True;
+end;
+
+function SignedByMicrosoft(Path: String): Boolean;
+var
+  Code: Integer;
+  Script: String;
+begin
+  Script := ExpandConstant('{tmp}\sharkyclips-sig.ps1');
+  SaveStringToFile(Script,
+    'param([string]$F)' + #13#10 +
+    '$s = Get-AuthenticodeSignature -LiteralPath $F' + #13#10 +
+    'if ($s.Status -eq ''Valid'' -and $s.SignerCertificate.Subject -like ''*O=Microsoft Corporation*'') { exit 0 } else { exit 1 }' + #13#10, False);
+  Result := Exec(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'),
+       '-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "' + Script + '" "' + Path + '"',
+       '', SW_HIDE, ewWaitUntilTerminated, Code) and (Code = 0);
+end;
+
+// The app window needs the Microsoft Edge WebView2 Runtime (built into Windows 11, usually there on
+// Windows 10). Missing: Microsoft's own small installer, checked for Microsoft's signature, per user
+// without admin. Any failure: SharkyClips opens in the browser and says why.
+procedure InstallWebView2();
+var
+  Exe: String;
+  Code: Integer;
+begin
+  if WebView2Installed() or (ExpandConstant('{param:NOWEBVIEW2|0}') = '1') then exit;
+  Log('WebView2 Runtime missing: downloading Microsoft''s installer');
+  try
+    DownloadTemporaryFile(WebView2Url, 'MicrosoftEdgeWebview2Setup.exe', '', nil);
+    Exe := ExpandConstant('{tmp}\MicrosoftEdgeWebview2Setup.exe');
+    if not SignedByMicrosoft(Exe) then begin
+      Log('WebView2 installer is not signed by Microsoft: skipped');
+      exit;
+    end;
+    if Exec(Exe, '/silent /install', '', SW_HIDE, ewWaitUntilTerminated, Code) then
+      Log('WebView2 installer exit code ' + IntToStr(Code))
+    else
+      Log('WebView2 installer did not start');
+  except
+    Log('WebView2 download failed: ' + GetExceptionMessage());
+  end;
+end;
+
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
   Result := '';
-  if DirExists(ExpandConstant('{app}')) then
+  if DirExists(ExpandConstant('{app}')) then begin
     StopRunningCopy();
+    RecoverInterruptedUpdate();
+  end;
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
-  if CurStep = ssPostInstall then
+  if CurStep = ssInstall then
+    BackupPrevious();
+  if CurStep = ssPostInstall then begin
+    InstallDone := True;
+    if DirExists(BackupDir()) then DelTree(BackupDir(), True, True, True);
     DeleteFile(ExpandConstant('{app}\updating.flag'));
+    InstallWebView2();
+  end;
+end;
+
+// The install failed (or was cancelled) after the old version was moved aside: put it back and,
+// for an in-app update (/RELAUNCH=1), start it again. The app then says the update didn't finish.
+procedure DeinitializeSetup();
+var
+  Code: Integer;
+begin
+  if TestLock <> nil then begin
+    TestLock.Free;
+    TestLock := nil;
+  end;
+  if BackedUp and not InstallDone then begin
+    RestorePrevious();
+    DeleteFile(ExpandConstant('{app}\updating.flag'));
+    if RelaunchAfterSilent() then
+      Exec(ExpandConstant('{app}\{#AppExe}'), '', ExpandConstant('{app}'), SW_SHOWNORMAL, ewNoWait, Code);
+  end;
 end;
 
 // ------------------------------------------------------------------ uninstall

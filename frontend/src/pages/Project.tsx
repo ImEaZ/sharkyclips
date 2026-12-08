@@ -1157,7 +1157,7 @@ export default function ProjectPage({ id }: { id: string }) {
       )
         return;
       const onVideo = (e.target as HTMLElement)?.tagName === "VIDEO";
-      const k = e.key.toLowerCase();
+      const k = e.code === "KeyI" ? "i" : e.key.toLowerCase(); // Turkish keyboards: the I key types "ı"
       if ((e.ctrlKey || e.metaKey) && (k === "z" || k === "y")) {
         e.preventDefault();
         if (k === "y" || e.shiftKey) redo();

@@ -2777,22 +2777,106 @@ def api_update_status(fetch: bool = True) -> dict:
 
 
 @app.post("/api/update")
-def api_update_apply(request: Request) -> dict:
+def api_update_apply(request: Request, body: dict | None = None) -> dict:
+    """Download + check the update. 1.2.97: with running jobs the UI asks first; `when_idle`
+    then downloads now and installs (installer) / restarts (git) only once they are finished:
+    an update never cuts a render, an upload or a download short."""
     from .. import updater
 
     if not _is_local(request):
         raise SharkyClipsError("Updates can only be started on the computer running SharkyClips.")
-    if any(j.kind != "update" for j in jobs.jobs() if j.status in ACTIVE):
-        raise SharkyClipsError("SharkyClips is busy.", "Wait until the running jobs are finished (or cancel them), "
-                                                   "then update.")
+    body = body or {}
+    busy = [j for j in jobs.jobs() if j.status in ACTIVE and j.kind != "update"]
+    if busy and not body.get("when_idle"):
+        raise SharkyClipsError(f"{len(busy)} job(s) are still running.",
+                               "SharkyClips can download the update now and install it when they are finished.",
+                               code="update_busy")
+    auto_restart = bool(body.get("restart"))
 
     def run(job: Job):
-        res = updater.apply(lambda s: jobs.update(job, stage=s, progress=None))
+        res = updater.apply(lambda s: jobs.update(job, stage=s, progress=None),
+                            on_progress=lambda f: jobs.update(job, progress=f))
         if res.get("pending_install"):  # 1.2.56 installed copy: the new installer, checked
             _install_when_idle(res["installer"], res["version"])
+        elif auto_restart and res.get("restart_needed") and _supervised():
+            _restart_when_idle()
         return res
 
-    return jobs.submit("update", "io", None, {}, run, key="update").to_dict()
+    # net lane, own slot (1.2.97): the download runs beside renders and imports, never queued behind them
+    return jobs.submit("update", "net", None, {"platform": "update"}, run, key="update").to_dict()
+
+
+def _restart_when_idle(poll: float = 5.0) -> None:
+    """git checkout (1.2.97 update bar): restart onto the pulled code once nothing is running."""
+    import threading
+
+    from .. import procs, updater
+
+    def wait() -> None:
+        while [j for j in jobs.jobs() if j.status in ACTIVE and j.kind != "update"]:
+            time.sleep(poll)
+        procs.exit_soon(updater.RESTART_CODE, delay=0.4)
+
+    threading.Thread(target=wait, name="sharkyclips-restart-when-idle", daemon=True).start()
+
+
+@app.get("/api/update/notice")
+def api_update_notice() -> dict:
+    """1.2.97: the calm "new version ready" notice / a failed install (also in /api/app)."""
+    from .. import autoupdate
+
+    return {"notice": autoupdate.notice(str(config.get("ui_language") or "en")),
+            "auto_check": config.get("update_auto_check") is not False,
+            "last_check": config.get("update_last_check")}
+
+
+@app.post("/api/update/snooze")
+def api_update_snooze() -> dict:
+    """"Later": not again today."""
+    from .. import autoupdate
+
+    autoupdate.snooze()
+    return {"ok": True}
+
+
+@app.post("/api/update/dismiss-failed")
+def api_update_dismiss_failed() -> dict:
+    from .. import autoupdate
+
+    autoupdate.dismiss_failed()
+    return {"ok": True}
+
+
+@app.post("/api/update/auto")
+def api_update_auto(body: dict) -> dict:
+    """Settings: "Check for updates automatically" (default on)."""
+    config.update(update_auto_check=bool(body.get("on")))
+    return {"auto_check": bool(body.get("on"))}
+
+
+@app.post("/api/update/check")
+def api_update_check() -> dict:
+    """Settings "Check for updates": a fresh check that also feeds the notice."""
+    from .. import autoupdate
+
+    st = autoupdate.check_now()
+    return {**st, "can_restart": _supervised(),
+            "pending_install": dict(_PENDING_INSTALL) if _PENDING_INSTALL else None}
+
+
+if os.environ.get("SHARKYCLIPS_TEST_JOBS") == "1":  # 1.2.97 window / update checks: a real queued job
+    @app.post("/api/test/sleep-job")
+    def api_test_sleep_job(body: dict) -> dict:
+        seconds = max(1.0, min(600.0, float(body.get("seconds") or 30)))
+
+        def run(job: Job):
+            end = time.time() + seconds
+            while time.time() < end:
+                jobs.update(job, stage="test", progress=1 - (end - time.time()) / seconds)
+                time.sleep(0.5)
+            return {"slept": seconds}
+
+        return jobs.submit("render", "io", None, {}, run).to_dict()
 
 
 _PENDING_INSTALL: dict = {}
@@ -2814,7 +2898,7 @@ def _install_when_idle(path: str, version: str, poll: float = 5.0) -> None:
             busy = [j for j in jobs.jobs() if j.status in ACTIVE and j.kind != "update"]
             if not busy:
                 try:
-                    updater.run_installer(path)
+                    updater.run_installer(path, version)
                     _PENDING_INSTALL["started"] = time.time()
                 except Exception as exc:  # noqa: BLE001
                     _PENDING_INSTALL["error"] = str(exc)[:300]
@@ -2971,6 +3055,12 @@ def _restore_queue() -> None:
         g.on_change.append(_jobs_follow)
     n = jobs.restore(rebuild_job)
     _start_publishing()
+    try:  # 1.2.97: the "new version ready" check (at start, then once a day)
+        from .. import autoupdate
+
+        autoupdate.start_checker()
+    except Exception:  # noqa: BLE001
+        pass
     import threading
 
     from .. import ytdlp_tool  # 1.2.95 (#37): the newest download tool, quietly, once a day

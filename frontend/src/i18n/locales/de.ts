@@ -3873,6 +3873,32 @@ const de: Record<string, string> = {
   "dk.done_freed": "{size} endgültig gelöscht.",
   "dk.empty_next": "Der Platz wird frei, wenn der Papierkorb geleert wird.",
   "about.group.voiceclip": "Sag „Clip it“ (Sprachstücke, Wörter)",
+
+  // 1.2.97 app window + in-app updates
+  "upd.bar_ready": "Neue Version bereit ({v})",
+  "upd.bar_update": "Aktualisieren",
+  "upd.bar_later": "Später",
+  "upd.bar_whats_new": "Was ist neu?",
+  "upd.downloading": "Update wird geladen… {p} %",
+  "upd.verifying": "Download wird geprüft…",
+  "upd.installing": "Das Update ist bereit. Es wird installiert, sobald kein Auftrag läuft, dann öffnet sich SharkyClips von selbst wieder.",
+  "upd.busy_title": "Es laufen noch Aufträge.",
+  "upd.busy_body": "Laufende Aufträge: {n}. SharkyClips kann das Update jetzt laden und installieren, wenn sie fertig sind. Nichts wird abgebrochen.",
+  "upd.busy_ok": "Aktualisieren, wenn fertig",
+  "upd.error": "Das Update hat nicht geklappt: {msg} Sie haben weiter Version {v}, nichts wurde geändert.",
+  "upd.failed_install": "Das Update auf {to} wurde nicht fertig. Sie haben weiter Version {v}, nichts ist verloren.",
+  "upd.retry": "Erneut versuchen",
+  "upd.dismiss": "Schließen",
+  "upd.notes_title": "Neu in {v}",
+  "upd.notes_none": "Die Hinweise zu dieser Version stehen auf GitHub.",
+  "upd.open_github": "Auf GitHub öffnen",
+  "update.auto": "Automatisch nach Updates suchen",
+  "update.auto_hint": "Beim Start und einmal am Tag. Erst „Aktualisieren“ lädt etwas herunter.",
+  "win.browser_note": "SharkyClips wurde im Browser geöffnet, weil das eigene Fenster hier nicht laufen kann.",
+  "win.why_no_webview2": "Microsoft Edge WebView2 fehlt. Installieren Sie es und öffnen Sie SharkyClips erneut.",
+  "win.why_no_gui": "Die Fenster-Bibliotheken (WebKitGTK oder Qt) sind nicht installiert.",
+  "win.why_failed": "Das Fenster ist nicht gestartet.",
+  "win.get_webview2": "WebView2 holen",
 };
 
 export default de;

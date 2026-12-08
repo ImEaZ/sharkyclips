@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import { api } from "./api";
 import { GovernorWidget } from "./components/Governor";
 import { useAppState } from "./appstate";
+import { UpdateBar, WindowFallbackNote } from "./components/UpdateBar";
 import { BrandMark } from "./components/Brand";
 import { Icon } from "./components/Icons";
 import {
@@ -297,6 +298,8 @@ export default function App() {
       <CoreFlowGuard />
       {easy ? <EasyTopBar /> : <TopBar />}
       <StaleServerBar />
+      <UpdateBar />
+      <WindowFallbackNote />
       <DevBanner />
       <DiskNotice />
       <YoutubeSignedOutBanner />

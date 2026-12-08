@@ -294,7 +294,7 @@ export function ClipEditor({ pid, cid, onClose, onDone, onShare, top, initial }:
     if (e.key === " " || e.code === "Space") {
       e.preventDefault();
       toggle();
-    } else if (e.key === "i" || e.key === "I") {
+    } else if (e.key === "i" || e.key === "I" || e.code === "KeyI") { // "ı" on Turkish keyboards
       e.preventDefault();
       move("start", at, "here");
     } else if (e.key === "o" || e.key === "O") {

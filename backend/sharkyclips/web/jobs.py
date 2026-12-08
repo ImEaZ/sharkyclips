@@ -140,11 +140,14 @@ def _release_gpu() -> None:
 
 def slot(job: "Job") -> str:
     """Jobs of one slot run one after the other; the net lane runs different slots side by side
-    (YouTube uploads + stats, TikTok, Instagram, the social stats). Other lanes: one slot."""
+    (YouTube uploads + stats, TikTok, Instagram, the social stats, the app update). Other lanes: one slot."""
     if job.lane != "net":
         return job.lane
     p = job.params.get("platform")
-    return p if p in ("tiktok", "reels", "stats", "setup") else "youtube"
+    return p if p in ("tiktok", "reels", "stats", "setup", "update") else "youtube"
+
+
+UNGOVERNED_KINDS = frozenset({"update"})  # never paused by the governor (1.2.97)
 
 
 @dataclass
@@ -576,8 +579,12 @@ class JobManager:
             try:
                 if job.fn is None:
                     raise SharkyClipsError("This job can't run any more.")
-                governor.checkpoint()  # don't even start while the governor pauses
-                with (explicit() if job.explicit else automatic()):
+                # 1.2.97: an update the user asked for is a light download: the governor (game,
+                # busy PC) never holds it back; it was silently paused for minutes in the real test
+                ungoverned = job.kind in UNGOVERNED_KINDS
+                if not ungoverned:
+                    governor.checkpoint()  # don't even start while the governor pauses
+                with (explicit() if job.explicit else automatic()),                         (governor.deferred() if ungoverned else contextlib.nullcontext()):
                     job.result = job.fn(job)
                 if job.cancel_requested:  # cancelled after its last safe point: still cancelled
                     job.status = "cancelled"

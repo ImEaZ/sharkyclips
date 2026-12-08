@@ -3778,6 +3778,32 @@ const zh: Record<string, string> = {
   "dk.done_freed": "已永久删除 {size}。",
   "dk.empty_next": "清空回收站后才会腾出空间。",
   "about.group.voiceclip": "说“clip it”（语音片段、文字）",
+
+  // 1.2.97 app window + in-app updates
+  "upd.bar_ready": "新版本已就绪（{v}）",
+  "upd.bar_update": "更新",
+  "upd.bar_later": "稍后",
+  "upd.bar_whats_new": "新功能？",
+  "upd.downloading": "正在下载更新… {p}%",
+  "upd.verifying": "正在检查下载…",
+  "upd.installing": "更新已就绪。没有任务运行时就会安装，然后 SharkyClips 会自动重新打开。",
+  "upd.busy_title": "仍有任务在运行。",
+  "upd.busy_body": "正在运行的任务：{n}。SharkyClips 可以现在下载更新，等它们完成后再安装。不会中断任何任务。",
+  "upd.busy_ok": "任务完成后更新",
+  "upd.error": "更新未成功：{msg} 你仍在使用 {v} 版本，没有任何改动。",
+  "upd.failed_install": "更新到 {to} 没有完成。你仍在使用 {v} 版本，没有丢失任何内容。",
+  "upd.retry": "重试",
+  "upd.dismiss": "关闭",
+  "upd.notes_title": "{v} 的新内容",
+  "upd.notes_none": "此版本的说明在 GitHub 上。",
+  "upd.open_github": "在 GitHub 上打开",
+  "update.auto": "自动检查更新",
+  "update.auto_hint": "启动时和每天一次。在你点击“更新”之前不会下载任何内容。",
+  "win.browser_note": "SharkyClips 在浏览器中打开了，因为它自己的窗口无法在这里运行。",
+  "win.why_no_webview2": "缺少 Microsoft Edge WebView2。请安装后重新打开 SharkyClips。",
+  "win.why_no_gui": "未安装窗口库（WebKitGTK 或 Qt）。",
+  "win.why_failed": "窗口未能启动。",
+  "win.get_webview2": "获取 WebView2",
 };
 
 export default zh;

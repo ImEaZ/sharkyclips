@@ -303,7 +303,19 @@ def authenticode(path: Path) -> dict:
 SIGNATURE_OK = ("Valid", "NotSigned", "Unsupported", "Unknown")
 
 
-def _installer_apply(on_stage: Callable[[str], None]) -> dict:
+def _writable(folder: Path) -> bool:
+    """Can this user replace the installed files? (os.access ignores Windows ACLs: really try.)"""
+    probe = folder / f".sc-write-test-{os.getpid()}"
+    try:
+        probe.write_bytes(b"")
+        probe.unlink()
+        return True
+    except OSError:
+        return False
+
+
+def _installer_apply(on_stage: Callable[[str], None],
+                     on_progress: Callable[[float], None] | None = None) -> dict:
     import requests
 
     from . import appinstall, components, config
@@ -316,6 +328,10 @@ def _installer_apply(on_stage: Callable[[str], None]) -> dict:
     if rel["setup"] is None:
         raise SharkyClipsError("The new version's installer isn't on GitHub yet.", "Try again in a few minutes.")
     setup = rel["setup"]
+    if not _writable(REPO_ROOT):  # installed for all users (admin): a silent per-user update can't replace it
+        raise SharkyClipsError("This copy of SharkyClips was installed with administrator rights, so it can't "
+                               "update itself without asking Windows.",
+                               f"Download the new installer from {RELEASES_URL} and run it. Nothing was changed.")
     on_stage("update_download")
     try:
         _check_url(rel["sha256_url"] or "")
@@ -330,7 +346,13 @@ def _installer_apply(on_stage: Callable[[str], None]) -> dict:
     if digest.startswith("sha256:") and digest[7:].lower() != want:
         raise SharkyClipsError("The checksum file and GitHub's own checksum don't agree. Nothing was changed.")
     dest = appinstall.updates_dir() / setup["name"]
-    components.download(setup["url"], dest, sha256=want, size=setup["size"] or None)
+    def on_bytes(have: int, total: int | None) -> None:
+        if on_progress and total:
+            on_progress(min(1.0, have / total))
+
+    # 1.2.97: resumable, and checked against the release's SHA-256 before it gets its final name
+    # (a wrong or cut-off download is deleted and never run)
+    components.download(setup["url"], dest, sha256=want, size=setup["size"] or None, on_bytes=on_bytes)
     on_stage("update_verify")
     sig = authenticode(dest)
     if sig["status"] not in SIGNATURE_OK:
@@ -347,17 +369,29 @@ def _installer_apply(on_stage: Callable[[str], None]) -> dict:
             "packages_updated": False, "restart_needed": True, "pending_install": True}
 
 
-def run_installer(path: str | Path) -> int:
+INSTALLER_DROP_ENV = ("SHARKYCLIPS_SUPERVISED", "SHARKYCLIPS_LAN_URL")
+
+
+def run_installer(path: str | Path, version: str | None = None) -> int:
     """Start the downloaded installer silently, outside SharkyClips' job (it closes SharkyClips,
-    installs and starts it again: /RELAUNCH=1). Returns its pid."""
-    from . import procs
+    installs and starts it again: /RELAUNCH=1). Returns its pid. 1.2.97: the attempt is noted
+    first, so the next start can tell a failed install (the installer then restores the old
+    version and starts it) from a finished one."""
+    from . import autoupdate, procs
 
     exe = Path(path)
     if not exe.is_file():
         raise SharkyClipsError("The downloaded installer is gone.", "Press Update again.")
     log = exe.with_suffix(".log")
+    m = re.search(r"(\d+\.\d+\.\d+)", exe.name)
+    autoupdate.record_attempt(version or (m.group(1) if m else "?"), str(log))
+    extra = [a for a in (os.environ.get("SHARKYCLIPS_INSTALLER_ARGS") or "").split() if a.startswith("/SCTEST")]
+    # The SharkyClips it starts again inherits this environment: never this server's own markers
+    # (SHARKYCLIPS_SUPERVISED made the restarted copy run as a bare inner server, no window, no
+    # lock: it hung; found by the real installer update test)
+    env = {k: v for k, v in os.environ.items() if k not in INSTALLER_DROP_ENV}
     return procs.launch_app([str(exe), "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-",
-                             "/RELAUNCH=1", f"/LOG={log}"])
+                             "/RELAUNCH=1", f"/LOG={log}", *extra], env=env)
 
 
 def status(fetch: bool = True, root: Path = REPO_ROOT) -> dict:
@@ -422,14 +456,14 @@ def status(fetch: bool = True, root: Path = REPO_ROOT) -> dict:
 
 
 def apply(on_stage: Callable[[str], None] | None = None, root: Path = REPO_ROOT,
-          python: str = sys.executable) -> dict:
+          python: str = sys.executable, on_progress: Callable[[float], None] | None = None) -> dict:
     """git pull, then reinstall Python packages if the requirements changed.
     An installed copy (1.2.56) downloads and checks the new installer instead (`_installer_apply`)."""
     from . import appinstall
 
     stage = on_stage or (lambda _s: None)
     if appinstall.is_installer(root):
-        return _installer_apply(stage)
+        return _installer_apply(stage, on_progress)
     if official_remote(root):
         raise SharkyClipsError("This copy of SharkyClips doesn't come from the official GitHub repository, "
                                "so it isn't updated automatically.",

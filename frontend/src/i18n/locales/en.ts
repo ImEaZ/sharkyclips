@@ -3885,6 +3885,32 @@ const en: Record<string, string> = {
   "dk.done_freed": "{size} deleted for good.",
   "dk.empty_next": "The space comes free when the trash is emptied.",
   "about.group.voiceclip": "Say “clip it” (speech pieces, words)",
+
+  // 1.2.97 app window + in-app updates
+  "upd.bar_ready": "New version ready ({v})",
+  "upd.bar_update": "Update",
+  "upd.bar_later": "Later",
+  "upd.bar_whats_new": "What's new?",
+  "upd.downloading": "Downloading the update… {p}%",
+  "upd.verifying": "Checking the download…",
+  "upd.installing": "The update is ready. It installs as soon as no job is running, then SharkyClips opens again by itself.",
+  "upd.busy_title": "Jobs are still running.",
+  "upd.busy_body": "Running jobs: {n}. SharkyClips can download the update now and install it when they are finished. Nothing is cut short.",
+  "upd.busy_ok": "Update when finished",
+  "upd.error": "The update didn't work: {msg} You still have version {v}, and nothing was changed.",
+  "upd.failed_install": "The update to {to} didn't finish. You still have version {v}, and nothing was lost.",
+  "upd.retry": "Try again",
+  "upd.dismiss": "Close",
+  "upd.notes_title": "What's new in {v}",
+  "upd.notes_none": "The notes for this version are on GitHub.",
+  "upd.open_github": "Open on GitHub",
+  "update.auto": "Check for updates automatically",
+  "update.auto_hint": "At start and once a day. Nothing is downloaded until you press Update.",
+  "win.browser_note": "SharkyClips opened in your browser because its own window can't run here.",
+  "win.why_no_webview2": "Microsoft Edge WebView2 is missing. Install it and open SharkyClips again.",
+  "win.why_no_gui": "The window libraries (WebKitGTK or Qt) are not installed.",
+  "win.why_failed": "The window didn't start.",
+  "win.get_webview2": "Get WebView2",
 };
 
 export default en;

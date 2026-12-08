@@ -42,6 +42,8 @@ FFMPEG = {"version": "9.0.2", "file": "ffmpeg-9.0.2-essentials_build.zip",
           "url": "https://github.com/GyanD/codexffmpeg/releases/download/9.0.2/ffmpeg-9.0.2-essentials_build.zip",
           "sha256": "60f467265b1e312373dbcd92200c2618a74850f98d3d078e94296bb3fa2047ba"}
 # Folders of the repository that the app needs at runtime (everything else stays out).
+TEST_BUILD = False  # set by --test-version
+SDIST_ONLY = ("proxy_tools==0.1.0",)  # pure Python, by the pywebview author
 APP_PATHS = ("backend/cli.py", "backend/sharkyclips", "backend/requirements.txt", "backend/requirements-nvidia.txt",
              "frontend/dist", "assets/icon", "docs/google-verification.md", "VERSION", "CHANGELOG.md", "LICENSE")
 NEVER = (re.compile(r"(^|/)tests?/"), re.compile(r"google_client\.json$"), re.compile(r"\.env$"),
@@ -106,10 +108,17 @@ def stage_python(stage: Path, cache: Path, compile_pyc: bool) -> None:
     lines = [ln for ln in (ROOT / "backend" / "requirements.txt").read_text(encoding="utf-8").splitlines()
              if "nvidia" not in ln.lower()]
     req.write_text("\n".join(lines + ["pip"]) + "\n", encoding="utf-8")
+    # 1.2.97: pywebview needs proxy_tools, which PyPI has only as source: make its (pure Python)
+    # wheel first, so every package still comes in as a wheel for win_amd64 / cp312
+    wheels = BUILD / "wheels"
+    wheels.mkdir(parents=True, exist_ok=True)
+    for pkg in SDIST_ONLY:
+        subprocess.run([sys.executable, "-m", "pip", "wheel", "--disable-pip-version-check", "--no-input", "--quiet",
+                        "--no-deps", "-w", str(wheels), pkg], check=True)
     log("pip install (win_amd64, cp312) -> python/Lib/site-packages")
     cmd = [sys.executable, "-m", "pip", "install", "--disable-pip-version-check", "--no-input", "--quiet",
            "--target", str(site), "--platform", "win_amd64", "--python-version", "3.12", "--implementation", "cp",
-           "--abi", "cp312", "--only-binary=:all:", "--no-compile", "-r", str(req)]
+           "--abi", "cp312", "--only-binary=:all:", "--no-compile", "--find-links", str(wheels), "-r", str(req)]
     subprocess.run(cmd, check=True)
     for d in PRUNE_DIRS:
         shutil.rmtree(site / d, ignore_errors=True)
@@ -124,8 +133,12 @@ def stage_python(stage: Path, cache: Path, compile_pyc: bool) -> None:
 
 
 def tracked_files() -> list[str]:
-    out = subprocess.run(["git", "ls-files", "-z", "--", *APP_PATHS], cwd=ROOT, capture_output=True, check=True)
-    files = [f for f in out.stdout.decode("utf-8").split("\0") if f]
+    # 1.2.97 update test only (--test-version): also new, not ignored files of the working tree, so
+    # the test installers carry uncommitted work. A release build stays tracked files only.
+    new = ["--others", "--exclude-standard"] if TEST_BUILD else []
+    out = subprocess.run(["git", "ls-files", "-z", "--cached", *new, "--", *APP_PATHS], cwd=ROOT,
+                         capture_output=True, check=True)
+    files = [f for f in out.stdout.decode("utf-8").split("\0") if f and (not TEST_BUILD or (ROOT / f).is_file())]
     return [f for f in files if not any(p.search(f) for p in NEVER)]
 
 
@@ -267,11 +280,16 @@ def main() -> None:
     ap.add_argument("--no-compile", action="store_true", help="don't precompile .pyc files")
     ap.add_argument("--stage-only", action="store_true", help="stop after staging (no ISCC)")
     ap.add_argument("--reuse-stage", action="store_true", help="skip staging, run ISCC on the last stage")
+    # 1.2.97 update test only (installer_update_check.py): two installers of one stage
+    ap.add_argument("--test-version", help="label the stage + installer with this version (never for releases)")
+    ap.add_argument("--test-fast", action="store_true", help="fast compression (test installers)")
     args = ap.parse_args()
     if os.name != "nt":
         raise SystemExit("build the Windows installer on Windows")
     if sys.version_info[:2] != (3, 12):
         log(f"note: host Python is {sys.version.split()[0]}; wheels are still picked for CPython 3.12")
+    global TEST_BUILD
+    TEST_BUILD = bool(args.test_version)
     ver = version()
     cache = Path(args.cache)
     stage = BUILD / "stage"
@@ -285,6 +303,19 @@ def main() -> None:
         stage_ffmpeg(stage, cache)
         build_launcher(stage, ver)
         notices(stage)
+    if args.test_version:
+        if not re.fullmatch(r"\d+\.\d+\.\d+", args.test_version):
+            raise SystemExit(f"bad --test-version: {args.test_version!r}")
+        ver = args.test_version
+        (stage / "VERSION").write_text(f"{ver}\n", encoding="utf-8")
+        (stage / "install.json").write_text(json.dumps({**json.loads((stage / "install.json").read_text(
+            encoding="utf-8")), "version": ver}), encoding="utf-8")
+        log_md = stage / "CHANGELOG.md"
+        text = log_md.read_text(encoding="utf-8")
+        if f"## [{ver}]" not in text:  # the update test checks the What's new popup of this version
+            head, sep, rest = text.partition("\n## [")
+            log_md.write_text(f"{head}\n## [{ver}] - {time.strftime('%Y-%m-%d')}\n\nTest update {ver}.\n\n"
+                              f"### Improved\n\n- Test update {ver}.\n{sep}{rest}", encoding="utf-8")
     check_stage(stage)
     log(f"stage: {dir_size(stage) / 1e6:.0f} MB in {time.time() - t0:.0f} s")
     if args.stage_only:
@@ -295,7 +326,7 @@ def main() -> None:
     log(f"ISCC {iscc}")
     t1 = time.time()
     subprocess.run([str(iscc), "/Q", f"/DAppVersion={ver}", f"/DStageDir={stage}", f"/DOutDir={out}",
-                    str(HERE / "SharkyClips.iss")], check=True)
+                    *(["/DTestBuild=1"] if args.test_fast else []), str(HERE / "SharkyClips.iss")], check=True)
     exe = out / f"SharkyClips-Setup-{ver}.exe"
     digest = sha256(exe)
     (out / (exe.name + ".sha256")).write_text(f"{digest}  {exe.name}\n", encoding="utf-8")

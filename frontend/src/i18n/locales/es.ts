@@ -3937,6 +3937,32 @@ const es: Record<string, string> = {
   "dk.done_freed": "{size} borrados para siempre.",
   "dk.empty_next": "El espacio se libera cuando se vacía la papelera.",
   "about.group.voiceclip": "Di «clip it» (fragmentos de voz, palabras)",
+
+  // 1.2.97 app window + in-app updates
+  "upd.bar_ready": "Nueva versión lista ({v})",
+  "upd.bar_update": "Actualizar",
+  "upd.bar_later": "Más tarde",
+  "upd.bar_whats_new": "¿Qué hay de nuevo?",
+  "upd.downloading": "Descargando la actualización… {p} %",
+  "upd.verifying": "Comprobando la descarga…",
+  "upd.installing": "La actualización está lista. Se instala cuando no haya tareas en marcha y SharkyClips se vuelve a abrir solo.",
+  "upd.busy_title": "Todavía hay tareas en marcha.",
+  "upd.busy_body": "Tareas en marcha: {n}. SharkyClips puede descargar la actualización ahora e instalarla cuando terminen. No se corta nada.",
+  "upd.busy_ok": "Actualizar al terminar",
+  "upd.error": "La actualización no funcionó: {msg} Sigues con la versión {v} y no se cambió nada.",
+  "upd.failed_install": "La actualización a {to} no terminó. Sigues con la versión {v} y no se perdió nada.",
+  "upd.retry": "Reintentar",
+  "upd.dismiss": "Cerrar",
+  "upd.notes_title": "Novedades de {v}",
+  "upd.notes_none": "Las notas de esta versión están en GitHub.",
+  "upd.open_github": "Abrir en GitHub",
+  "update.auto": "Buscar actualizaciones automáticamente",
+  "update.auto_hint": "Al iniciar y una vez al día. No se descarga nada hasta que pulses Actualizar.",
+  "win.browser_note": "SharkyClips se abrió en tu navegador porque su propia ventana no puede funcionar aquí.",
+  "win.why_no_webview2": "Falta Microsoft Edge WebView2. Instálalo y vuelve a abrir SharkyClips.",
+  "win.why_no_gui": "Las bibliotecas de ventanas (WebKitGTK o Qt) no están instaladas.",
+  "win.why_failed": "La ventana no se inició.",
+  "win.get_webview2": "Obtener WebView2",
 };
 
 export default es;

@@ -3807,6 +3807,32 @@ const ar: Record<string, string> = {
   "dk.done_freed": "حُذف {size} نهائيًا.",
   "dk.empty_next": "تتحرر المساحة عند إفراغ سلة المهملات.",
   "about.group.voiceclip": "قل «clip it» (مقاطع الكلام، الكلمات)",
+
+  // 1.2.97 app window + in-app updates
+  "upd.bar_ready": "إصدار جديد جاهز ({v})",
+  "upd.bar_update": "تحديث",
+  "upd.bar_later": "لاحقًا",
+  "upd.bar_whats_new": "ما الجديد؟",
+  "upd.downloading": "جارٍ تنزيل التحديث… {p}%",
+  "upd.verifying": "جارٍ فحص التنزيل…",
+  "upd.installing": "التحديث جاهز. يُثبَّت عندما لا تعمل أي مهمة، ثم يفتح SharkyClips من جديد تلقائيًا.",
+  "upd.busy_title": "ما زالت هناك مهام تعمل.",
+  "upd.busy_body": "المهام الجارية: {n}. يمكن لـ SharkyClips تنزيل التحديث الآن وتثبيته عند انتهائها. لن يُقطع شيء.",
+  "upd.busy_ok": "حدّث عند الانتهاء",
+  "upd.error": "لم ينجح التحديث: {msg} ما زال لديك الإصدار {v}، ولم يتغير شيء.",
+  "upd.failed_install": "لم يكتمل التحديث إلى {to}. ما زال لديك الإصدار {v}، ولم يضِع شيء.",
+  "upd.retry": "حاول مرة أخرى",
+  "upd.dismiss": "إغلاق",
+  "upd.notes_title": "ما الجديد في {v}",
+  "upd.notes_none": "ملاحظات هذا الإصدار موجودة على GitHub.",
+  "upd.open_github": "افتح على GitHub",
+  "update.auto": "ابحث عن التحديثات تلقائيًا",
+  "update.auto_hint": "عند البدء ومرة يوميًا. لا يُنزَّل شيء حتى تضغط تحديث.",
+  "win.browser_note": "فُتح SharkyClips في متصفحك لأن نافذته الخاصة لا تعمل هنا.",
+  "win.why_no_webview2": "Microsoft Edge WebView2 غير موجود. ثبّته ثم افتح SharkyClips مرة أخرى.",
+  "win.why_no_gui": "مكتبات النافذة (WebKitGTK أو Qt) غير مثبتة.",
+  "win.why_failed": "لم تبدأ النافذة.",
+  "win.get_webview2": "احصل على WebView2",
 };
 
 export default ar;

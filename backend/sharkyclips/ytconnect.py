@@ -76,6 +76,18 @@ def _finish(flow: dict, status: str, message: str | None = None, hint: str | Non
     with _lock:
         flow.update(status=status, message=message, hint=hint, reason=reason, finished=time.time())
         _stop(flow)
+    if status != "expired":  # 1.2.97: back from the browser to the app window, which shows the result
+        threading.Thread(target=_back_to_app, daemon=True).start()
+
+
+def _back_to_app() -> None:
+    time.sleep(1.5)  # let the browser show its "you can close this tab" page first
+    try:
+        from . import desktop
+
+        desktop.request_show()
+    except Exception:  # noqa: BLE001
+        pass
 
 
 def start(open_browser: bool = True) -> dict:

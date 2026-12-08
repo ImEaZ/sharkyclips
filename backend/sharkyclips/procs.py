@@ -503,15 +503,16 @@ def run_streamed(cmd: list[str], **kwargs) -> int:
     return proc.wait()
 
 
-def launch_app(cmd: list[str]) -> int:
+def launch_app(cmd: list[str], env: dict[str, str] | None = None) -> int:
     """Start a GUI program the user works in (their own Chrome for the TikTok login) as a plain,
     VISIBLE process and return its pid. Windows: CreateProcessW with SW_SHOWNORMAL (the Popen
     safety net would hide its window) and outside the server's job when allowed, so it keeps
     normal priority (no governor limits) and survives a SharkyClips restart. Elsewhere: its own
-    session, so it isn't killed with the server's process group."""
+    session, so it isn't killed with the server's process group. `env`: its environment (default:
+    this process' own)."""
     if not IS_WIN:
         return subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                                start_new_session=True, **no_window()).pid
+                                start_new_session=True, env=env, **no_window()).pid
 
     class _SI(ctypes.Structure):
         _fields_ = [("cb", wintypes.DWORD), ("lpReserved", wintypes.LPWSTR), ("lpDesktop", wintypes.LPWSTR),
@@ -532,9 +533,13 @@ def launch_app(cmd: list[str]) -> int:
     line = ctypes.create_unicode_buffer(subprocess.list2cmdline(cmd), 32768)
     si = _SI(cb=ctypes.sizeof(_SI), dwFlags=_STARTF_USESHOWWINDOW, wShowWindow=1)  # SW_SHOWNORMAL
     pi = _PI()
+    block = None
+    if env is not None:  # "K=V\0...\0\0", sorted case-insensitively as Windows expects
+        text = "".join(f"{k}={v}\0" for k, v in sorted(env.items(), key=lambda kv: kv[0].upper())) + "\0"
+        block = ctypes.create_unicode_buffer(text, len(text))
     breakaway, new_group, unicode_env = 0x01000000, 0x00000200, 0x00000400
     for flags in (breakaway | new_group | unicode_env, new_group | unicode_env):  # no breakaway: still runs
-        if create(cmd[0], line, None, None, False, flags, None, None, ctypes.byref(si), ctypes.byref(pi)):
+        if create(cmd[0], line, None, None, False, flags, block, None, ctypes.byref(si), ctypes.byref(pi)):
             _k32.CloseHandle(pi.hThread)
             _k32.CloseHandle(pi.hProcess)
             return int(pi.dwProcessId)

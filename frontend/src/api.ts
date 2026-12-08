@@ -1635,6 +1635,23 @@ export interface AppState {
   install_kind?: "installer" | "git" | "folder" | null;
   /** 1.2.56: an installed copy still misses required downloads (null = not checked yet) */
   setup_needed?: boolean | null;
+  /** 1.2.97: "new version ready" (daily check) / the last update didn't finish */
+  update_notice?: UpdateNotice | null;
+  /** 1.2.97: the app window, or the browser and why */
+  window?: { mode: "window" | "browser" | "closed"; reason: string | null; engine: string | null } | null;
+}
+
+/** 1.2.97 in-app updates (autoupdate.py) */
+export interface UpdateNotice {
+  available?: {
+    version: string;
+    kind: "installer" | "git";
+    size?: number | null;
+    snoozed: boolean;
+    releases_url?: string;
+    notes: { lang: string; summary: string; markdown: string } | null;
+  };
+  failed?: { to: string; from: string | null; at: number | null; log: string | null };
 }
 
 /** 1.2.56 first-run downloads (components.py) */
@@ -1962,7 +1979,12 @@ export const api = {
   createPlaylist: (title: string) => req<Playlist>("POST", "/api/youtube/playlists", { title }),
   verificationGuide: () => req<{ markdown: string; url: string }>("GET", "/api/youtube/verification"),
   updateStatus: () => req<UpdateStatus>("GET", "/api/update"),
-  updateApply: () => req<Job>("POST", "/api/update"),
+  updateApply: (opts: { when_idle?: boolean; restart?: boolean } = {}) => req<Job>("POST", "/api/update", opts),
+  updateCheck: () => req<UpdateStatus>("POST", "/api/update/check"),
+  updateSnooze: () => req<{ ok: boolean }>("POST", "/api/update/snooze"),
+  updateDismissFailed: () => req<{ ok: boolean }>("POST", "/api/update/dismiss-failed"),
+  updateNotice: () => req<{ notice: UpdateNotice | null; auto_check: boolean; last_check: number | null }>("GET", "/api/update/notice"),
+  updateAuto: (on: boolean) => req<{ auto_check: boolean }>("POST", "/api/update/auto", { on }),
   updateRestart: () => req<{ restarting: boolean }>("POST", "/api/update/restart"),
 };
 
@@ -2699,6 +2721,60 @@ export const easyApi = {
 
 /** An upload with progress for Easy mode (mode "auto" = detect the content type). */
 export function uploadEasyFile(
+  file: File,
+  mode: Mode | "auto",
+  onProgress: (fraction: number) => void,
+): { promise: Promise<Job>; abort: () => void } {
+  // 1.2.97 app window: a dropped file is opened where it is (its real path), never copied
+  // through the browser upload
+  if (inDesktopWindow()) {
+    let stop = false;
+    const viaPath = desktopPathFor(file).then((path) => {
+      if (stop) throw new ApiError("aborted", null, 0);
+      if (!path) return null;
+      onProgress(1);
+      return req<Job>("POST", "/api/easy/projects", { path, mode, language: "auto" });
+    });
+    let inner: { promise: Promise<Job>; abort: () => void } | null = null;
+    const promise = viaPath.then((j) => {
+      if (j) return j;
+      inner = uploadOverHttp(file, mode, onProgress);
+      return inner.promise;
+    });
+    return { promise, abort: () => { stop = true; inner?.abort(); } };
+  }
+  return uploadOverHttp(file, mode, onProgress);
+}
+
+/** 1.2.97: SharkyClips' own app window (pywebview) instead of a browser tab. */
+export function inDesktopWindow(): boolean {
+  return typeof window !== "undefined" && "pywebview" in window;
+}
+
+type DroppedPath = { name: string; size: number; path: string; at: number };
+const droppedPaths: DroppedPath[] = [];
+if (typeof window !== "undefined") {
+  (window as unknown as { __scDropped?: (f: Omit<DroppedPath, "at">[]) => void }).__scDropped = (files) => {
+    const at = Date.now();
+    for (const f of files) droppedPaths.push({ ...f, at });
+    while (droppedPaths.length > 50) droppedPaths.shift();
+  };
+}
+
+/** The real path of a file dropped on the app window (the window reports it right after the
+ * drop); null after 1.5 s (picked with the file dialog, or not a desktop window). */
+export async function desktopPathFor(file: File): Promise<string | null> {
+  const find = () =>
+    droppedPaths.find((d) => d.name === file.name && d.size === file.size && Date.now() - d.at < 120_000)?.path ?? null;
+  for (let i = 0; i < 15; i++) {
+    const p = find();
+    if (p) return p;
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  return find();
+}
+
+function uploadOverHttp(
   file: File,
   mode: Mode | "auto",
   onProgress: (fraction: number) => void,

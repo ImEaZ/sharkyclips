@@ -52,7 +52,7 @@ class _Handler(http.server.BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(part)))
         self.end_headers()
         cut = type(self).cut_after
-        if cut is not None:
+        if cut is not None and len(part) > cut:  # only a file bigger than the cut (not a .sha256 file)
             type(self).cut_after = None
             self.wfile.write(part[:cut])
             self.wfile.flush()

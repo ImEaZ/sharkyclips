@@ -3831,6 +3831,32 @@ const hu: Record<string, string> = {
   "dk.done_freed": "{size} véglegesen törölve.",
   "dk.empty_next": "A hely a kuka ürítésekor szabadul fel.",
   "about.group.voiceclip": "Mondd: „clip it” (beszédrészek, szavak)",
+
+  // 1.2.97 app window + in-app updates
+  "upd.bar_ready": "Új verzió érhető el ({v})",
+  "upd.bar_update": "Frissítés",
+  "upd.bar_later": "Később",
+  "upd.bar_whats_new": "Mi újság?",
+  "upd.downloading": "A frissítés letöltése… {p}%",
+  "upd.verifying": "A letöltés ellenőrzése…",
+  "upd.installing": "A frissítés kész. Akkor települ, amikor nem fut feladat, majd a SharkyClips magától újra megnyílik.",
+  "upd.busy_title": "Még futnak feladatok.",
+  "upd.busy_body": "Futó feladatok: {n}. A SharkyClips most letöltheti a frissítést, és telepíti, ha végeztek. Semmi sem szakad félbe.",
+  "upd.busy_ok": "Frissítés, ha végeztek",
+  "upd.error": "A frissítés nem sikerült: {msg} Továbbra is a(z) {v} verzió fut, semmi sem változott.",
+  "upd.failed_install": "A(z) {to} verzióra frissítés nem fejeződött be. Továbbra is a(z) {v} verzió fut, semmi sem veszett el.",
+  "upd.retry": "Újra",
+  "upd.dismiss": "Bezárás",
+  "upd.notes_title": "A(z) {v} újdonságai",
+  "upd.notes_none": "Ennek a verziónak a leírása a GitHubon van.",
+  "upd.open_github": "Megnyitás a GitHubon",
+  "update.auto": "Frissítések automatikus keresése",
+  "update.auto_hint": "Indításkor és naponta egyszer. A Frissítés gomb előtt semmi sem töltődik le.",
+  "win.browser_note": "A SharkyClips a böngészőben nyílt meg, mert a saját ablaka itt nem tud futni.",
+  "win.why_no_webview2": "Hiányzik a Microsoft Edge WebView2. Telepítse, majd nyissa meg újra a SharkyClipst.",
+  "win.why_no_gui": "Az ablakkönyvtárak (WebKitGTK vagy Qt) nincsenek telepítve.",
+  "win.why_failed": "Az ablak nem indult el.",
+  "win.get_webview2": "WebView2 letöltése",
 };
 
 export default hu;

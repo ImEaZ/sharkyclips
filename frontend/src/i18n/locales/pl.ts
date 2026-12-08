@@ -4043,6 +4043,32 @@ const pl: Record<string, string> = {
   "dk.done_freed": "Usunięto na zawsze: {size}.",
   "dk.empty_next": "Miejsce zwolni się po opróżnieniu kosza.",
   "about.group.voiceclip": "Powiedz „zrób klipa” (fragmenty mowy, słowa)",
+
+  // 1.2.97 app window + in-app updates
+  "upd.bar_ready": "Nowa wersja gotowa ({v})",
+  "upd.bar_update": "Aktualizuj",
+  "upd.bar_later": "Później",
+  "upd.bar_whats_new": "Co nowego?",
+  "upd.downloading": "Pobieranie aktualizacji… {p}%",
+  "upd.verifying": "Sprawdzanie pobranego pliku…",
+  "upd.installing": "Aktualizacja jest gotowa. Zainstaluje się, gdy nie będzie działać żadne zadanie, a potem SharkyClips sam się otworzy.",
+  "upd.busy_title": "Nadal działają zadania.",
+  "upd.busy_body": "Działające zadania: {n}. SharkyClips może pobrać aktualizację teraz i zainstalować ją, gdy się skończą. Nic nie zostanie przerwane.",
+  "upd.busy_ok": "Aktualizuj po zakończeniu",
+  "upd.error": "Aktualizacja nie powiodła się: {msg} Nadal masz wersję {v} i nic się nie zmieniło.",
+  "upd.failed_install": "Aktualizacja do {to} nie dobiegła końca. Nadal masz wersję {v} i nic nie zginęło.",
+  "upd.retry": "Spróbuj ponownie",
+  "upd.dismiss": "Zamknij",
+  "upd.notes_title": "Co nowego w {v}",
+  "upd.notes_none": "Opis tej wersji jest na GitHubie.",
+  "upd.open_github": "Otwórz na GitHubie",
+  "update.auto": "Sprawdzaj aktualizacje automatycznie",
+  "update.auto_hint": "Przy starcie i raz dziennie. Nic nie jest pobierane, dopóki nie klikniesz Aktualizuj.",
+  "win.browser_note": "SharkyClips otworzył się w przeglądarce, bo jego własne okno nie może tu działać.",
+  "win.why_no_webview2": "Brakuje Microsoft Edge WebView2. Zainstaluj go i otwórz SharkyClips ponownie.",
+  "win.why_no_gui": "Biblioteki okien (WebKitGTK lub Qt) nie są zainstalowane.",
+  "win.why_failed": "Okno się nie uruchomiło.",
+  "win.get_webview2": "Pobierz WebView2",
 };
 
 export default pl;

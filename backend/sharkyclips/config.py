@@ -22,6 +22,10 @@ DEFAULTS: dict[str, Any] = {
     "config_version": 1,
     "workspace_dir": None,  # None -> <repo>/workspace (installed copy: Videos/SharkyClips)
     "ui_language": languages.DEFAULT_UI_LANGUAGE,
+    # 1.2.97: the app window (desktop.py) and in-app updates (autoupdate.py)
+    "window_mode": "window",  # "window" (own app window when possible) | "browser"
+    "window_geometry": None,  # {"x", "y", "w", "h", "maximized"} of the last session
+    "update_auto_check": True,  # look for a new version at start and once a day
     "output_language": languages.DEFAULT_OUTPUT_LANGUAGE,
     # 1.2.53: the "content language" (= output_language, kept under both names) drives AI titles,
     # descriptions, hashtags, captions and YouTube metadata; UI language stays separate.

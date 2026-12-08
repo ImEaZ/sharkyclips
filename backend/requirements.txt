@@ -24,6 +24,8 @@ wordfreq>=3.1.1
 rapidocr>=3.10.0,<4
 # Phase 7.5 - tray icon for the window-less launcher (Windows)
 pystray>=0.19.5; platform_system == "Windows"
+# 1.2.97 - the app window: WebView2 (Windows), WKWebView (macOS), WebKitGTK / Qt (Linux, optional)
+pywebview>=6.2.1
 # 1.2.18 - study cards: formulas rendered with matplotlib's mathtext (no LaTeX install needed)
 matplotlib>=3.11.2
 # 1.2.42 - automatic TikTok posts through TikTok Studio (uses the installed Chrome / Edge)

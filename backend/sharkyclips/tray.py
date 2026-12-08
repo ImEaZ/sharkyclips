@@ -79,14 +79,18 @@ class _Mode:
             config.update(performance_mode=mode)  # the server reads it on its next tick
 
 
-def run(url: str, on_quit: Callable[[], None], stopped: threading.Event) -> None:
+def run(url: str, on_quit: Callable[[], None], stopped: threading.Event,
+        on_open: Callable[[], bool] | None = None) -> None:
     """Show the icon until Quit is chosen or `stopped` is set (server gone). Blocks; call it
-    from the main thread (required on macOS)."""
+    from the main thread (required on macOS). 1.2.97: next to the app window (Windows) it runs
+    in a thread, and "Open" brings that window back (`on_open`) instead of a browser tab."""
     import pystray
 
     mode = _Mode(url)
 
     def open_ui(_icon=None, _item=None) -> None:
+        if on_open is not None and on_open():
+            return
         webbrowser.open(url)
 
     def quit_app(icon, _item) -> None:

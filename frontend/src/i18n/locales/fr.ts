@@ -4073,6 +4073,32 @@ const fr: Record<string, string> = {
   "dk.done_freed": "{size} supprimés définitivement.",
   "dk.empty_next": "L'espace se libère quand la corbeille est vidée.",
   "about.group.voiceclip": "Dis « clip it » (morceaux de parole, mots)",
+
+  // 1.2.97 app window + in-app updates
+  "upd.bar_ready": "Nouvelle version prête ({v})",
+  "upd.bar_update": "Mettre à jour",
+  "upd.bar_later": "Plus tard",
+  "upd.bar_whats_new": "Quoi de neuf ?",
+  "upd.downloading": "Téléchargement de la mise à jour… {p} %",
+  "upd.verifying": "Vérification du téléchargement…",
+  "upd.installing": "La mise à jour est prête. Elle s'installe dès qu'aucune tâche ne tourne, puis SharkyClips se rouvre tout seul.",
+  "upd.busy_title": "Des tâches sont encore en cours.",
+  "upd.busy_body": "Tâches en cours : {n}. SharkyClips peut télécharger la mise à jour maintenant et l'installer quand elles sont finies. Rien n'est interrompu.",
+  "upd.busy_ok": "Mettre à jour à la fin",
+  "upd.error": "La mise à jour n'a pas marché : {msg} Vous avez toujours la version {v}, rien n'a changé.",
+  "upd.failed_install": "La mise à jour vers {to} ne s'est pas terminée. Vous avez toujours la version {v}, rien n'est perdu.",
+  "upd.retry": "Réessayer",
+  "upd.dismiss": "Fermer",
+  "upd.notes_title": "Nouveautés de {v}",
+  "upd.notes_none": "Les notes de cette version sont sur GitHub.",
+  "upd.open_github": "Ouvrir sur GitHub",
+  "update.auto": "Rechercher les mises à jour automatiquement",
+  "update.auto_hint": "Au démarrage et une fois par jour. Rien n'est téléchargé avant « Mettre à jour ».",
+  "win.browser_note": "SharkyClips s'est ouvert dans votre navigateur car sa propre fenêtre ne peut pas fonctionner ici.",
+  "win.why_no_webview2": "Microsoft Edge WebView2 est absent. Installez-le puis rouvrez SharkyClips.",
+  "win.why_no_gui": "Les bibliothèques de fenêtres (WebKitGTK ou Qt) ne sont pas installées.",
+  "win.why_failed": "La fenêtre n'a pas démarré.",
+  "win.get_webview2": "Obtenir WebView2",
 };
 
 export default fr;

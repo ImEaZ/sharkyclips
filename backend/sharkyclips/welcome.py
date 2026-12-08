@@ -265,7 +265,28 @@ def app_state() -> dict:
             "dev": dev if dev and not dev["stale"] else None, "dev_stale": dev if dev and dev["stale"] else None,
             "content_types": cfg.get("content_types") or [cfg.get("default_mode") or "gaming"],
             "youtube_signed_out": _yt_signed_out(), "instagram_manual": _ig_manual(),
+            "update_notice": _update_notice(cfg), "window": _window_state(),
             **_install_state()}
+
+
+def _update_notice(cfg: dict) -> dict | None:
+    """1.2.97: "new version ready" / a failed install (autoupdate.py)."""
+    try:
+        from . import autoupdate
+
+        return autoupdate.notice(str(cfg.get("ui_language") or "en"))
+    except Exception:  # noqa: BLE001 - never break the app shell
+        return None
+
+
+def _window_state() -> dict | None:
+    """1.2.97: app window or browser, and why no window (desktop.py)."""
+    try:
+        from . import desktop
+
+        return desktop.public_state()
+    except Exception:  # noqa: BLE001
+        return None
 
 
 def _install_state() -> dict:

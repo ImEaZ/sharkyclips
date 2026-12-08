@@ -2811,6 +2811,15 @@ h3.section-title {
 .dev-banner b { font-weight: 600; }
 .dev-banner-task, .dev-banner-time { color: var(--muted); }
 .stale-bar { flex-wrap: wrap; }
+/* 1.2.97: in-app update bar (calm: accent, not a warning) + its download progress */
+.upd-bar { flex-wrap: wrap; background: color-mix(in srgb, var(--accent) 10%, transparent); border-bottom-color: var(--border); }
+.upd-bar svg { color: var(--accent); }
+.upd-bar .btn { flex: none; }
+.upd-bar .dev-banner-text { min-width: 0; overflow-wrap: anywhere; }
+.upd-bar.upd-bad { background: var(--warn-soft); border-bottom-color: color-mix(in srgb, var(--warn) 40%, transparent); }
+.upd-bar.upd-bad svg { color: var(--warn); }
+.upd-progress { flex: 0 1 220px; min-width: 80px; height: 6px; border-radius: 3px; background: var(--border); overflow: hidden; }
+.upd-progress > span { display: block; height: 100%; background: var(--accent); transition: width 0.3s; }
 
 /* 1.2.50: Instagram Manual mode (bar on every screen, list, guide) */
 .igm-bar {

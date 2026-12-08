@@ -74,6 +74,18 @@ def test_fullscreen_and_video_pause_but_not_sharkyclips_itself():
     assert decide(s=other, ticks=2).reason == "video"  # a video in another app still pauses
 
 
+def test_video_in_the_own_app_window_does_not_pause():
+    """1.2.97: in SharkyClips' app window python owns the window and WebView2 decodes the video:
+    a clip preview there must not pause the queue (a browser video still does)."""
+    win = UserState(idle_seconds=1, fg_name="pythonw", fg_pid=50, fg_title="SharkyClips")
+    own = sample(video_decode=True, video_apps={"msedgewebview2"}, user=win)
+    assert decide(s=own, ticks=3).state == "throttled"
+    other = sample(video_decode=True, video_apps={"msedgewebview2", "chrome"}, user=win)
+    assert decide(s=other, ticks=2).reason == "video"
+    teams = UserState(idle_seconds=1, fg_name="ms-teams", fg_pid=60, fg_title="Teams")
+    assert decide(s=sample(video_decode=True, video_apps={"msedgewebview2"}, user=teams), ticks=2).reason == "video"
+
+
 def test_streaming_software_pauses_while_it_encodes():
     assert decide(apps={"obs64"}).state == "throttled"  # OBS just open
     s = sample(video_encode_pids=[1234])

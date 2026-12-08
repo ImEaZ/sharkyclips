@@ -67,6 +67,9 @@ OLLAMA_NAMES = {"ollama", "ollama.exe", "llama-server", "llama-server.exe", "oll
                 "ollama_llama_server.exe"}
 _NOT_FULLSCREEN = {"explorer", "lockapp", "searchhost", "searchapp", "shellexperiencehost",
                    "startmenuexperiencehost", "textinputhost", "applicationframehost"}
+# SharkyClips' own app window (1.2.97): python owns the window, WebView2 plays its videos
+_APP_WINDOW_OWNERS = {"python", "pythonw", "sharkyclips"}
+_WEBVIEW_DECODERS = {"msedgewebview2"}
 
 THROTTLE = {"silent": 0.6, "balanced": 0.25}  # sleep this x the work time at every safe point
 
@@ -183,7 +186,9 @@ def decide(mode: str, s: sysmon.Sample, cfg: dict, mem: dict, ours: set[int],
         if blocker is None and cfg.get("perf_pause_video", True):
             # SharkyClips's own player plays video too: with the SharkyClips tab in front, only video
             # decoded by other apps counts (a video in another browser, a media player, ...).
-            video = bool(s.video_apps - {fg}) if ours_fg else s.video_decode
+            # 1.2.97: in SharkyClips' own app window (python owns the window) WebView2 decodes the video
+            own_player = {fg} | (_WEBVIEW_DECODERS if (fg or "") in _APP_WINDOW_OWNERS else set())
+            video = bool(s.video_apps - own_player) if ours_fg else s.video_decode
             if _debounce(mem, "video", video, on=2, off=3):
                 blocker = ("video", fg)
         if blocker is None and cfg.get("perf_pause_busy", True):
