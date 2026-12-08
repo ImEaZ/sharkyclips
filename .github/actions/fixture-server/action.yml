@@ -29,12 +29,15 @@ runs:
     - name: Install ffmpeg (the fixture's playable test video for the preview check)
       shell: bash
       # 1.2.97: the runners' EC2 Ubuntu mirror crawled (one package per 20 s) and timed out 5 jobs twice:
-      # fewer packages, a time limit, then the main Ubuntu archive as a second try
+      # fewer packages, a time limit, then the Azure / main Ubuntu archive as a second try
       run: |
         get() { sudo apt-get update -q && timeout 6m sudo apt-get install -y -q --no-install-recommends ffmpeg; }
         get || {
-          echo "::warning::ffmpeg install slow or failed, retrying from archive.ubuntu.com"
-          sudo sed -i -E 's#https?://[a-z0-9.-]*ec2\.archive\.ubuntu\.com/ubuntu/?#http://archive.ubuntu.com/ubuntu/#g' /etc/apt/sources.list.d/*.sources /etc/apt/sources.list 2>/dev/null || true
+          echo "::warning::ffmpeg install slow or failed, retrying from the Azure / main Ubuntu archive"
+          # the runners read their mirrors from a mirror list (mirror+file:), not from the source lists
+          if [ -f /etc/apt/apt-mirrors.txt ]; then
+            printf '%s\n' http://azure.archive.ubuntu.com/ubuntu/ http://archive.ubuntu.com/ubuntu/ | sudo tee /etc/apt/apt-mirrors.txt
+          fi
           get
         }
         ffmpeg -hide_banner -version | head -1
